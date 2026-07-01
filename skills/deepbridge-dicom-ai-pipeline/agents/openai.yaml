@@ -1,0 +1,4 @@
+interface:
+  display_name: "DeepBridge DICOM AI Pipeline"
+  short_description: "Develop DICOM preprocessing, training, and inference workflows."
+  default_prompt: "Use -dicom-ai-pipeline to implement the next DICOM AI pipeline step."

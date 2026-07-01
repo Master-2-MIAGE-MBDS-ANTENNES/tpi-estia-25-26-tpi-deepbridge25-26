@@ -1,0 +1,4 @@
+interface:
+  display_name: "DeepBridge Infra Stack"
+  short_description: "Operate and validate the DeepBridge service stack."
+  default_prompt: "Use -infra-stack to update and verify the DeepBridge Docker service stack."

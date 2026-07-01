@@ -1,0 +1,39 @@
+# Local references and generated data
+.deepbridge_refs/
+data/
+dataset/
+datasets/
+models/
+artifacts/
+outputs/
+
+# Environment
+.env
+.venv/
+.venv-ml/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Medical/image/model artifacts
+*.dcm
+*.nii
+*.nii.gz
+*.nrrd
+*.mha
+*.h5
+*.pt
+*.pth
+*.onnx
+
+# IDE / OS
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Build logs
+*.log

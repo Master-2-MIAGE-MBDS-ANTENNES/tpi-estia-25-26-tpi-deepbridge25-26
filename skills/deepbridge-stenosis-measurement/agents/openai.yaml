@@ -1,0 +1,4 @@
+interface:
+  display_name: "DeepBridge Stenosis Measurement"
+  short_description: "Turn carotid masks into explainable stenosis measurements."
+  default_prompt: "Use -stenosis-measurement to design or review stenosis measurement logic."

@@ -1,1 +1,75 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/yRqVBKGz)
+# DeepBridge 2025-2026
+
+Modern research scaffold for carotid stenosis analysis from DICOM studies.
+
+The project follows a service-oriented architecture:
+
+- Orthanc for DICOM storage and DICOMweb access.
+- OHIF Viewer for browser-based medical image review.
+- FastAPI for AI inference, measurements, and result management.
+- MONAI / nnU-Net-ready folders for model training and evaluation.
+- PostgreSQL for persistent metadata, measurements, and audit records.
+
+This first version is intentionally a framework: it runs without a trained model and exposes stable API contracts so the AI pipeline can be developed independently.
+
+## Quick Start
+
+```powershell
+docker compose up --build
+```
+
+Services:
+
+- API: http://localhost:8000/docs
+- Orthanc: http://localhost:8042
+- OHIF Viewer: http://localhost:3000
+- Postgres: localhost:5432
+
+Default local credentials are development-only and live in `.env.example`.
+
+## Repository Layout
+
+```text
+.
+├── ai/                  # training, inference, evaluation, and model artifacts
+├── docs/                # architecture and research notes
+├── skills/              # Codex project skills for repeatable development workflows
+├── services/
+│   ├── api/             # FastAPI backend
+│   ├── orthanc/         # Orthanc configuration
+│   └── viewer/          # OHIF configuration
+├── docker-compose.yml
+└── .env.example
+```
+
+## Current API Surface
+
+- `GET /health` checks API health and dependency configuration.
+- `GET /studies` lists studies known by Orthanc.
+- `POST /inference/stenosis` creates a stenosis analysis request.
+- `GET /inference/{request_id}` retrieves a request status/result.
+
+The inference implementation is currently a deterministic placeholder. Replace `services/api/app/inference/pipeline.py` with the trained model pipeline when ready.
+
+## Project Skills
+
+Use these skills as the working rules for future development:
+
+- `skills/deepbridge-infra-stack`: Docker, Orthanc, OHIF, FastAPI, and local stack verification.
+- `skills/deepbridge-dicom-ai-pipeline`: DICOM quality checks, preprocessing, segmentation, training, inference, and evaluation.
+- `skills/deepbridge-stenosis-measurement`: converting carotid masks into explainable stenosis measurements.
+
+## Research Direction
+
+The intended research path is:
+
+1. Normalize and quality-check DICOM CT/CTA studies.
+2. Localize carotid regions of interest.
+3. Segment carotid lumen with MONAI / nnU-Net.
+4. Extract centerlines and cross-sectional diameters.
+5. Estimate stenosis with a NASCET-like measurement strategy.
+6. Display masks, measurements, confidence, and audit traces in the viewer.
+
+See [docs/architecture.md](docs/architecture.md) for the full system view.
+
+See [docs/research-plan.md](docs/research-plan.md) for the current research plan, dataset audit, and labeling strategy.
