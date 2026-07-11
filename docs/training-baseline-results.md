@@ -604,3 +604,805 @@ Interpretation:
   feasibility signal, not a final result.
 - This is the current best candidate for the first proper baseline to extend
   before moving to side-specific ROI or segmentation-first models.
+
+## Side-Aware Volume Baseline: Full 152-Row 3-Fold CV
+
+The high-confidence run above used only 58 rows, so a patient-level 3-fold
+cross-validation was added for the full medium+high side-aware label set:
+
+```text
+ai/training/run_side_binary_volume_kfold.py
+artifacts/side-aware-labels-v1/side_binary_long_labels.csv
+```
+
+This uses all 152 rows:
+
+```text
+left binary:  positive 46, negative 106
+right binary: positive 50, negative 102
+```
+
+Each fold keeps patients grouped, so the same patient does not appear in both
+training and validation for that fold.
+
+### Left Side
+
+Run:
+
+```text
+outputs/training/side-binary-volume-left-full-3fold-v1
+```
+
+Fold sizes:
+
+```text
+fold 1: train 96, val 56, val labels negative 40 / positive 16
+fold 2: train 104, val 48, val labels negative 33 / positive 15
+fold 3: train 104, val 48, val labels negative 33 / positive 15
+```
+
+Per-fold best validation accuracy:
+
+```text
+fold 1: 0.714
+fold 2: 0.688
+fold 3: 0.688
+mean:   0.696
+```
+
+Aggregate validation confusion matrix:
+
+```text
+true negative: 106 negative, 0 positive
+true positive:  46 negative, 0 positive
+```
+
+Aggregate metrics:
+
+```text
+negative accuracy: 1.000
+positive accuracy: 0.000
+balanced accuracy: 0.500
+```
+
+Interpretation: the apparent mean accuracy is only the majority-class effect.
+Across 3 folds, the model never recovers the left-positive class.
+
+### Right Side
+
+Run:
+
+```text
+outputs/training/side-binary-volume-right-full-3fold-v1
+```
+
+Fold sizes:
+
+```text
+fold 1: train 101, val 51, val labels negative 34 / positive 17
+fold 2: train 99,  val 53, val labels negative 36 / positive 17
+fold 3: train 104, val 48, val labels negative 32 / positive 16
+```
+
+Per-fold best validation accuracy:
+
+```text
+fold 1: 0.667
+fold 2: 0.698
+fold 3: 0.438
+mean:   0.601
+std:    0.116
+```
+
+Aggregate validation confusion matrix:
+
+```text
+true negative: 75 negative, 27 positive
+true positive: 33 negative, 17 positive
+```
+
+Aggregate metrics:
+
+```text
+negative accuracy: 0.735
+positive accuracy: 0.340
+balanced accuracy: 0.538
+```
+
+Interpretation: right-side prediction has some non-zero positive signal, but it
+is unstable across folds. The full 152-row 3-fold result is much less optimistic
+than the single 58-row high-confidence split, so future reports should use this
+cross-validation result as the current baseline evidence.
+
+## Pretrained End-to-End Baselines
+
+The from-scratch 3D ResNet baseline is too weak for the current sample size, so
+two pretrained baselines were added.
+
+### Models Genesis 3D CT Encoder
+
+`Models Genesis` is an official 3D medical self-supervised pretraining method
+with Hugging Face weights:
+
+```text
+repo: .deepbridge_refs/ModelsGenesis
+weights: artifacts/pretrained/modelsgenesis/Genesis_Chest_CT.pt
+script: ai/training/train_side_binary_dicom_volume_resnet.py --backbone models_genesis_unet3d
+```
+
+Frozen encoder, right side:
+
+```text
+outputs/training/modelsgenesis-right-full-3fold-frozen-v1
+
+aggregate confusion matrix:
+  true negative: 102 negative, 0 positive
+  true positive:  50 negative, 0 positive
+
+balanced accuracy: 0.500
+positive F1 mean: 0.000
+ROC AUC mean: 0.505
+```
+
+Fine-tuned encoder, right side:
+
+```text
+outputs/training/modelsgenesis-right-full-3fold-finetune-v1
+
+aggregate confusion matrix:
+  true negative: 99 negative, 3 positive
+  true positive: 47 negative, 3 positive
+
+negative accuracy: 0.971
+positive accuracy: 0.060
+balanced accuracy: 0.515
+positive F1 mean: 0.091
+ROC AUC mean: 0.547
+```
+
+Interpretation: the pretrained 3D medical encoder is technically integrated and
+fine-tunes end-to-end, but it still does not produce a useful right-positive
+classifier on the current labels.
+
+### ImageNet ResNet-18 Slice Attention MIL
+
+Attention MIL is a better fit for the current label structure because the model
+receives a bag of slices and learns how to aggregate evidence without slice-level
+labels.
+
+```text
+script: ai/training/train_side_binary_slice_mil.py
+kfold:  ai/training/run_side_binary_slice_mil_kfold.py
+encoder: torchvision ResNet-18 ImageNet pretrained weights
+```
+
+Frozen slice encoder, right side:
+
+```text
+outputs/training/slice-mil-right-full-3fold-frozen-v1
+
+aggregate confusion matrix:
+  true negative: 98 negative, 4 positive
+  true positive: 46 negative, 4 positive
+
+negative accuracy: 0.961
+positive accuracy: 0.080
+balanced accuracy: 0.520
+positive F1 mean: 0.130
+ROC AUC mean: 0.523
+```
+
+Fine-tuned slice encoder, right side:
+
+```text
+outputs/training/slice-mil-right-full-3fold-finetune-v1
+
+aggregate confusion matrix:
+  true negative: 87 negative, 15 positive
+  true positive: 37 negative, 13 positive
+
+negative accuracy: 0.853
+positive accuracy: 0.260
+balanced accuracy: 0.556
+positive F1 mean: 0.291
+ROC AUC mean: 0.535
+```
+
+Thresholds selected from each fold's training predictions were also tested:
+
+```text
+threshold objective: positive F1
+aggregate confusion matrix:
+  true negative: 59 negative, 43 positive
+  true positive: 32 negative, 18 positive
+
+accuracy: 0.507
+positive precision: 0.295
+positive recall: 0.360
+positive F1: 0.324
+balanced accuracy: 0.469
+```
+
+Interpretation:
+
+- Among tested pretrained baselines, fine-tuned slice Attention MIL is currently
+  the strongest.
+- It is still not strong enough to be called an effective clinical or final
+  project model.
+- The low ROC AUC and unstable fold behavior suggest that the bottleneck is
+  likely label quality/noise and dataset size, not only the architecture.
+
+High-confidence right-side Attention MIL was also tested to check whether medium
+confidence labels were the main issue:
+
+```text
+outputs/training/slice-mil-right-highconf-3fold-finetune-v1
+
+total rows: 58
+aggregate confusion matrix:
+  true negative: 22 negative, 8 positive
+  true positive: 17 negative, 11 positive
+
+negative accuracy: 0.733
+positive accuracy: 0.393
+balanced accuracy: 0.563
+positive F1 mean: 0.412
+ROC AUC mean: 0.417
+```
+
+Interpretation: the high-confidence subset improves positive recall but does
+not improve ROC AUC. This suggests that the observed signal is not yet a stable
+ranked representation.
+
+### Top-Asymmetry Slice Selection Probe
+
+A fine-tuned Attention MIL run was also tested with `--slice-selection
+top_asymmetry`, which chooses slices using the full-scan asymmetry score before
+training:
+
+```text
+outputs/training/slice-mil-right-full-3fold-topasym-finetune-v1
+
+aggregate confusion matrix:
+  true negative: 87 negative, 15 positive
+  true positive: 38 negative, 12 positive
+
+negative accuracy: 0.853
+positive accuracy: 0.240
+balanced accuracy: 0.546
+positive F1 mean: 0.278
+ROC AUC mean: 0.566
+```
+
+Interpretation: using score-guided slice selection slightly improved ROC AUC
+over uniform Attention MIL, but did not improve F1 or balanced accuracy. Because
+the slice selection uses review-derived score features, this should be treated
+as a probe rather than the clean end-to-end baseline.
+
+### ImageNet ResNet-18 Slice Mean MIL
+
+Mean-pooling MIL was added as a simpler scan-level pretrained baseline. It
+still reads raw DICOM slices and does not require manual ROI or slice-level
+labels, but it replaces learned attention with average pooling over slice
+features.
+
+Right side, full medium+high labels, 5-fold patient-level CV:
+
+```text
+outputs/training/slice-mil-right-full-5fold-mean-finetune-v1
+
+aggregate confusion matrix:
+  true negative: 81 negative, 21 positive
+  true positive: 26 negative, 24 positive
+
+negative accuracy: 0.794
+positive accuracy / recall: 0.480
+positive precision: 0.533
+positive F1: 0.505
+balanced accuracy: 0.637
+ROC AUC mean: 0.647
+```
+
+Right side, high-confidence-only labels, 5-fold patient-level CV:
+
+```text
+outputs/training/slice-mil-right-highconf-5fold-mean-finetune-v1
+
+total rows: 58
+label counts: negative 30, positive 28
+aggregate confusion matrix:
+  true negative: 14 negative, 16 positive
+  true positive: 11 negative, 17 positive
+
+positive F1: 0.557
+balanced accuracy: 0.537
+ROC AUC mean: 0.457
+train-selected balanced threshold positive F1: 0.545
+train-selected balanced threshold balanced accuracy: 0.568
+```
+
+Interpretation: high-confidence filtering increases positive recall and default
+positive F1, but the folds are only 11-12 validation rows each and behave
+unstably. The lower balanced accuracy and low ROC AUC show that this subset does
+not produce a more reliable baseline than the full medium+high run.
+
+Left side, full medium+high labels, 5-fold patient-level CV:
+
+```text
+outputs/training/slice-mil-left-full-5fold-mean-finetune-v1
+
+aggregate confusion matrix:
+  true negative: 92 negative, 14 positive
+  true positive: 32 negative, 14 positive
+
+negative accuracy: 0.868
+positive accuracy / recall: 0.304
+positive precision: 0.500
+positive F1: 0.378
+balanced accuracy: 0.586
+ROC AUC mean: 0.596
+```
+
+Interpretation:
+
+- This is the strongest clean end-to-end pretrained baseline so far.
+- The right-side model shows measurable signal above majority-class behavior.
+- The left-side model remains weaker, especially on positive recall.
+- The gap between strong training accuracy and modest validation metrics still
+  points to a small-data / noisy-label setting rather than a finished model.
+- Every fold writes `history.csv`, `loss_accuracy_curves.svg`,
+  `training_monitoring_report.md`, `val_predictions.csv`, `val_roc_curve.csv`,
+  and `val_roc_curve.svg`.
+
+Thresholds selected from each fold's training predictions were tested after the
+5-fold mean-MIL run:
+
+```text
+right, objective=f1_positive:
+  aggregate positive F1: 0.405
+  aggregate balanced accuracy: 0.587
+
+right, objective=balanced_accuracy:
+  aggregate positive F1: 0.421
+  aggregate balanced accuracy: 0.577
+
+left, objective=f1_positive or balanced_accuracy:
+  aggregate positive F1: 0.257
+  aggregate balanced accuracy: 0.527
+```
+
+Interpretation: threshold calibration does not improve the validation result,
+so the current bottleneck is more likely representation quality, label noise, or
+sample size rather than an incorrectly chosen probability threshold.
+
+### Slice MIL Ablations
+
+Three additional right-side 5-fold ablations were run to check whether the
+current mean-MIL result was an artifact of a weak encoder or missing ImageNet
+normalization:
+
+```text
+resnet18, mean, no normalization:
+  output: outputs/training/slice-mil-right-full-5fold-mean-finetune-v1
+  aggregate confusion matrix: [[81, 21], [26, 24]]
+  positive F1: 0.505
+  balanced accuracy: 0.637
+  ROC AUC mean: 0.647
+
+resnet18, mean, no normalization, high-confidence labels only:
+  output: outputs/training/slice-mil-right-highconf-5fold-mean-finetune-v1
+  aggregate confusion matrix: [[14, 16], [11, 17]]
+  positive F1: 0.557
+  balanced accuracy: 0.537
+  ROC AUC mean: 0.457
+  train-selected balanced threshold positive F1: 0.545
+  train-selected balanced threshold balanced accuracy: 0.568
+
+resnet18, mean, no normalization, 32 uniform slices:
+  output: outputs/training/slice-mil-right-full-5fold-resnet18-mean-32slices-v1
+  aggregate confusion matrix: [[93, 9], [37, 13]]
+  positive F1: 0.361
+  balanced accuracy: 0.586
+  ROC AUC mean: 0.653
+  train-selected balanced threshold positive F1: 0.516
+  train-selected balanced threshold balanced accuracy: 0.609
+
+resnet18, mean, no normalization, last block only:
+  output: outputs/training/slice-mil-right-full-5fold-resnet18-mean-lastblock-v1
+  aggregate confusion matrix: [[80, 22], [26, 24]]
+  positive F1: 0.500
+  balanced accuracy: 0.632
+  ROC AUC mean: 0.636
+
+resnet18, mean, no normalization, frozen encoder:
+  output: outputs/training/slice-mil-right-full-5fold-resnet18-mean-frozen-v1
+  default-threshold aggregate confusion matrix: [[101, 1], [46, 4]]
+  default-threshold positive F1: 0.145
+  default-threshold balanced accuracy: 0.535
+  train-selected balanced-threshold aggregate confusion matrix: [[47, 55], [14, 36]]
+  train-selected balanced-threshold positive F1: 0.511
+  train-selected balanced-threshold balanced accuracy: 0.590
+
+resnet18, mean, ImageNet normalization:
+  output: outputs/training/slice-mil-right-full-5fold-resnet18-mean-imagenetnorm-v1
+  aggregate confusion matrix: [[88, 14], [38, 12]]
+  positive F1: 0.316
+  balanced accuracy: 0.551
+  ROC AUC mean: 0.630
+
+resnet18, max, no normalization:
+  output: outputs/training/slice-mil-right-full-5fold-resnet18-max-v1
+  aggregate confusion matrix: [[85, 17], [33, 17]]
+  positive F1: 0.405
+  balanced accuracy: 0.587
+  ROC AUC mean: 0.608
+
+resnet50, mean, ImageNet normalization:
+  output: outputs/training/slice-mil-right-full-5fold-resnet50-mean-imagenetnorm-v1
+  aggregate confusion matrix: [[100, 2], [48, 2]]
+  positive F1: 0.074
+  balanced accuracy: 0.510
+  ROC AUC mean: 0.536
+
+densenet121, mean, ImageNet normalization:
+  output: outputs/training/slice-mil-right-full-5fold-densenet121-mean-v1
+  aggregate confusion matrix: [[89, 13], [42, 8]]
+  positive F1: 0.225
+  balanced accuracy: 0.516
+  ROC AUC mean: 0.498
+  train-selected threshold positive F1: 0.347
+  train-selected threshold balanced accuracy: 0.465
+
+radimagenet_resnet50, mean, RadImageNet normalization:
+  output: outputs/training/slice-mil-right-full-5fold-radimagenet-resnet50-mean-v1
+  aggregate confusion matrix: [[102, 0], [48, 2]]
+  positive F1: 0.077
+  balanced accuracy: 0.520
+  ROC AUC mean: 0.537
+  train-selected F1 threshold positive F1: 0.469
+  train-selected F1 threshold balanced accuracy: 0.498
+  train-selected balanced threshold positive F1: 0.422
+  train-selected balanced threshold balanced accuracy: 0.520
+
+radimagenet_densenet121, mean, RadImageNet normalization:
+  output: outputs/training/slice-mil-right-full-5fold-radimagenet-densenet121-mean-v1
+  aggregate confusion matrix: [[99, 3], [47, 3]]
+  positive F1: 0.107
+  balanced accuracy: 0.515
+  ROC AUC mean: 0.549
+  train-selected F1 threshold positive F1: 0.492
+  train-selected F1 threshold balanced accuracy: 0.505
+  train-selected balanced threshold positive F1: 0.311
+  train-selected balanced threshold balanced accuracy: 0.513
+
+efficientnet_b0, mean, ImageNet normalization:
+  output: outputs/training/slice-mil-right-full-5fold-efficientnet-b0-mean-v1
+  aggregate confusion matrix: [[91, 11], [36, 14]]
+  positive F1: 0.373
+  balanced accuracy: 0.586
+  ROC AUC mean: 0.533
+  train-selected threshold positive F1: 0.418
+  train-selected threshold balanced accuracy: 0.549
+
+convnext_tiny, mean, ImageNet normalization:
+  output: outputs/training/slice-mil-right-full-5fold-convnext-tiny-mean-v1
+  aggregate confusion matrix: [[101, 1], [48, 2]]
+  positive F1: 0.075
+  balanced accuracy: 0.515
+  ROC AUC mean: 0.484
+  train-selected threshold positive F1: 0.403
+  train-selected threshold balanced accuracy: 0.500
+```
+
+Threshold calibration selected on the training folds did not improve these
+ablations enough to beat the selected baseline. The strongest current
+end-to-end baseline remains fully fine-tuned `resnet18 + mean pooling + no
+normalization` with a uniform 16-slice bag.
+
+The ablation is useful despite the negative result:
+
+- `resnet50` mostly collapses to the negative class, so larger ImageNet
+  backbones do not automatically help this small medical dataset.
+- Increasing the bag from 16 to 32 uniform slices slightly improves ROC AUC but
+  worsens the default-threshold F1 and balanced accuracy; train-selected
+  thresholds recover recall but add false positives, so 32 slices is not a
+  cleaner selected baseline.
+- Filtering to high-confidence labels only improves positive recall and F1 but
+  produces very small validation folds, lower balanced accuracy, and low ROC
+  AUC; it is not a more stable baseline.
+- `densenet121`, despite being a common medical-imaging transfer-learning
+  backbone, does not improve the current side-label task and has near-random
+  ROC AUC.
+- RadImageNet medical-imaging pretrained ResNet-50 and DenseNet-121 are now
+  runnable in the MIL pipeline, but both mostly collapse to negative at the
+  default threshold. Threshold calibration recovers recall only by adding many
+  false positives, so neither replaces the selected baseline.
+- `efficientnet_b0` is trainable but remains below ResNet-18 mean-MIL; threshold
+  calibration improves positive F1 slightly but hurts balanced accuracy.
+- `convnext_tiny` mostly collapses to the negative class at the default
+  threshold; lowering the threshold recovers positives at the cost of many false
+  positives and does not improve balanced accuracy.
+- ImageNet normalization hurts the current HU-windowed grayscale input,
+  probably because the replicated CT channel distribution is far from natural
+  RGB images.
+- `max` pooling overfits training folds quickly, which is consistent with the
+  small-data setting.
+- Freezing the encoder needs a much lower threshold to recover positives, but
+  loses too much specificity.
+- Last-block-only fine-tuning is close to full fine-tuning, but still slightly
+  below it.
+- The next meaningful improvement should use a medical/CT-specific pretrained
+  feature extractor or improve labels/series selection, not simply increase
+  2D backbone size.
+
+### Official Kinetics 3D ResNet Volume Baseline
+
+To test a cleaner volume-level pretrained baseline, `torchvision`'s official
+Kinetics-400 pretrained 3D ResNet-18 was added:
+
+```text
+script: ai/training/train_side_binary_dicom_volume_resnet.py
+backbone: r3d18_kinetics400
+weights: torchvision R3D_18_Weights.DEFAULT
+input: full DICOM volume resampled to D x H x W
+```
+
+Right side, full medium+high labels, 5-fold patient-level CV:
+
+```text
+outputs/training/side-binary-volume-right-full-5fold-r3d18-kinetics-v1
+
+aggregate confusion matrix:
+  true negative: 71 negative, 31 positive
+  true positive: 26 negative, 24 positive
+
+positive F1: 0.457
+balanced accuracy: 0.588
+positive recall: 0.480
+negative specificity: 0.696
+ROC AUC mean: 0.555
+```
+
+Thresholds selected on each fold's training predictions did not improve the
+validation result:
+
+```text
+objective=f1_positive or balanced_accuracy:
+  aggregate positive F1: 0.306
+  aggregate balanced accuracy: 0.556
+```
+
+Interpretation: this is a more standard pretrained 3D volume baseline than the
+2D slice-MIL model, but it performs worse on the current dataset. This suggests
+that end-to-end volume modeling is the right research direction, but the current
+small and noisy label setting still favors a lower-capacity slice-MIL baseline.
+The selected technical baseline therefore remains the fine-tuned ResNet-18
+mean-MIL model.
+
+### CT-Specific Pretrained Model Investigation
+
+Three CT/medical pretrained routes were checked after the ImageNet-backbone
+ablations:
+
+```text
+RadImageNet:
+  official repo: .deepbridge_refs/RadImageNet
+  paper: RadImageNet: An Open Radiologic Deep Learning Research Dataset for Effective Transfer Learning
+  weights: artifacts/pretrained/radimagenet/RadImageNet_pytorch/RadImageNet_pytorch
+  status: PyTorch ResNet50 and DenseNet121 weights are integrated and runnable
+  result: neither model beats ResNet-18 mean-MIL on the current side-label task
+
+MedicalNet / Med3D:
+  local repo: .deepbridge_refs/MedicalNet
+  paper: Med3D: Transfer Learning for 3D Medical Image Analysis
+  status: code is local, but pretrained weights are not available locally
+  blocker: official weights are provided as a Google Drive / Tencent Weiyun zip,
+           not as a stable single-file checkpoint in the current workspace
+
+CT-CLIP / CT-RATE:
+  official repo: https://github.com/ibrahimethemhamamci/CT-CLIP
+  paper: Developing Generalist Foundation Models from a Multimodal Dataset for 3D CT
+  status: stronger CT-specific candidate, but not yet integrated
+  blocker: official pretrained model links point to Hugging Face resources that
+           require access in the current environment; anonymous access returned 401
+  compute note: official README reports A100 80GB for efficient training,
+                although inference can run on smaller GPUs with adjusted settings
+```
+
+Interpretation: an available medical-imaging checkpoint alone does not solve
+the current task. RadImageNet is runnable but underperforms; MedicalNet weights
+are still not locally available in a stable checkpoint; CT-CLIP / CT-RATE remains
+a stronger CT-volume candidate but needs credentialed Hugging Face access and
+additional dependencies. The current selected baseline should therefore stay as
+the fully fine-tuned ImageNet ResNet-18 mean-MIL while the next work focuses on
+label quality, series selection, or a CT-volume foundation model that is actually
+runnable on this machine.
+
+### Baseline Comparison Artifact
+
+A small comparison utility was added to avoid hand-copying metrics:
+
+```text
+script: ai/training/compare_kfold_baselines.py
+csv:    outputs/training/baseline_comparison.csv
+md:     outputs/training/baseline_comparison.md
+```
+
+The comparison table reads each experiment's `kfold_summary.json`, derives
+binary metrics from the aggregate confusion matrix when needed, and includes
+train-selected threshold summaries if they exist.
+
+The same utility now also reads ensemble outputs written by
+`ai/training/ensemble_kfold_predictions.py`, so single-model and ensemble
+baselines can be compared in one table.
+
+### Current Selected Baseline After Prediction-Alignment Fix
+
+The previous mean-MIL run wrote `train_predictions.csv` without sample IDs, and
+the training loader used shuffled rows. The training code now exports final
+train/validation predictions with patient/series/side/evidence metadata and uses
+a non-shuffled loader for final prediction artifacts. This makes downstream
+error analysis and threshold calibration auditable.
+
+The current selected technical baseline is:
+
+```text
+output: outputs/training/slice-mil-right-full-5fold-mean-finetune-v2
+input: raw DICOM slices, uniform 16-slice bag
+encoder: torchvision ResNet-18 ImageNet weights
+pooling: mean
+normalization: none
+fine-tuning: full encoder
+split: 5-fold patient-level CV
+rows: 152 right-side rows, negative 102 / positive 50
+```
+
+Default-threshold aggregate result:
+
+```text
+confusion matrix: [[89, 13], [24, 26]]
+positive precision: 0.667
+positive recall: 0.520
+positive F1: 0.584
+negative specificity: 0.873
+balanced accuracy: 0.696
+ROC AUC mean: 0.710
+```
+
+Thresholds selected on each fold's training predictions are now technically
+auditable, but they overfit the training folds and do not improve validation:
+
+```text
+train-selected F1 threshold:
+  confusion matrix: [[79, 23], [30, 20]]
+  positive F1: 0.430
+  balanced accuracy: 0.587
+
+train-selected balanced-accuracy threshold:
+  confusion matrix: [[72, 30], [24, 26]]
+  positive F1: 0.491
+  balanced accuracy: 0.613
+```
+
+Interpretation: this is the strongest current end-to-end pretrained baseline in
+the repository. It is still not a clinically valid diagnostic model because the
+labels are project-generated and not physician-confirmed, but it is now a
+useful research baseline: it reads DICOM data directly, uses a validated
+pretrained backbone, runs on GPU, exports loss/accuracy monitoring, confusion
+matrices, ROC curves, F1-score, and traceable per-sample predictions.
+
+### Out-of-Fold Ensemble Check
+
+Several out-of-fold probability-averaging ensembles were tested to check
+whether the existing pretrained baselines contain complementary signal. The
+ensemble script aligns validation rows by patient, series, side, and evidence
+JSON path, then averages `prob_positive` across models.
+
+```text
+script: ai/training/ensemble_kfold_predictions.py
+comparison: outputs/training/baseline_comparison.md
+```
+
+Results:
+
+```text
+ensemble-right-resnet18-mean-lastblock-v1:
+  members: ResNet18 mean-MIL full finetune + ResNet18 mean-MIL last-block finetune
+  confusion matrix: [[78,24],[27,23]]
+  positive F1: 0.474
+  balanced accuracy: 0.612
+  ROC AUC: 0.642
+
+ensemble-right-resnet18-mean-max-v1:
+  members: ResNet18 mean-MIL full finetune + ResNet18 max-MIL
+  confusion matrix: [[84,18],[31,19]]
+  positive F1: 0.437
+  balanced accuracy: 0.602
+  ROC AUC: 0.642
+
+ensemble-right-slice-mean-plus-r3d18-kinetics-v1:
+  members: ResNet18 mean-MIL full finetune + R3D-18 Kinetics volume model
+  confusion matrix: [[76,26],[28,22]]
+  positive F1: 0.449
+  balanced accuracy: 0.593
+  ROC AUC: 0.624
+
+ensemble-right-resnet18-slice-family-v1:
+  members: mean-MIL, last-block mean-MIL, 32-slice mean-MIL, max-MIL
+  confusion matrix: [[85,17],[35,15]]
+  positive F1: 0.366
+  balanced accuracy: 0.567
+  ROC AUC: 0.664
+
+ensemble-right-resnet18-mean-16-32slices-v1:
+  members: 16-slice mean-MIL + 32-slice mean-MIL
+  confusion matrix: [[85,17],[38,12]]
+  positive F1: 0.304
+  balanced accuracy: 0.537
+  ROC AUC: 0.672
+```
+
+Interpretation: ensembling did not beat the selected single-model baseline.
+The older comparison point was `slice-mil-right-full-5fold-mean-finetune-v1`
+(positive F1 `0.505`, balanced accuracy `0.637`); after the prediction-alignment
+fix, the selected baseline is `slice-mil-right-full-5fold-mean-finetune-v2`
+(positive F1 `0.584`, balanced accuracy `0.696`). Some ensembles improve
+rank-based ROC AUC, especially the
+16/32-slice pair, but their fixed-threshold classification gets worse because
+positive recall drops. This suggests the current bottleneck is not simply model
+variance; it is more likely label noise, small data, domain mismatch, or missing
+carotid-localized representation.
+
+Engineering note: the older `train_predictions.csv` files do not include sample
+IDs, and the training loader can shuffle rows. The ensemble script therefore
+does not use them for strict train-threshold calibration unless alignment is
+safe. The validation out-of-fold ensemble metrics above are still usable because
+validation predictions align with `cv_val.csv`.
+
+### Feature Sanity Baseline
+
+A non-image feature baseline was run to test whether the current labels are
+internally separable by the score features used during review:
+
+```text
+script: ai/training/run_side_feature_baseline.py
+feature: side median-score difference from the full-scan review evidence
+```
+
+Right side:
+
+```text
+outputs/training/feature-right-full-3fold-v1
+
+aggregate confusion matrix:
+  true negative: 98 negative, 4 positive
+  true positive: 2 negative, 48 positive
+
+accuracy: 0.961
+positive precision: 0.923
+positive recall: 0.960
+positive F1: 0.941
+balanced accuracy: 0.960
+```
+
+Left side:
+
+```text
+outputs/training/feature-left-full-3fold-v1
+
+aggregate confusion matrix:
+  true negative: 104 negative, 2 positive
+  true positive: 3 negative, 43 positive
+
+accuracy: 0.967
+positive precision: 0.956
+positive recall: 0.935
+positive F1: 0.945
+balanced accuracy: 0.958
+```
+
+Interpretation: this feature baseline is not a valid final end-to-end model
+because it uses review-derived score features closely related to the label
+generation process. Its value is diagnostic: the labels are separable by the
+heuristic evidence, while the current end-to-end pretrained models only recover
+part of that signal from raw DICOM slices.

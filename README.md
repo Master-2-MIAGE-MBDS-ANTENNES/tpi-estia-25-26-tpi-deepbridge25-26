@@ -70,6 +70,29 @@ The intended research path is:
 5. Estimate stenosis with a NASCET-like measurement strategy.
 6. Display masks, measurements, confidence, and audit traces in the viewer.
 
+## Baseline Policy
+
+The current three-slice DICOM classifier is not a formal research baseline. It
+is only a pipeline smoke test and a negative control: it proves that DICOM
+loading, HU conversion, GPU training, checkpointing, and monitoring work, but it
+also shows that heuristic slice selection overfits quickly and is not a
+credible scan-level carotid stenosis method.
+
+Future baselines should use a prior-art-aligned approach on this dataset. The
+preferred directions are:
+
+1. a volume-level model that consumes an ordered CT/CTA stack or uniformly
+   sampled 3D volume;
+2. a multi-instance learning or attention model that aggregates evidence across
+   many slices without preselecting three slices by hand-built heuristics;
+3. a segmentation-first pipeline using MONAI, nnU-Net, or a comparable vessel /
+   carotid segmentation method, followed by centerline and NASCET-like
+   measurement.
+
+In reports, the three-slice classifier should be described as a weak heuristic
+experiment, not as the project baseline. A valid baseline must reduce slice
+selection bias and be comparable to previous carotid / CTA vessel analysis work.
+
 See [docs/architecture.md](docs/architecture.md) for the full system view.
 
 See [docs/research-plan.md](docs/research-plan.md) for the current research plan, dataset audit, and labeling strategy.
