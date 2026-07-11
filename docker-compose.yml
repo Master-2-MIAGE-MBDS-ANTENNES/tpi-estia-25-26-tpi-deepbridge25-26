@@ -73,6 +73,34 @@ services:
     volumes:
       - ./services/viewer/app-config.js:/usr/share/nginx/html/app-config.js:ro
 
+  trainer:
+    image: ${TRAINER_IMAGE:-pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime}
+    working_dir: /workspace
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities:
+                - gpu
+    profiles:
+      - training
+    volumes:
+      - ./:/workspace
+    command:
+      - python
+      - ai/training/train_ternary_evidence_cnn.py
+      - --labels-csv
+      - artifacts/image-weak-labels-v2/training_ready_ternary_labels.csv
+      - --out-dir
+      - outputs/training/ternary-evidence-cnn
+      - --epochs
+      - "2"
+      - --batch-size
+      - "8"
+      - --require-cuda
+
 volumes:
   postgres-data:
   orthanc-storage:
