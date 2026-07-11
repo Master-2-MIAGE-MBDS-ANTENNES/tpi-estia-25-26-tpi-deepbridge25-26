@@ -1359,6 +1359,75 @@ does not use them for strict train-threshold calibration unless alignment is
 safe. The validation out-of-fold ensemble metrics above are still usable because
 validation predictions align with `cv_val.csv`.
 
+### Target-Side Half-Crop Ablation
+
+Based on the few-shot literature review, the next ablation tested whether a
+minimal side-aware spatial prior helps the current best slice-MIL baseline. This
+changes only the input crop: after the existing central body crop, the image is
+split along the x axis and the target-side half is used. The model, folds,
+labels, slice count, pooling, normalization, optimizer settings, and monitoring
+remain aligned with `slice-mil-right-full-5fold-mean-finetune-v2`.
+
+```powershell
+.\.runtime\python311-embed\python.exe ai\training\run_side_binary_slice_mil_kfold.py `
+  --labels-csv artifacts\side-aware-labels-v1\side_binary_long_labels.csv `
+  --side right `
+  --out-dir outputs\training\slice-mil-right-full-5fold-mean-targethalf-v1 `
+  --folds 5 `
+  --epochs 12 `
+  --patience 5 `
+  --batch-size 2 `
+  --encoder resnet18 `
+  --num-slices 16 `
+  --slice-selection uniform `
+  --pooling mean `
+  --spatial-crop target_side_half `
+  --normalization none `
+  --image-size 160 `
+  --max-source-slices 64 `
+  --lr 1e-4 `
+  --weight-decay 1e-4 `
+  --seed 42 `
+  --num-workers 0 `
+  --require-cuda
+```
+
+Result:
+
+```text
+output: outputs/training/slice-mil-right-full-5fold-mean-targethalf-v1
+spatial crop: target_side_half
+aggregate confusion matrix: [[83,19],[19,31]]
+positive precision: 0.620
+positive recall: 0.620
+positive F1: 0.620
+balanced accuracy: 0.717
+ROC AUC mean: 0.778
+```
+
+Comparison against the previous selected baseline:
+
+```text
+center crop baseline:
+  positive F1: 0.584
+  balanced accuracy: 0.696
+  ROC AUC mean: 0.710
+  confusion matrix: [[89,13],[24,26]]
+
+target-side half crop:
+  positive F1: 0.620
+  balanced accuracy: 0.717
+  ROC AUC mean: 0.778
+  confusion matrix: [[83,19],[19,31]]
+```
+
+Interpretation: the target-side half crop improves positive recall and ROC AUC,
+but it also increases false positives and fold variance. This is a useful
+single-variable improvement, not final proof that the crop convention is
+anatomically correct. The next ablation should test the opposite-side half crop
+with all other parameters unchanged before adding attention pooling or more
+slices.
+
 ### Feature Sanity Baseline
 
 A non-image feature baseline was run to test whether the current labels are

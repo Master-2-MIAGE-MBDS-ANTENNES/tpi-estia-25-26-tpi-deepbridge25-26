@@ -146,6 +146,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             num_slices=args.num_slices,
             slice_selection=args.slice_selection,
             pooling=args.pooling,
+            spatial_crop=args.spatial_crop,
             normalization=args.normalization,
             image_size=args.image_size,
             max_source_slices=args.max_source_slices,
@@ -176,6 +177,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "encoder": args.encoder,
         "normalization": args.normalization,
         "pooling": args.pooling,
+        "spatial_crop": args.spatial_crop,
         "labels_csv": str(args.labels_csv),
         "target_side": args.side,
         "folds": args.folds,
@@ -221,6 +223,7 @@ def main() -> None:
     parser.add_argument("--num-slices", type=int, default=16)
     parser.add_argument("--slice-selection", choices=["uniform", "top_asymmetry", "evidence"], default="uniform")
     parser.add_argument("--pooling", choices=["attention", "mean", "max"], default="attention")
+    parser.add_argument("--spatial-crop", choices=["center", "target_side_half", "contralateral_side_half"], default="center")
     parser.add_argument("--normalization", choices=["none", "imagenet", "radimagenet"], default="none")
     parser.add_argument("--image-size", type=int, default=160)
     parser.add_argument("--max-source-slices", type=int, default=64)

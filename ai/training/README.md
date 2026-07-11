@@ -939,6 +939,53 @@ below the current ResNet-18 mean-pooling slice MIL result. It is still valuable
 as a comparison point because it shows that "more end-to-end" and "3D" are not
 automatically better on this small noisy-label dataset.
 
+### Target-Side Half-Crop Ablation
+
+The first few-shot-oriented ablation changes only the spatial crop. It keeps
+the current best `resnet18 + mean MIL` setup fixed and replaces the default
+central crop with `--spatial-crop target_side_half`.
+
+```powershell
+.\.runtime\python311-embed\python.exe ai\training\run_side_binary_slice_mil_kfold.py `
+  --labels-csv artifacts\side-aware-labels-v1\side_binary_long_labels.csv `
+  --side right `
+  --out-dir outputs\training\slice-mil-right-full-5fold-mean-targethalf-v1 `
+  --folds 5 `
+  --epochs 12 `
+  --patience 5 `
+  --batch-size 2 `
+  --encoder resnet18 `
+  --num-slices 16 `
+  --slice-selection uniform `
+  --pooling mean `
+  --spatial-crop target_side_half `
+  --normalization none `
+  --image-size 160 `
+  --max-source-slices 64 `
+  --lr 1e-4 `
+  --weight-decay 1e-4 `
+  --seed 42 `
+  --num-workers 0 `
+  --require-cuda
+```
+
+Result:
+
+```text
+output: outputs/training/slice-mil-right-full-5fold-mean-targethalf-v1
+aggregate confusion matrix: [[83,19],[19,31]]
+positive F1: 0.620
+balanced accuracy: 0.717
+ROC AUC mean: 0.778
+```
+
+Compared with `slice-mil-right-full-5fold-mean-finetune-v2`
+(`positive F1 0.584`, `balanced accuracy 0.696`, `ROC AUC mean 0.710`), the
+half-crop improves recall and rank-based separation but increases false
+positives. Treat this as a single-variable ablation result. Do not combine it
+with attention pooling, more slices, or a different encoder in the same
+comparison step.
+
 ### Feature Sanity Baseline
 
 `run_side_feature_baseline.py` is not an end-to-end image model. It thresholds

@@ -50,11 +50,25 @@ def read_hu(path: Path) -> np.ndarray:
     return arr * slope + intercept
 
 
-def slice_to_rgb_tensor(hu: np.ndarray, image_size: int, normalization: str) -> torch.Tensor:
+def slice_to_rgb_tensor(
+    hu: np.ndarray,
+    image_size: int,
+    normalization: str,
+    spatial_crop: str,
+    target_side: str,
+) -> torch.Tensor:
     h, w = hu.shape
     y0, y1 = int(h * 0.18), int(h * 0.86)
     x0, x1 = int(w * 0.10), int(w * 0.90)
     cropped = hu[y0:y1, x0:x1]
+    if spatial_crop != "center":
+        mid = cropped.shape[1] // 2
+        use_left_half = target_side == "left"
+        if spatial_crop == "contralateral_side_half":
+            use_left_half = not use_left_half
+        if spatial_crop not in {"target_side_half", "contralateral_side_half"}:
+            raise ValueError(f"Unknown spatial crop mode: {spatial_crop}")
+        cropped = cropped[:, :mid] if use_left_half else cropped[:, mid:]
     windowed = np.clip(cropped, -100.0, 700.0)
     normalized = (windowed + 100.0) / 800.0
     tensor = torch.from_numpy(normalized.astype(np.float32)).unsqueeze(0).unsqueeze(0)
@@ -112,6 +126,8 @@ class SliceMilDataset(Dataset[tuple[torch.Tensor, int]]):
         max_source_slices: int | None,
         slice_selection: str,
         normalization: str,
+        spatial_crop: str,
+        target_side: str,
     ) -> None:
         self.rows = rows
         self.num_slices = num_slices
@@ -119,6 +135,8 @@ class SliceMilDataset(Dataset[tuple[torch.Tensor, int]]):
         self.max_source_slices = max_source_slices
         self.slice_selection = slice_selection
         self.normalization = normalization
+        self.spatial_crop = spatial_crop
+        self.target_side = target_side
 
     def __len__(self) -> int:
         return len(self.rows)
@@ -127,7 +145,13 @@ class SliceMilDataset(Dataset[tuple[torch.Tensor, int]]):
         row = self.rows[index]
         items = select_slice_items(row, self.num_slices, self.max_source_slices, self.slice_selection)
         slices = [
-            slice_to_rgb_tensor(read_hu(project_path(item["file"])), self.image_size, self.normalization)
+            slice_to_rgb_tensor(
+                read_hu(project_path(item["file"])),
+                self.image_size,
+                self.normalization,
+                self.spatial_crop,
+                self.target_side,
+            )
             for item in items
         ]
         bag = torch.stack(slices, dim=0)
@@ -348,6 +372,8 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
             args.max_source_slices,
             args.slice_selection,
             args.normalization,
+            args.spatial_crop,
+            args.side,
         ),
         batch_size=args.batch_size,
         shuffle=True,
@@ -362,6 +388,8 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
             args.max_source_slices,
             args.slice_selection,
             args.normalization,
+            args.spatial_crop,
+            args.side,
         ),
         batch_size=args.batch_size,
         shuffle=False,
@@ -376,6 +404,8 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
             args.max_source_slices,
             args.slice_selection,
             args.normalization,
+            args.spatial_crop,
+            args.side,
         ),
         batch_size=args.batch_size,
         shuffle=False,
@@ -412,6 +442,7 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
             "encoder": args.encoder,
             "normalization": args.normalization,
             "pooling": args.pooling,
+            "spatial_crop": args.spatial_crop,
             "target_side": args.side,
             "split_strategy": split_strategy,
             "device": str(device),
@@ -513,6 +544,7 @@ def main() -> None:
     parser.add_argument("--num-slices", type=int, default=16)
     parser.add_argument("--slice-selection", choices=["uniform", "top_asymmetry", "evidence"], default="uniform")
     parser.add_argument("--pooling", choices=["attention", "mean", "max"], default="attention")
+    parser.add_argument("--spatial-crop", choices=["center", "target_side_half", "contralateral_side_half"], default="center")
     parser.add_argument("--normalization", choices=["none", "imagenet", "radimagenet"], default="none")
     parser.add_argument("--image-size", type=int, default=160)
     parser.add_argument("--max-source-slices", type=int, default=64)
