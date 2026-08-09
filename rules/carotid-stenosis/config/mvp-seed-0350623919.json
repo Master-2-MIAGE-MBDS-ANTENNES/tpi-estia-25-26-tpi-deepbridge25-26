@@ -1,0 +1,12 @@
+{
+  "case_id": "0350623919",
+  "series_uid": "2.16.840.1.113669.632.21.1401581570.2685747106.18791947372579301",
+  "seed": {
+    "series_index": 714,
+    "position_mm": -17.55,
+    "x_px": 346.0,
+    "y_px": 181.0,
+    "seed_label": "review_candidate_from_TSA_slice; anatomical_identity_unverified"
+  },
+  "purpose": "Engineering seed for 3D candidate localization only. This is not a carotid landmark or a medical annotation."
+}

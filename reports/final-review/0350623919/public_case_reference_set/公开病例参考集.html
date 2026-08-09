@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DeepBridge 公开病例参考集</title>
+  <style>
+    :root { --bg: #101820; --panel: #182632; --line: #3b566b; --text: #edf4f7; --muted: #a8bcc7; --blue: #76d7ff; --amber: #ffc15a; --red: #ff9b9b; --green: #9ce4bc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", "Microsoft YaHei", sans-serif; line-height: 1.6; }
+    main { width: min(1500px, calc(100% - 48px)); margin: 0 auto; padding: 42px 0 70px; }
+    h1 { margin: 0; font-size: 34px; letter-spacing: 0; }
+    .lead { color: var(--muted); max-width: 920px; margin: 10px 0 32px; }
+    .notice { border: 1px solid var(--amber); background: #332612; padding: 18px 20px; margin-bottom: 30px; }
+    .notice strong { color: var(--amber); }
+    .references { display: grid; gap: 30px; }
+    article { background: var(--panel); border: 1px solid var(--line); padding: 22px; }
+    .meta { color: var(--blue); font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+    h2 { margin: 5px 0 10px; font-size: 24px; }
+    .image-wrap { background: #000; border: 1px solid #4d6678; padding: 12px; margin: 16px 0; text-align: center; }
+    img { max-width: 100%; max-height: 680px; object-fit: contain; display: block; margin: 0 auto; }
+    .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .tutorials { border: 1px solid var(--blue); background: #142733; padding: 20px; margin-bottom: 30px; }
+    .tutorials h2 { margin-top: 0; color: var(--blue); }
+    .tutorials ul { margin: 0; padding-left: 22px; }
+    .tutorials li { margin: 9px 0; }
+    .tutorials small { color: var(--muted); }
+    .tutorial-index { display: inline-block; margin-top: 12px; }
+    .label { font-weight: 700; color: var(--green); }
+    .caution { color: var(--red); }
+    a { color: var(--blue); }
+    code { color: #ffe2a0; }
+    footer { color: var(--muted); border-top: 1px solid var(--line); margin-top: 38px; padding-top: 20px; font-size: 14px; }
+    @media (max-width: 800px) { main { width: min(100% - 28px, 680px); padding-top: 24px; } .columns { grid-template-columns: 1fr; } h1 { font-size: 28px; } article { padding: 16px; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>DeepBridge 公开病例参考集</h1>
+  <p class="lead">这是一组用于建立看图标准的公开 CTA 参考图片。每张图片单独展示，保留原始来源和医学图注，不把公开病例的标签转移到 DeepBridge 原始数据。</p>
+  <div class="notice"><strong>使用边界：</strong>这些图片用于学习“应该看什么”。DeepBridge 的 1230 张 TSA 切片目前没有专家病变真值，因此不能用本参考集直接给 DeepBridge 病例打阳性标签。</div>
+
+  <section class="tutorials">
+    <h2>国内中文颈动脉 CT 教程入口</h2>
+    <p>以下为外部医学影像教学视频原始链接，用于学习头颈 CTA、颈动脉分段和 ICA/ECA 区分；本页只做入口整理，不替代原作者内容。</p>
+    <ul>
+      <li><a href="https://www.bilibili.com/video/BV1sG411B7ou">头颈 CTA：简简单单聊一聊，适合初学者</a> <small>先建立头颈 CTA 整体阅片框架</small></li>
+      <li><a href="https://www.bilibili.com/video/BV1VK4y1J7Uj">头颈部动脉分段解剖</a> <small>中大放射教学，学习头颈动脉走行和分段</small></li>
+      <li><a href="https://www.bilibili.com/video/BV1sk4y1P7P8">颈动脉 CTA 解读：颈内动脉 7 分段</a> <small>重点学习 ICA 在 CTA 中的连续走行</small></li>
+      <li><a href="https://www.bilibili.com/video/BV17v4y1K75P">颈内动脉分段：CTA、DSA、MRA</a> <small>对照不同影像方式理解 ICA 分段</small></li>
+      <li><a href="https://www.bilibili.com/video/BV1yzqWBeEC8">如何区分颈内动脉和颈外动脉</a> <small>超声科医生讲解，作为 ICA/ECA 解剖补充</small></li>
+      <li><a href="https://www.bilibili.com/video/BV1Yj421Z7H7">颈部连续 CT 断层影像</a> <small>练习从连续切片追踪同一结构</small></li>
+    </ul>
+    <a class="tutorial-index" href="国内颈动脉CT教程入口.html">单独打开教程入口页</a>
+  </section>
+
+  <section class="references">
+    <article>
+      <div class="meta">REF-005 · CTA · 目标狭窄参考</div>
+      <h2>冠状位和矢状位中的颈动脉狭窄</h2>
+      <div class="image-wrap"><img src="images/reference_05_ct_coronal_sagittal_stenosis_original.jpg" alt="公开 CTA 狭窄病例，原图蓝色箭头标出狭窄区域"></div>
+      <div class="columns"><p><span class="label">看什么：</span>原文箭头指向血管腔明显变窄的段落；冠状位和矢状位可以相互确认位置。</p><p class="caution"><span class="label caution">注意：</span>这是公开病例的原始图，蓝色箭头是原文标注，不是 DeepBridge 的病变标签。</p></div>
+      <p>来源：PMC10731602，Figure 2，<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10731602/">原文页面</a>。</p>
+    </article>
+
+    <article>
+      <div class="meta">REF-004 · CTA · 近闭塞参考</div>
+      <h2>近闭塞病例的 CTA 3D 外观</h2>
+      <div class="image-wrap"><img src="images/reference_04_cta_near_occlusion_original.jpg" alt="公开 CTA 近闭塞病例的三维重建原图"></div>
+      <div class="columns"><p><span class="label">看什么：</span>血管走行、局部管径改变以及 3D 重建中的连续性。</p><p class="caution"><span class="label caution">注意：</span>3D 图适合了解整体形态，不能代替轴位切片和正式测量。</p></div>
+      <p>来源：PMC10731602，Figure 3，<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10731602/">原文页面</a>。</p>
+    </article>
+
+    <article>
+      <div class="meta">REF-006 · CTA · 约 70% 狭窄参考</div>
+      <h2>病例报告中的右侧颈内动脉狭窄</h2>
+      <div class="image-wrap"><img src="images/reference_06_cta_70_percent_stenosis_original.jpg" alt="公开病例报告中的右侧颈内动脉约70%狭窄及多模态对照"></div>
+      <div class="columns"><p><span class="label">看什么：</span>病例报告明确给出右侧颈内动脉起始段约 70% 狭窄，并将 CTA 与血管造影、IVUS 结果放在同一组证据中。</p><p class="caution"><span class="label caution">注意：</span>这张图是多模态病例证据，不是单张 CTA 就能独立完成的判断。</p></div>
+      <p>来源：PMC10631408，Figure 1，<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10631408/">原文页面</a>。</p>
+    </article>
+
+    <article>
+      <div class="meta">REF-001 · CTA · 非显著斑块参照</div>
+      <h2>非显著钙化斑块与 CTA 测量布局</h2>
+      <div class="image-wrap"><img src="images/reference_01_cta_nonsignificant_calcific_plaque.jpg" alt="公开 CTA 非显著钙化斑块图像及测量布局"></div>
+      <div class="columns"><p><span class="label">看什么：</span>同一病例中的 3D 重建、轴位局部截面和矢状位测量如何对应。</p><p class="caution"><span class="label caution">注意：</span>斑块存在不等于已经达到重度狭窄；应看血管腔和测量结果。</p></div>
+      <p>来源：PMC11352936，Figure 2，<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11352936/">原文页面</a>。</p>
+    </article>
+
+    <article>
+      <div class="meta">REF-002 · CTA · 边界病变</div>
+      <h2>颈动脉 web：不是普通动脉粥样硬化狭窄</h2>
+      <div class="image-wrap"><img src="images/reference_02_cta_carotid_web.jpg" alt="公开 CTA 颈动脉 web 轴位和矢状位图像"></div>
+      <div class="columns"><p><span class="label">看什么：</span>轴位和矢状位中，血管腔内的薄膜样充盈缺损，以及原文箭头的位置。</p><p class="caution"><span class="label caution">注意：</span>这是另一种血管病变，用来防止把所有异常都叫作颈动脉狭窄。</p></div>
+      <p>来源：PMC7789621，Figure 1，<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7789621/">原文页面</a>。</p>
+    </article>
+
+    <article>
+      <div class="meta">REF-003 · CTA · 解剖和重建参照</div>
+      <h2>CTA 的 3D 血管重建与 2D 切片</h2>
+      <div class="image-wrap"><img src="images/reference_03_cta_2d_3d_reference.jpg" alt="公开 CTA 3D 血管重建和 2D 切片参照"></div>
+      <div class="columns"><p><span class="label">看什么：</span>3D 重建用于整体范围，2D 切片用于局部血管腔观察。</p><p class="caution"><span class="label caution">注意：</span>本图主要是结构参照，不能从中推断 DeepBridge 病例的病变标签。</p></div>
+      <p>来源：PMC6537161，Figure 5，<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6537161/">原文页面</a>。</p>
+    </article>
+
+    <article>
+      <div class="meta">REF-007 · 解剖学习 · 颈部血管三维解释</div>
+      <h2>颈总动脉及其分支的三维解剖教学图</h2>
+      <div class="image-wrap"><img src="images/anatomy_reference_bilibili_neck_vessels.png" alt="颈部血管和周围解剖结构的三维教学示意图"></div>
+      <div class="columns"><p><span class="label">看什么：</span>颈总动脉、颈内动脉、颈外动脉与颈部骨骼、肌肉、静脉和神经的空间关系。</p><p class="caution"><span class="label caution">注意：</span>这是三维解剖教学示意图，不是 DeepBridge CTA 原始数据，也不能直接用于患者诊断或病变标注。</p></div>
+      <p>视频来源：<a href="https://www.bilibili.com/video/BV1fbNce6ESs/?spm_id_from=333.337.search-card.all.click&amp;vd_source=bd3e086c6364027d94b5348b3d4cd175">Bilibili BV1fbNce6ESs</a>；本地图片为视频画面截图。</p>
+    </article>
+  </section>
+
+  <footer>本地图片和来源明细见 <code>reference_manifest.csv</code>。其中 PMC10731602 的图片为 CC BY-NC-ND，保留原图，不做二次修改。</footer>
+</main>
+</body>
+</html>

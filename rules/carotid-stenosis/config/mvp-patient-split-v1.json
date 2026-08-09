@@ -1,0 +1,119 @@
+{
+  "version": "mvp_patient_split_v1",
+  "split_unit": "patient",
+  "dataset_context": {
+    "dataset_id": "chu_nice_2020_2021",
+    "excel_record_count": 658,
+    "excel_code_count": 150,
+    "expanded_scan_case_count": 9,
+    "source_root_policy": "raw_data_stays_outside_repository",
+    "scan_root_relative": "dataset_chu_nice_2020_2021/scan",
+    "table_glob": "BaseCarotide*.xlsx"
+  },
+  "case_definition": "One currently expanded scan directory, identified by a DICOM PatientID, is one case for this MVP split.",
+  "identity_evidence": {
+    "status": "all_expanded_scan_files_header_audited",
+    "audit_scope": "All files under the 9 expanded scan directories; CAB archives outside those directories are not part of this MVP split.",
+    "total_files_audited": 10149,
+    "forced_read_count": 60,
+    "blank_patient_id_count": 60,
+    "nonempty_patient_id_group_count": 9,
+    "patient_id_uniqueness": "PASS",
+    "full_directory_audit_required_before_test_release": false
+  },
+  "selection_policy": {
+    "name": "fixed_manifest",
+    "ordering": "scan_directory_name_lexicographic",
+    "development_case_count": 6,
+    "test_case_count": 3,
+    "development_use": "select the MVP case, build review artifacts, and freeze rule parameters",
+    "test_use": "independent evaluation after the rule parameters and MVP output contract are frozen",
+    "test_tuning_allowed": false
+  },
+  "mvp_case_id": "0350623919",
+  "development_cases": [
+    {
+      "case_id": "1359723314",
+      "patient_id": "1359723314",
+      "scan_dir_name": "SF103E8_10.241.3.232_20210118173228207_CT_SR",
+      "excel_numero": 2,
+      "target_series_uid": "2.16.840.1.113669.632.21.1250388482.1355635.30991692152508331506",
+      "target_series_status": "auto_resolved_for_v4_review",
+      "target_series_description": "TSAO"
+    },
+    {
+      "case_id": "0350623919",
+      "patient_id": "0350623919",
+      "scan_dir_name": "SF103E8_10.241.3.232_20210118173900817_CT",
+      "excel_numero": 1,
+      "target_series_uid": "2.16.840.1.113669.632.21.1401581570.2685747106.18791947372579301",
+      "target_series_status": "confirmed_for_mvp",
+      "target_series_description": "TSA"
+    },
+    {
+      "case_id": "0351503614",
+      "patient_id": "0351503614",
+      "scan_dir_name": "SF103E8_10.241.3.232_20210118174910223_CT",
+      "excel_numero": 3,
+      "target_series_uid": "2.16.840.1.113669.632.21.1653047040.1345728370.29055982323883213",
+      "target_series_status": "auto_resolved_for_v4_review",
+      "target_series_description": "TSA"
+    },
+    {
+      "case_id": "1351653614",
+      "patient_id": "1351653614",
+      "scan_dir_name": "SF103E8_10.241.3.232_20210118175345302_CT",
+      "excel_numero": 4,
+      "target_series_uid": "2.16.840.1.113669.632.21.1384607493.1348808563.20871340182247117",
+      "target_series_status": "auto_resolved_for_v4_review",
+      "target_series_description": "TSA"
+    },
+    {
+      "case_id": "1358743519",
+      "patient_id": "1358743519",
+      "scan_dir_name": "SF103E8_10.241.3.232_20210119102756152_CT",
+      "excel_numero": 11,
+      "target_series_uid": "2.16.840.1.113669.632.21.1267362820.1618263971.32109168472348281",
+      "target_series_status": "auto_resolved_for_v4_review",
+      "target_series_description": "TSA"
+    },
+    {
+      "case_id": "0352643918",
+      "patient_id": "0352643918",
+      "scan_dir_name": "SF103E8_10.241.3.232_20210119103133556_CT",
+      "excel_numero": 8,
+      "target_series_uid": "2.16.840.1.113669.632.21.1368092676.2692030386.10750538342458344",
+      "target_series_status": "auto_resolved_for_v4_review",
+      "target_series_description": "TSA"
+    }
+  ],
+  "test_cases": [
+    {
+      "case_id": "2352553910",
+      "patient_id": "2352553910",
+      "scan_dir_name": "SF103E8_10.241.3.232_20210119104309902_CT",
+      "excel_numero": 18,
+      "target_series_uid": "2.16.840.1.113669.632.21.1635995653.2691047216.62681445325084414",
+      "target_series_status": "auto_resolved_for_v4_review",
+      "target_series_description": "TSAO"
+    },
+    {
+      "case_id": "1358713614",
+      "patient_id": "1358713614",
+      "scan_dir_name": "SF103E8_10.241.3.232_20210119115711622_CT",
+      "excel_numero": 25,
+      "target_series_uid": "2.16.840.1.113669.632.21.1267166977.1344585587.73965466624789013",
+      "target_series_status": "auto_resolved_for_v4_review",
+      "target_series_description": "TSA"
+    },
+    {
+      "case_id": "1356653615",
+      "patient_id": "1356653615",
+      "scan_dir_name": "SF103E8_10.241.3.232_20210119121037763_CT",
+      "excel_numero": 28,
+      "target_series_uid": "2.16.840.1.113669.632.21.1434873605.1348820835.16171042092247091",
+      "target_series_status": "auto_resolved_for_v4_review",
+      "target_series_description": "TSA CD"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "version": "four_vessel_search_v2_case_config",
+  "z_stride": 4,
+  "low_hu": 200.0,
+  "high_hu": 1300.0,
+  "bone_hu": 1400.0,
+  "cca_z_ratio": [0.22, 0.58],
+  "branch_z_ratio": [0.52, 0.62],
+  "minimum_cca_points": 20,
+  "minimum_branch_points": 8,
+  "minimum_branch_common_points": 8,
+  "minimum_branch_start_distance_px": 10.0,
+  "maximum_branch_start_distance_px": 34.0,
+  "minimum_branch_start_hu": 420.0,
+  "minimum_branch_start_separation_px": 16.0,
+  "minimum_branch_separation_px": 12.0,
+  "branch_max_gap_steps": 6,
+  "max_gap_steps": 8
+}

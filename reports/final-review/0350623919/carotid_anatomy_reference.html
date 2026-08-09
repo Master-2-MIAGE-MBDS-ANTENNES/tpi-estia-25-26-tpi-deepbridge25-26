@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>颈动脉标准识别目标</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #16232d;
+      --muted: #5e6e78;
+      --line: #d4dfe4;
+      --panel: #ffffff;
+      --canvas: #edf3f5;
+      --target: #ffffff;
+      --target-outline: #1d3542;
+      --reference: #7c8b92;
+      --reference-outline: #d5dee2;
+      --node: #ffffff;
+      --measure: #b7791f;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--canvas);
+      font: 14px/1.5 "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    }
+    .page { max-width: 1480px; margin: 0 auto; padding: 28px; }
+    .eyebrow { margin: 0 0 6px; color: var(--target-outline); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(24px, 3vw, 38px); line-height: 1.12; }
+    h2 { font-size: 16px; }
+    .intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+    .intro-copy { max-width: 720px; }
+    .intro-note { max-width: 380px; color: var(--muted); font-size: 12px; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+    .figure-panel, .info-panel { border: 1px solid var(--line); background: var(--panel); }
+    .figure-panel { overflow: hidden; }
+    .figure-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+    .figure-header span { color: var(--muted); font-size: 12px; }
+    svg { display: block; width: 100%; height: auto; min-height: 520px; background: #f9fbfb; }
+    .info-panel { display: grid; gap: 20px; padding: 18px; }
+    .section { display: grid; gap: 10px; }
+    .section + .section { padding-top: 18px; border-top: 1px solid var(--line); }
+    .control-list { display: grid; gap: 9px; }
+    .control { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+    .control input { margin: 0; accent-color: var(--target-outline); }
+    .legend { display: grid; gap: 8px; color: var(--muted); font-size: 12px; }
+    .legend-row { display: flex; align-items: center; gap: 9px; }
+    .swatch { width: 28px; height: 4px; flex: 0 0 auto; border-radius: 3px; }
+    .swatch.target-swatch { height: 7px; background: var(--target); border: 1px solid var(--target-outline); }
+    .swatch.reference-swatch { background: var(--reference); }
+    .swatch.node { width: 11px; height: 11px; border-radius: 50%; }
+    .target-list { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; color: var(--muted); }
+    .target-list strong { color: var(--ink); }
+    .callout { padding: 12px; border-left: 4px solid var(--measure); background: #fff5f5; color: #713039; font-size: 12px; }
+    .svg-label { fill: var(--ink); font-weight: 700; font-size: 16px; }
+    .svg-label.target-label { fill: var(--target-outline); }
+    .svg-label.reference-label { fill: var(--reference); }
+    .svg-small { fill: var(--muted); font-size: 12px; }
+    .svg-side { fill: var(--ink); font-size: 19px; font-weight: 700; }
+    .vessel { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 13; }
+    .vessel-outline { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 19; opacity: .98; }
+    .vessel-outline.reference-outline { stroke: var(--reference-outline); }
+    .vessel-outline.target-outline { stroke: var(--target-outline); }
+    .cca, .ica { stroke: var(--target); }
+    .eca { stroke: var(--reference); }
+    .node-mark { fill: var(--node); stroke: var(--target-outline); stroke-width: 4; }
+    .measure-zone { fill: rgba(183, 121, 31, .12); stroke: var(--measure); stroke-width: 2; stroke-dasharray: 7 6; }
+    .measure-line { stroke: var(--measure); stroke-width: 2; stroke-dasharray: 5 5; }
+    .hidden { display: none; }
+    @media (max-width: 940px) {
+      .page { padding: 18px; }
+      .intro { align-items: start; flex-direction: column; gap: 10px; }
+      .workspace { grid-template-columns: 1fr; }
+      .info-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .section + .section { padding-top: 0; border-top: 0; }
+    }
+    @media (max-width: 620px) {
+      .page { padding: 12px; }
+      .info-panel { grid-template-columns: 1fr; }
+      svg { min-height: 400px; }
+      .figure-header { align-items: start; flex-direction: column; gap: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="intro">
+      <div class="intro-copy">
+        <p class="eyebrow">DeepBridge / Anatomy Target</p>
+        <h1>颈动脉标准识别目标</h1>
+      </div>
+      <p class="intro-note">这是左右颈动脉的标准拓扑与大致走向示意，不是某一位患者的真实 CT 坐标，也不代表当前候选轨迹已经完成医学确认。</p>
+    </header>
+
+    <div class="workspace">
+      <section class="figure-panel" aria-label="左右颈动脉结构示意图">
+        <div class="figure-header">
+          <h2>标准结构：6 条主血管段 + 2 个分叉节点</h2>
+          <span id="visible-summary">左侧、右侧均显示</span>
+        </div>
+        <svg viewBox="0 0 1000 620" role="img" aria-labelledby="diagram-title diagram-desc">
+          <title id="diagram-title">左右颈总动脉、颈内动脉和颈外动脉示意图</title>
+          <desc id="diagram-desc">两侧颈总动脉向上到达分叉点，分别延伸为颈内动脉和颈外动脉。</desc>
+          <defs>
+            <marker id="arrow-cca" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="var(--target)" stroke="var(--target-outline)" stroke-width="1"></path></marker>
+            <marker id="arrow-ica" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="var(--target)" stroke="var(--target-outline)" stroke-width="1"></path></marker>
+            <marker id="arrow-eca" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="var(--reference)" stroke="var(--reference)" stroke-width="1"></path></marker>
+          </defs>
+          <line x1="500" y1="64" x2="500" y2="558" stroke="#dbe5e8" stroke-width="1"></line>
+          <text x="250" y="46" text-anchor="middle" class="svg-side">左侧颈动脉</text>
+          <text x="750" y="46" text-anchor="middle" class="svg-side">右侧颈动脉</text>
+          <text x="250" y="585" text-anchor="middle" class="svg-small">示意方向：图中左右用于结构对照</text>
+          <text x="750" y="585" text-anchor="middle" class="svg-small">实际 CT 左右需结合坐标系确认</text>
+
+          <g id="left-side">
+            <path class="vessel-outline target-outline" d="M246 530 C245 475 246 414 250 354 C252 323 252 299 252 274"></path>
+            <path class="vessel cca" marker-end="url(#arrow-cca)" d="M246 530 C245 475 246 414 250 354 C252 323 252 299 252 274"></path>
+            <ellipse class="measure-zone" cx="252" cy="267" rx="42" ry="64"></ellipse>
+            <path class="vessel-outline target-outline" d="M252 274 C246 230 229 182 198 124"></path>
+            <path class="vessel ica" marker-end="url(#arrow-ica)" d="M252 274 C246 230 229 182 198 124"></path>
+            <path class="vessel-outline reference-outline" d="M252 274 C291 238 319 185 337 126"></path>
+            <path class="vessel eca" marker-end="url(#arrow-eca)" d="M252 274 C291 238 319 185 337 126"></path>
+            <circle class="node-mark" cx="252" cy="274" r="10"></circle>
+            <text class="svg-label target-label" x="267" y="375">左 CCA</text>
+            <text class="svg-label target-label" x="165" y="105">左 ICA</text>
+            <text class="svg-label reference-label" x="345" y="105">左 ECA</text>
+            <text class="svg-small" x="274" y="268">左分叉 / 球部</text>
+            <text class="svg-small" x="296" y="335">重点测量区</text>
+            <line class="measure-line" x1="298" y1="327" x2="270" y2="294"></line>
+          </g>
+
+          <g id="right-side">
+            <path class="vessel-outline target-outline" d="M754 530 C755 475 754 414 750 354 C748 323 748 299 748 274"></path>
+            <path class="vessel cca" marker-end="url(#arrow-cca)" d="M754 530 C755 475 754 414 750 354 C748 323 748 299 748 274"></path>
+            <ellipse class="measure-zone" cx="748" cy="267" rx="42" ry="64"></ellipse>
+            <path class="vessel-outline target-outline" d="M748 274 C754 230 771 182 802 124"></path>
+            <path class="vessel ica" marker-end="url(#arrow-ica)" d="M748 274 C754 230 771 182 802 124"></path>
+            <path class="vessel-outline reference-outline" d="M748 274 C709 238 681 185 663 126"></path>
+            <path class="vessel eca" marker-end="url(#arrow-eca)" d="M748 274 C709 238 681 185 663 126"></path>
+            <circle class="node-mark" cx="748" cy="274" r="10"></circle>
+            <text class="svg-label target-label" x="688" y="375">右 CCA</text>
+            <text class="svg-label target-label" x="807" y="105">右 ICA</text>
+            <text class="svg-label reference-label" x="582" y="105">右 ECA</text>
+            <text class="svg-small" x="668" y="268">右分叉 / 球部</text>
+            <text class="svg-small" x="704" y="335">重点测量区</text>
+            <line class="measure-line" x1="702" y1="327" x2="730" y2="294"></line>
+          </g>
+        </svg>
+      </section>
+
+      <aside class="info-panel">
+        <section class="section">
+          <h2>结构显示</h2>
+          <div class="control-list">
+            <label class="control"><input id="show-left" type="checkbox" checked><span>显示左侧结构</span></label>
+            <label class="control"><input id="show-right" type="checkbox" checked><span>显示右侧结构</span></label>
+            <label class="control"><input id="show-measure" type="checkbox" checked><span>显示狭窄测量区</span></label>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>图例</h2>
+          <div class="legend">
+            <div class="legend-row"><span class="swatch target-swatch"></span><span>白色：项目必须识别和追踪</span></div>
+            <div class="legend-row"><span class="swatch reference-swatch"></span><span>灰色：标准结构中的参考部分</span></div>
+            <div class="legend-row"><span class="swatch node" style="background:var(--node)"></span><span>白色节点：分叉 / 球部</span></div>
+            <div class="legend-row"><span class="swatch" style="background:var(--measure)"></span><span>重点测量区</span></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>项目目标</h2>
+          <ul class="target-list">
+            <li><strong>标准全量结构：</strong>左右 CCA、ICA、ECA，共 6 条主血管段。</li>
+            <li><strong>项目最小识别集：</strong>双侧 CCA、双侧分叉/球部、双侧 ICA，用于建立连续中心线。</li>
+            <li><strong>ECA 的作用：</strong>保留为灰色拓扑参照，帮助确认分叉，但不是本项目狭窄率的主要测量对象。</li>
+            <li><strong>最终输出：</strong>中心线、每点管径、最窄处位置和狭窄率。</li>
+          </ul>
+        </section>
+
+        <p class="callout">白色是“本项目要识别的目标”，不是“已经被算法确认的结果”。当前真实 CT 中仍需通过 3D 血管分割、中心线提取和管径测量来验证这些结构。</p>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const left = document.getElementById("left-side");
+    const right = document.getElementById("right-side");
+    const measureZones = document.querySelectorAll(".measure-zone, .measure-line");
+    const summary = document.getElementById("visible-summary");
+    function updateVisibility() {
+      const leftVisible = document.getElementById("show-left").checked;
+      const rightVisible = document.getElementById("show-right").checked;
+      const measureVisible = document.getElementById("show-measure").checked;
+      left.classList.toggle("hidden", !leftVisible);
+      right.classList.toggle("hidden", !rightVisible);
+      measureZones.forEach((element) => { element.classList.toggle("hidden", !measureVisible); });
+      summary.textContent = `${leftVisible ? "左侧" : ""}${leftVisible && rightVisible ? "、" : ""}${rightVisible ? "右侧" : ""}结构显示`;
+    }
+    ["show-left", "show-right", "show-measure"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", updateVisibility);
+    });
+    updateVisibility();
+  </script>
+</body>
+</html>

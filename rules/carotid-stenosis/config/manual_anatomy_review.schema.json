@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "manual_anatomy_review_v1",
+  "title": "DeepBridge structured manual anatomy review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "case_id",
+    "series_uid",
+    "review_status",
+    "reviewer_ref",
+    "confirmed_carotid_anatomy",
+    "confirmed_cca_ica_eca_labels",
+    "validated_lumen_boundary",
+    "validated_normal_reference_segment",
+    "reviewed_sop_uids",
+    "anatomy_labels",
+    "evidence_refs"
+  ],
+  "properties": {
+    "version": { "const": "manual_anatomy_review_v1" },
+    "case_id": { "type": "string", "minLength": 1 },
+    "series_uid": { "type": "string", "minLength": 1 },
+    "review_status": { "enum": ["CONFIRMED", "REJECTED", "INCOMPLETE"] },
+    "reviewer_ref": { "type": "string", "minLength": 1 },
+    "confirmed_carotid_anatomy": { "type": "boolean" },
+    "confirmed_cca_ica_eca_labels": { "type": "boolean" },
+    "validated_lumen_boundary": { "type": "boolean" },
+    "validated_normal_reference_segment": { "type": "boolean" },
+    "reviewed_sop_uids": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "anatomy_labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["image_left", "image_right"],
+      "properties": {
+        "image_left": { "$ref": "#/$defs/branch_labels" },
+        "image_right": { "$ref": "#/$defs/branch_labels" }
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "path"],
+        "properties": {
+          "kind": { "type": "string", "minLength": 1 },
+          "path": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "notes": { "type": "string" }
+  },
+  "$defs": {
+    "branch_labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["CCA", "ICA", "ECA"],
+      "properties": {
+        "CCA": { "type": "string", "minLength": 1 },
+        "ICA": { "type": "string", "minLength": 1 },
+        "ECA": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
