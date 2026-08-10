@@ -67,6 +67,13 @@ def _component_buckets(
     minimum_score = float(_value(config, "network_min_component_score", 0.15))
     maximum_bone_context = float(_value(config, "network_max_bone_context_fraction", 0.35))
     maximum_components = int(_value(config, "network_max_components_per_slice", 24))
+    maximum_component_area = int(
+        _value(
+            config,
+            "network_max_area_px",
+            max(240, int(volume.shape[1] * volume.shape[2] * 0.25)),
+        )
+    )
     for z, frame in zip(z_values, frames):
         components = _slice_components(
             volume[z],
@@ -76,7 +83,7 @@ def _component_buckets(
             float(_value(config, "high_hu", 1200.0)),
             float(_value(config, "bone_hu", 1400.0)),
             int(_value(config, "min_area_px", 3)),
-            int(_value(config, "max_area_px", 240)),
+            maximum_component_area,
         )
         buckets[z] = sorted(
             (

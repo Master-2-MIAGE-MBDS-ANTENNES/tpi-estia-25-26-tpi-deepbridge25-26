@@ -106,7 +106,6 @@ stenosis_percent: null
 ## 8. 相关入口
 
 - [学习与思考主索引](../../learning/README.md)
-- [规则路线技术流程](rule-route.md)
 - [规则路线 v4 方案](../../carotid-stenosis/mvp-v4.md)
 - [九病例最终评估](../mvp-v4-final-evaluation.md)
 - [3D 候选审阅 HTML](../../reports/final-review/0350623919/candidate_3d_viewer_v3_0350623919.html)

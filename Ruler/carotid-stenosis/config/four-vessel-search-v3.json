@@ -47,5 +47,7 @@
   "single_max_area_ratio": 7.0,
   "single_max_gap_steps": 4,
   "single_beam_width": 120,
+  "network_full_scan": true,
+  "network_max_area_px": 6000,
   "single_motion_gate_px": 9.0
 }

@@ -6,15 +6,14 @@ where the current work stops.
 
 ## Read in this order
 
-1. [`rule-route-status.md`](rule-route-status.md): teammate-facing status of the
-   deterministic rule route, including outputs, limitations, and the gap to the
-   course target.
-2. [`../../learning/README.md`](../../learning/README.md): the primary index for
-   the project's learning path and continuous reasoning notes.
-3. [`ai-route.md`](ai-route.md): the existing model route downloaded from the
-   remote `main` branch.
-4. [`rule-route.md`](rule-route.md): the deterministic geometry route being
-   developed on `ChenggongZHANG`.
+1. [`rule-route-status.md`](rule-route-status.md): current deterministic-route
+   status, outputs, limitations, and the gap to the course target.
+2. [`../../learning/README.md`](../../learning/README.md): the single learning
+   index and continuous reasoning notes.
+3. [`../../carotid-stenosis/mvp-v4.md`](../../carotid-stenosis/mvp-v4.md): the
+   only active algorithm contract.
+4. [`../mvp-v4-evaluation-matrix.md`](../mvp-v4-evaluation-matrix.md): the
+   patient-level acceptance matrix and freeze rules.
 
 ## One project, two routes
 
@@ -56,5 +55,5 @@ Ruler/    deterministic rule route, tests, reports, and rule skills
 ```
 
 Raw DICOM data, generated model weights, and large generated artifacts stay
-outside Git or under ignored local directories. Small, curated reports can be
-committed under `LLM/docs/` or `Ruler/reports/`.
+outside Git or under ignored local directories. Small, curated reports belong
+under `Ruler/reports/`.

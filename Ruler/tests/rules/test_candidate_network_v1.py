@@ -65,6 +65,38 @@ def test_extract_candidate_network_stays_empty_without_enhanced_components() -> 
     assert result["tracks"] == []
 
 
+def test_extract_candidate_network_keeps_large_vessel_components_when_network_limit_is_wider() -> None:
+    volume = np.full((24, 64, 64), -900, dtype=np.int16)
+    volume[:, 12:57, 12:52] = 450
+
+    result = extract_candidate_network(
+        volume,
+        (0.5, 1.0, 1.0),
+        {
+            "z_stride": 1,
+            "low_hu": 180.0,
+            "high_hu": 1050.0,
+            "bone_hu": 1400.0,
+            "min_area_px": 3,
+            "max_area_px": 80,
+            "network_max_area_px": 3000,
+            "network_z_start": 0,
+            "network_z_end": 23,
+            "network_min_component_score": 0.1,
+            "network_max_components_per_slice": 12,
+            "network_max_motion_px": 4.0,
+            "network_max_gap_steps": 1,
+            "network_min_track_nodes": 10,
+            "network_min_span_mm": 10.0,
+        },
+    )
+
+    assert result["status"] == "CANDIDATE_FOUND"
+    assert result["z_range"] == [0, 23]
+    assert any(track["point_count"] >= 20 for track in result["tracks"])
+    assert max(point["area_px"] for track in result["tracks"] for point in track["points"]) > 1600
+
+
 def test_filter_arterial_candidate_network_keeps_anchored_vessel_candidates() -> None:
     volume = _synthetic_vascular_volume()
     config = {

@@ -25,6 +25,7 @@ from stenosis_measurement_v3 import calculate_formal_stenosis, sample_orthogonal
 from volume_io_v3 import read_exact_series, reconstruct_volume, volume_index_dict  # noqa: E402
 from resolve_target_series_v4 import resolve  # noqa: E402
 from render_target_mvp_v4_review import render  # noqa: E402
+from generate_target_mvp_v4_3d_viewer import HTML_TEMPLATE, build_payload  # noqa: E402
 
 
 VERSION = "target_mvp_v4"
@@ -57,6 +58,13 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)
+
+
+def _write_candidate_viewer(result_dir: Path, output_path: Path) -> None:
+    """Generate the review HTML from the result written by this execution."""
+    payload = json.dumps(build_payload(result_dir), ensure_ascii=False, separators=(",", ":"))
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(HTML_TEMPLATE.replace("__PAYLOAD__", payload), encoding="utf-8")
 
 
 def _decorate_centerline(centerline: Any, records: list[Any]) -> None:
@@ -301,11 +309,17 @@ def run(args: argparse.Namespace, config: dict[str, Any]) -> dict[str, Any]:
             "centerline": "04_measurement/centerline_points.csv",
             "diameter_profile": "04_measurement/diameter_profile.csv",
             "review_manifest": "05_review/review_manifest.json",
+            "candidate_viewer": "05_review/candidate_3d_viewer_v3.html",
             "final_measurement": "06_final/final_measurement.json",
         },
         "warnings": final.warnings + graph.warnings + profile.warnings,
     }
     _write_json(output / "result.json", result)
+    viewer_path = stage_dirs["05_review"] / "candidate_3d_viewer_v3.html"
+    _write_candidate_viewer(output, viewer_path)
+    review_manifest["viewer_html"] = str(viewer_path)
+    review_manifest["status"] = "PASS" if viewer_path.exists() and review_manifest["status"] == "PASS" else NOT_EVALUABLE
+    _write_json(stage_dirs["05_review"] / "review_manifest.json", review_manifest)
     return result
 
 

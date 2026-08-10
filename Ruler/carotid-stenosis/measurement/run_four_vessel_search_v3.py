@@ -90,7 +90,10 @@ def _network_config(result: dict[str, Any], volume: np.ndarray, config: dict[str
         for point in track.get("points", [])
     ]
     padding = int(network_config.get("network_z_padding_slices", 80))
-    if target_points:
+    if bool(network_config.get("network_full_scan", False)):
+        network_config["network_z_start"] = 0
+        network_config["network_z_end"] = volume.shape[0] - 1
+    elif target_points:
         series = [int(point["series_index"]) for point in target_points]
         network_config["network_z_start"] = max(0, min(series) - padding)
         network_config["network_z_end"] = min(volume.shape[0] - 1, max(series) + padding)
@@ -106,6 +109,7 @@ def _network_config(result: dict[str, Any], volume: np.ndarray, config: dict[str
     network_config.setdefault("network_max_neighbors_per_node", 2)
     network_config.setdefault("network_min_track_nodes", 8)
     network_config.setdefault("network_min_span_mm", 10.0)
+    network_config.setdefault("network_max_area_px", max(240, int(volume.shape[1] * volume.shape[2] * 0.25)))
     return network_config
 
 

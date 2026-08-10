@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy import ndimage
 
 
 HTML_TEMPLATE = r"""<!doctype html>
@@ -32,6 +33,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       --reference-line: #a855f7;
       --network-line: #9aa6ad;
       --bifurcation-marker: #facc15;
+      --aortic-line: #f59e0b;
     }
 
     * { box-sizing: border-box; }
@@ -108,6 +110,7 @@ HTML_TEMPLATE = r"""<!doctype html>
     .control { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
     .control > span { min-width: 0; overflow-wrap: anywhere; }
     .control input { accent-color: var(--accent); }
+    .control select { max-width: 116px; padding: 5px 6px; color: var(--ink); border: 1px solid var(--line); background: #fbfcfd; font: inherit; }
     .hu-filter { display: grid; gap: 6px; padding-top: 2px; }
     .hu-filter-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .hu-filter-header span { min-width: 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
@@ -150,6 +153,32 @@ HTML_TEMPLATE = r"""<!doctype html>
       pointer-events: none;
     }
 
+    .aortic-canvas-note {
+      position: absolute;
+      left: 18px;
+      bottom: 16px;
+      max-width: 320px;
+      padding: 8px 10px;
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, .38);
+      background: rgba(52, 31, 5, .78);
+      font-size: 11px;
+      pointer-events: none;
+    }
+
+    .mature-canvas-note {
+      position: absolute;
+      left: 18px;
+      top: 16px;
+      max-width: 330px;
+      padding: 8px 10px;
+      color: #b9fff2;
+      border: 1px solid rgba(53, 198, 177, .38);
+      background: rgba(4, 35, 36, .78);
+      font-size: 11px;
+      pointer-events: none;
+    }
+
     @media (max-width: 820px) {
       .app { width: 100vw; max-width: 100vw; height: auto; min-height: 100vh; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(560px, 1fr); overflow-x: hidden; }
       aside { width: 100%; max-width: 100%; max-height: 430px; padding: 16px; gap: 11px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: hidden; }
@@ -182,13 +211,29 @@ HTML_TEMPLATE = r"""<!doctype html>
         <div id="bifurcation-list" class="control-list"></div>
       </section>
 
+      <section class="section" id="aortic-section" hidden>
+        <div class="section-header"><h2>&#x4E3B;&#x52A8;&#x8109;&#x5F13;&#x5019;&#x9009;</h2><span id="aortic-count"></span></div>
+        <p id="aortic-summary" class="subtle"></p>
+        <div id="aortic-list" class="control-list"></div>
+      </section>
+
+      <section class="section" id="mature-section" hidden>
+        <div class="section-header"><h2>VMTK mature geometry</h2><span id="mature-status"></span></div>
+        <p id="mature-summary" class="subtle"></p>
+        <div class="control-list">
+          <label class="control"><span>Show VMTK vessel surface</span><input id="show-mature-surface" type="checkbox" checked></label>
+          <label class="control"><span>Show VMTK centerlines</span><input id="show-mature-centerlines" type="checkbox" checked></label>
+        </div>
+      </section>
+
       <section class="section">
         <div class="section-header"><h2>显示控制</h2></div>
         <div class="control-list">
-          <label class="control"><span>显示候选线和点（白色）</span><input id="show-points" type="checkbox" checked></label>
+          <label class="control"><span>显示候选点（白色）</span><input id="show-points" type="checkbox"></label>
           <label class="control"><span>显示其他动脉候选（灰色）</span><input id="show-network" type="checkbox" checked></label>
           <label class="control"><span>显示全量扫描结构（浅蓝色）</span><input id="show-structure" type="checkbox" checked></label>
-          <label class="control"><span>显示候选 HU 区域（深灰）</span><input id="show-candidate-hu" type="checkbox" checked></label>
+          <label class="control"><span>显示候选 HU 区域（深灰）</span><input id="show-candidate-hu" type="checkbox"></label>
+          <label class="control"><span>&#x663E;&#x793A;&#x4E3B;&#x52A8;&#x8109;&#x5F13;&#x53CA;&#x8FD1;&#x7AEF;&#x5927;&#x8840;&#x7BA1;&#x5019;&#x9009;&#xFF08;&#x6A59;&#x8272;&#xFF09;</span><input id="show-aortic" type="checkbox" checked></label>
           <div class="hu-filter">
             <div class="hu-filter-header"><span>显示 HU 范围</span><span id="candidate-hu-range-label">0–2000 HU</span></div>
             <input id="candidate-hu-min" type="range" min="0" max="2000" step="10" value="0" aria-label="显示 HU 下限">
@@ -198,7 +243,19 @@ HTML_TEMPLATE = r"""<!doctype html>
           <label class="control"><span>显示网格</span><input id="show-grid" type="checkbox"></label>
           <label class="control"><span>显示坐标轴</span><input id="show-axes" type="checkbox" checked></label>
           <label class="control"><span>自动旋转</span><input id="auto-rotate" type="checkbox"></label>
+          <label class="control"><span>固定多视角</span>
+            <select id="camera-preset" aria-label="固定多视角">
+              <option value="oblique">斜视</option>
+              <option value="anterior">前</option>
+              <option value="posterior">后</option>
+              <option value="left">左</option>
+              <option value="right">右</option>
+              <option value="superior">上</option>
+              <option value="inferior">下</option>
+            </select>
+          </label>
           <button id="reset-view" type="button">重置视角</button>
+          <button id="capture-view" type="button">导出当前视角 PNG</button>
         </div>
       </section>
 
@@ -218,6 +275,8 @@ HTML_TEMPLATE = r"""<!doctype html>
         </div>
       </header>
       <div id="viewport">
+        <div class="mature-canvas-note">VMTK 网格表面为主模型；骨骼和扫描结构仅作空间参考，所有身份仍需复核。</div>
+        <div class="aortic-canvas-note">橙色：主动脉弓/近端大血管候选及与 CCA 起点的连续性候选，仅供人工复核。</div>
         <div class="canvas-note">白色显示 CCA/ICA 动脉候选，紫色显示 ECA 参考候选，灰色显示其他动脉候选。所有结构仍需人工或专家复核，不能视为医学确认。</div>
       </div>
     </main>
@@ -234,6 +293,9 @@ HTML_TEMPLATE = r"""<!doctype html>
       referenceLine: 0xa855f7,
       networkLine: 0x9aa6ad,
       bifurcationMarker: 0xfacc15,
+      aorticLine: 0xf59e0b,
+      matureSurface: 0x35c6b1,
+      matureCenterline: 0xb9fff2,
     };
     const viewport = document.getElementById("viewport");
     const scene = new THREE.Scene();
@@ -257,7 +319,22 @@ HTML_TEMPLATE = r"""<!doctype html>
     const trackGroups = new Map();
     const pointGroups = new Map();
     const bifurcationGroups = new Map();
+    const aorticGroups = new Map();
+    const aorticMarkerGroups = new Map();
     const networkGroup = new THREE.Group();
+    const aorticGroup = new THREE.Group();
+    const matureSurfaceGroup = new THREE.Group();
+    const matureCenterlineGroup = new THREE.Group();
+    // These directions match the fixed VTK evidence views after the patient-to-viewer axis conversion.
+    const CAMERA_PRESETS = {
+      anterior: { direction: new THREE.Vector3(0, 1, 0), up: new THREE.Vector3(0, 0, -1) },
+      posterior: { direction: new THREE.Vector3(0, -1, 0), up: new THREE.Vector3(0, 0, -1) },
+      left: { direction: new THREE.Vector3(-1, 0, 0), up: new THREE.Vector3(0, 0, -1) },
+      right: { direction: new THREE.Vector3(1, 0, 0), up: new THREE.Vector3(0, 0, -1) },
+      superior: { direction: new THREE.Vector3(0, 0, -1), up: new THREE.Vector3(0, -1, 0) },
+      inferior: { direction: new THREE.Vector3(0, 0, 1), up: new THREE.Vector3(0, 1, 0) },
+      oblique: { direction: new THREE.Vector3(1.25, 1.55, -0.75), up: new THREE.Vector3(0, 0, -1) },
+    };
     scene.add(model);
     function makeFilterablePoints(points, color, size, opacity) {
       const geometry = new THREE.BufferGeometry();
@@ -293,9 +370,9 @@ HTML_TEMPLATE = r"""<!doctype html>
       [...PAYLOAD.background.points, ...PAYLOAD.background.bones],
       COLORS.structure,
       1.3,
-      0.64,
+      0.20,
     );
-    const candidateHuLayer = makeFilterablePoints(PAYLOAD.background.candidates, COLORS.candidateHu, 1.55, 0.92);
+    const candidateHuLayer = makeFilterablePoints(PAYLOAD.background.candidates, COLORS.candidateHu, 1.55, 0.48);
     const structurePoints = structureLayer.object;
     const candidateHuPoints = candidateHuLayer.object;
     model.add(structurePoints);
@@ -410,25 +487,181 @@ HTML_TEMPLATE = r"""<!doctype html>
       model.add(group);
     }
 
-    function fitCamera() {
-      const box = new THREE.Box3();
-      [structurePoints, candidateHuPoints].forEach((points) => {
-        points.geometry.computeBoundingBox();
-        if (points.geometry.boundingBox) box.expandByObject(points);
+    function makeVariableTubeGeometry(points, radii, radialSegments = 12) {
+      const curve = new THREE.CatmullRomCurve3(points, false, "centripetal", 0.22);
+      const tubularSegments = Math.max(8, points.length * 2);
+      const frames = curve.computeFrenetFrames(tubularSegments, false);
+      const positions = [];
+      const normals = [];
+      const uvs = [];
+      const indices = [];
+      const radiusAt = (fraction) => {
+        if (!radii.length) return 2.0;
+        const scaled = fraction * (radii.length - 1);
+        const lower = Math.floor(scaled);
+        const upper = Math.min(radii.length - 1, lower + 1);
+        const mix = scaled - lower;
+        return radii[lower] * (1 - mix) + radii[upper] * mix;
+      };
+      for (let i = 0; i <= tubularSegments; i += 1) {
+        const fraction = i / tubularSegments;
+        const point = curve.getPointAt(fraction);
+        const normal = frames.normals[i];
+        const binormal = frames.binormals[i];
+        const radius = radiusAt(fraction);
+        for (let j = 0; j <= radialSegments; j += 1) {
+          const angle = (j / radialSegments) * Math.PI * 2;
+          const radial = normal.clone().multiplyScalar(Math.cos(angle)).add(binormal.clone().multiplyScalar(Math.sin(angle)));
+          positions.push(point.x + radial.x * radius, point.y + radial.y * radius, point.z + radial.z * radius);
+          normals.push(radial.x, radial.y, radial.z);
+          uvs.push(fraction, j / radialSegments);
+        }
+      }
+      for (let i = 0; i < tubularSegments; i += 1) {
+        for (let j = 0; j < radialSegments; j += 1) {
+          const a = (radialSegments + 1) * i + j;
+          const b = (radialSegments + 1) * (i + 1) + j;
+          indices.push(a, b, a + 1, b, b + 1, a + 1);
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+      geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+      geometry.setIndex(indices);
+      return geometry;
+    }
+
+    function makeAorticTrackGroup(track) {
+      const group = new THREE.Group();
+      const points = track.points.map((point) => new THREE.Vector3(point.x, point.y, point.z));
+      if (points.length < 2) return;
+      const radiusLimit = track.kind === "connection" ? 8.0 : 20.0;
+      const radii = track.points.map((point) => Math.max(1.8, Math.min(Number(point.radius_mm || track.radiusMm || 4.0), radiusLimit)));
+      if (points.length >= 3) {
+        const tubeGeometry = makeVariableTubeGeometry(points, radii, 12);
+        const tubeMaterial = new THREE.MeshBasicMaterial({
+          color: COLORS.aorticLine,
+          transparent: true,
+          opacity: track.kind === "connection" ? 0.34 : 0.52,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+        group.add(new THREE.Mesh(tubeGeometry, tubeMaterial));
+      }
+      const lineGeometry = new THREE.BufferGeometry().setFromPoints(points);
+      const lineMaterial = new THREE.LineBasicMaterial({
+        color: COLORS.aorticLine,
+        transparent: true,
+        opacity: track.kind === "connection" ? 0.78 : 0.96,
+        depthWrite: false,
       });
+      group.add(new THREE.Line(lineGeometry, lineMaterial));
+
+      const pointGeometry = new THREE.BufferGeometry().setFromPoints(points);
+      group.add(new THREE.Points(pointGeometry, new THREE.PointsMaterial({
+        color: COLORS.aorticLine,
+        size: track.kind === "connection" ? 1.8 : 2.6,
+        sizeAttenuation: true,
+        transparent: true,
+        opacity: track.kind === "connection" ? 0.7 : 0.9,
+        depthWrite: false,
+      })));
+      aorticGroups.set(track.id, group);
+      aorticGroup.add(group);
+    }
+
+    function makeAorticMarker(marker) {
+      const group = new THREE.Group();
+      const geometry = new THREE.SphereGeometry(3.1, 16, 12);
+      const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: COLORS.aorticLine }));
+      mesh.position.set(marker.x, marker.y, marker.z);
+      mesh.name = marker.label;
+      group.add(mesh);
+      aorticMarkerGroups.set(marker.id, group);
+      aorticGroup.add(group);
+    }
+
+    function makeMatureModel(mature) {
+      if (!mature) return;
+      const surface = mature.surface || {};
+      const surfacePoints = surface.points || [];
+      const surfaceTriangles = surface.triangles || [];
+      if (surfacePoints.length >= 9 && surfaceTriangles.length >= 3) {
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.Float32BufferAttribute(surfacePoints, 3));
+        geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(surfaceTriangles), 1));
+        geometry.computeVertexNormals();
+        const material = new THREE.MeshBasicMaterial({
+          color: COLORS.matureSurface,
+          transparent: true,
+          opacity: 0.62,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+        matureSurfaceGroup.add(new THREE.Mesh(geometry, material));
+      }
+      const centerlines = mature.centerlines || {};
+      const centerlinePoints = centerlines.points || [];
+      (centerlines.lines || []).forEach((ids) => {
+        const points = ids.map((id) => new THREE.Vector3(
+          centerlinePoints[id * 3],
+          centerlinePoints[id * 3 + 1],
+          centerlinePoints[id * 3 + 2],
+        ));
+        if (points.length < 2) return;
+        const geometry = new THREE.BufferGeometry().setFromPoints(points);
+        const material = new THREE.LineBasicMaterial({
+          color: COLORS.matureCenterline,
+          transparent: true,
+          opacity: 0.96,
+          depthWrite: false,
+        });
+        matureCenterlineGroup.add(new THREE.Line(geometry, material));
+      });
+      model.add(matureSurfaceGroup);
+      model.add(matureCenterlineGroup);
+    }
+
+    function viewBounds() {
+      const box = new THREE.Box3();
+      const matureSurfaceIsPrimary = matureSurfaceGroup.visible && matureSurfaceGroup.children.length > 0;
+      if (matureSurfaceIsPrimary) {
+        box.expandByObject(matureSurfaceGroup);
+      } else {
+        [structurePoints, candidateHuPoints].forEach((points) => {
+          points.geometry.computeBoundingBox();
+          if (points.geometry.boundingBox) box.expandByObject(points);
+        });
+      }
       trackGroups.forEach((group) => box.expandByObject(group));
       if (networkGroup.visible) box.expandByObject(networkGroup);
       bifurcationGroups.forEach((group) => box.expandByObject(group));
+      if (aorticGroup.visible) box.expandByObject(aorticGroup);
+      if (matureCenterlineGroup.visible) box.expandByObject(matureCenterlineGroup);
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
       const radius = Math.max(size.x, size.y, size.z, 40);
-      camera.position.set(center.x + radius * 1.25, center.y + radius * 0.75, center.z + radius * 1.55);
+      return { center, radius };
+    }
+
+    function setCameraPreset(name) {
+      const preset = CAMERA_PRESETS[name] || CAMERA_PRESETS.oblique;
+      const { center, radius } = viewBounds();
+      const direction = preset.direction.clone().normalize();
+      camera.position.copy(center).addScaledVector(direction, radius * 2.5);
+      camera.up.copy(preset.up).normalize();
       camera.near = Math.max(0.1, radius / 1000);
       camera.far = Math.max(5000, radius * 20);
       camera.updateProjectionMatrix();
       controls.target.copy(center);
       controls.maxDistance = radius * 8;
       controls.update();
+    }
+
+    function fitCamera() {
+      setCameraPreset("oblique");
+      document.getElementById("camera-preset").value = "oblique";
     }
 
     function addMeta() {
@@ -484,6 +717,36 @@ HTML_TEMPLATE = r"""<!doctype html>
       });
     }
 
+    function addAorticControls() {
+      const aortic = PAYLOAD.aorticCandidates;
+      if (!aortic || !aortic.tracks?.length) return;
+      document.getElementById("aortic-section").hidden = false;
+      document.getElementById("aortic-count").textContent = `${aortic.tracks.length} 条`;
+      const zRange = aortic.zRange || [null, null];
+      document.getElementById("aortic-summary").textContent = `${aortic.status} / HU ${aortic.huRange[0]}–${aortic.huRange[1]} / 层 ${zRange[0]}–${zRange[1]} / 仅供人工复核`;
+      const list = document.getElementById("aortic-list");
+      aortic.tracks.forEach((track) => {
+        const label = document.createElement("label");
+        label.className = "control";
+        label.innerHTML = `<span class="bifurcation-name"><span class="bifurcation-dot" style="background:#f59e0b;border-color:#b45309"></span>${track.displayName}</span><input type="checkbox" checked>`;
+        label.querySelector("input").addEventListener("change", (event) => {
+          const group = aorticGroups.get(track.id);
+          if (group) group.visible = event.target.checked;
+        });
+        list.appendChild(label);
+      });
+    }
+
+    function addMatureControls() {
+      const mature = PAYLOAD.matureModel;
+      if (!mature) return;
+      document.getElementById("mature-section").hidden = false;
+      document.getElementById("mature-status").textContent = mature.centerlineStatus || "surface only";
+      const surface = mature.surface || {};
+      const centerlines = mature.centerlines || {};
+      document.getElementById("mature-summary").textContent = `${mature.toolchain || "VMTK/VTK"} / surface ${surface.pointCount || 0} points / centerlines ${centerlines.lineCount || 0} / candidate geometry only`;
+    }
+
     function addIdentityAudit() {
       const audit = PAYLOAD.identityAudit;
       if (!audit || !audit.engineering_evidence) return;
@@ -510,10 +773,16 @@ HTML_TEMPLATE = r"""<!doctype html>
 
     PAYLOAD.tracks.forEach(makeTrackGroup);
     (PAYLOAD.bifurcations || []).forEach(makeBifurcationMarker);
+    (PAYLOAD.aorticCandidates?.tracks || []).forEach(makeAorticTrackGroup);
+    (PAYLOAD.aorticCandidates?.markers || []).forEach(makeAorticMarker);
+    model.add(aorticGroup);
+    makeMatureModel(PAYLOAD.matureModel);
     addMeta();
     addNetworkMeta();
     addTrackControls();
     addBifurcationControls();
+    addAorticControls();
+    addMatureControls();
     addIdentityAudit();
     const displayHuRange = PAYLOAD.background.displayHuRange || [0, 2000];
     document.getElementById("candidate-hu-min").value = String(displayHuRange[0]);
@@ -533,12 +802,34 @@ HTML_TEMPLATE = r"""<!doctype html>
     document.getElementById("show-candidate-hu").addEventListener("change", (event) => {
       candidateHuPoints.visible = event.target.checked;
     });
+    document.getElementById("show-aortic").addEventListener("change", (event) => {
+      aorticGroup.visible = event.target.checked;
+    });
+    document.getElementById("show-mature-surface").addEventListener("change", (event) => {
+      matureSurfaceGroup.visible = event.target.checked;
+    });
+    document.getElementById("show-mature-centerlines").addEventListener("change", (event) => {
+      matureCenterlineGroup.visible = event.target.checked;
+    });
     document.getElementById("candidate-hu-min").addEventListener("input", updateCandidateHuDisplay);
     document.getElementById("candidate-hu-max").addEventListener("input", updateCandidateHuDisplay);
     document.getElementById("show-grid").addEventListener("change", (event) => { grid.visible = event.target.checked; });
     document.getElementById("show-axes").addEventListener("change", (event) => { axes.visible = event.target.checked; });
     document.getElementById("auto-rotate").addEventListener("change", (event) => { autoRotate = event.target.checked; });
     document.getElementById("reset-view").addEventListener("click", fitCamera);
+    document.getElementById("camera-preset").addEventListener("change", (event) => {
+      autoRotate = false;
+      document.getElementById("auto-rotate").checked = false;
+      setCameraPreset(event.target.value);
+    });
+    document.getElementById("capture-view").addEventListener("click", () => {
+      renderer.render(scene, camera);
+      const preset = document.getElementById("camera-preset").value || "oblique";
+      const link = document.createElement("a");
+      link.download = `${PAYLOAD.caseId}_multiview_${preset}.png`;
+      link.href = renderer.domElement.toDataURL("image/png");
+      link.click();
+    });
 
     function resize() {
       const width = viewport.clientWidth;
@@ -785,6 +1076,423 @@ def _viewer_network(
     }
 
 
+def _viewer_mature_model(
+    result_dir: Path,
+    volume_index: dict[str, Any],
+    center: tuple[float, float, float],
+) -> dict[str, Any] | None:
+    """Load VMTK geometry JSON and convert patient XYZ to viewer coordinates."""
+    model_dir = next(
+        (
+            result_dir / "07_mature_model" / candidate
+            for candidate in ("vmtk_target", "vmtk")
+            if (result_dir / "07_mature_model" / candidate / "mature_model.json").exists()
+        ),
+        result_dir / "07_mature_model" / "vmtk_target",
+    )
+    model_path = model_dir / "mature_model.json"
+    manifest_path = model_dir / "mature_model_manifest.json"
+    if not model_path.exists():
+        return None
+    model = _read_json(model_path)
+    manifest = _read_json(manifest_path) if manifest_path.exists() else {}
+    origin = [float(value) for value in volume_index["patient_coordinate_origin_mm"]]
+
+    def to_viewer(flat_points: list[float]) -> list[float]:
+        converted: list[float] = []
+        for index in range(0, len(flat_points), 3):
+            patient_x, patient_y, patient_z = (float(flat_points[index + offset]) for offset in range(3))
+            raw = (
+                patient_x - origin[0],
+                patient_z - origin[2],
+                -(patient_y - origin[1]),
+            )
+            converted.extend(round(raw[axis] - center[axis], 4) for axis in range(3))
+        return converted
+
+    surface = model.get("surface", {})
+    centerlines = model.get("centerlines", {})
+    surface_points = to_viewer(surface.get("points", []))
+    centerline_points = to_viewer(centerlines.get("points", []))
+    return {
+        "status": manifest.get("status", "CANDIDATE_GEOMETRY_ONLY"),
+        "medicalIdentityConfirmed": bool(manifest.get("medical_identity_confirmed", False)),
+        "toolchain": "VMTK 1.5.0 / VTK 9.6.2",
+        "centerlineStatus": manifest.get("centerlines", {}).get("status", "NOT_RUN"),
+        "surface": {
+            "points": surface_points,
+            "triangles": [int(value) for value in surface.get("triangles", [])],
+            "pointCount": len(surface_points) // 3,
+            "triangleCount": len(surface.get("triangles", [])) // 3,
+        },
+        "centerlines": {
+            "points": centerline_points,
+            "lines": [[int(value) for value in line] for line in centerlines.get("lines", [])],
+            "pointCount": len(centerline_points) // 3,
+            "lineCount": len(centerlines.get("lines", [])),
+        },
+    }
+
+
+def _viewer_aortic_candidates(
+    result_dir: Path,
+    four_vessel: dict[str, Any],
+    volume_index: dict[str, Any],
+    center: tuple[float, float, float],
+) -> dict[str, Any]:
+    """Build an arterial candidate trunk from the original reconstructed volume.
+
+    The viewer must not invent an aortic curve.  Each point below is a centroid
+    of an enhanced component in ``volume.npz``.  A shared trunk is emitted only
+    when the two independently traced CCA paths overlap in slice and position.
+    """
+
+    volume = np.load(result_dir / "01_volume" / "volume.npz", allow_pickle=False)["volume"]
+    spacing_z, spacing_y, spacing_x = [float(value) for value in volume_index["spacing_zyx_mm"]]
+    shape_z, shape_y, shape_x = [int(value) for value in volume.shape]
+    cca_tracks = [
+        track
+        for track in four_vessel.get("tracks", [])
+        if track.get("role") == "target"
+        and track.get("segment") == "CCA"
+        and track.get("points")
+    ]
+    base_payload: dict[str, Any] = {
+        "status": "NOT_EVALUABLE",
+        "tracks": [],
+        "markers": [],
+        "method": "volume.npz enhanced component tracing",
+        "huRange": [180, 1200],
+        "zRange": [None, None],
+        "connectionEvidence": [],
+        "notes": [
+            "主动脉和 CCA 连接点均来自原始 volume.npz 的增强分量追踪，没有人工插值。",
+            "所有结果仍是候选，不能替代医学解剖确认。",
+        ],
+    }
+    if not cca_tracks:
+        base_payload["method"] = "No target CCA anchor"
+        return base_payload
+
+    cca_start_series = min(int(track["points"][0]["series_index"]) for track in cca_tracks)
+    z_min = 0
+    z_max = min(shape_z - 1, cca_start_series)
+    connectivity = np.ones((3, 3), dtype=bool)
+    frame_x = shape_x / 2.0
+    posterior_y = shape_y * 0.70
+    x_min = max(0, int(shape_x * 0.08))
+    x_max = min(shape_x - 1, int(shape_x * 0.92))
+    y_min = max(0, int(shape_y * 0.18))
+    y_max = min(shape_y - 1, int(posterior_y - shape_y * 0.02))
+    max_component_area = max(6000, int(shape_x * shape_y * 0.25))
+
+    def components(series_index: int) -> list[dict[str, float | int]]:
+        if series_index < 0 or series_index >= shape_z:
+            return []
+        image = volume[series_index]
+        mask = (image >= 180) & (image <= 1200)
+        labels, _ = ndimage.label(mask, structure=connectivity)
+        result: list[dict[str, float | int]] = []
+        for label_index, bounds in enumerate(ndimage.find_objects(labels), start=1):
+            if bounds is None:
+                continue
+            rows, columns = bounds
+            component = np.argwhere(labels[bounds] == label_index)
+            area = int(len(component))
+            if area < 8 or area > max_component_area:
+                continue
+            y_values = component[:, 0] + rows.start
+            x_values = component[:, 1] + columns.start
+            x_center = float(x_values.mean())
+            y_center = float(y_values.mean())
+            if not (x_min <= x_center <= x_max and y_min <= y_center <= y_max):
+                continue
+            height = max(1, rows.stop - rows.start)
+            width = max(1, columns.stop - columns.start)
+            fill_ratio = area / float(height * width)
+            if fill_ratio < 0.12:
+                continue
+            values = image[y_values, x_values]
+            result.append(
+                {
+                    "series_index": series_index,
+                    "x_px": x_center,
+                    "y_px": y_center,
+                    "area_px": area,
+                    "mean_hu": float(values.mean()),
+                    "fill_ratio": fill_ratio,
+                }
+            )
+        return result
+
+    def walk_from_cca(target: dict[str, Any]) -> list[dict[str, float | int]]:
+        previous: dict[str, float | int] = {
+            "series_index": int(target["series_index"]),
+            "x_px": float(target["x_px"]),
+            "y_px": float(target["y_px"]),
+            "area_px": float(target.get("area_px", 0.0)),
+            "mean_hu": float(target.get("mean_hu", 0.0)),
+            "fill_ratio": float(target.get("fill_ratio", 0.5)),
+        }
+        records = [previous]
+        missing_slices = 0
+        for series_index in range(int(target["series_index"]) - 1, z_min - 1, -1):
+            choices: list[tuple[float, dict[str, float | int]]] = []
+            for candidate in components(series_index):
+                distance = float(
+                    np.hypot(
+                        float(candidate["x_px"]) - float(previous["x_px"]),
+                        float(candidate["y_px"]) - float(previous["y_px"]),
+                    )
+                )
+                if distance > 24.0:
+                    continue
+                area_ratio = max(float(candidate["area_px"]), float(previous["area_px"])) / max(
+                    min(float(candidate["area_px"]), float(previous["area_px"])), 1.0
+                )
+                if area_ratio > 12.0:
+                    continue
+                area_score = np.log1p(float(candidate["area_px"])) * float(candidate["fill_ratio"])
+                intensity_score = min(float(candidate["mean_hu"]), 1000.0) / 2000.0
+                score = area_score + intensity_score - 0.08 * distance - 0.12 * abs(np.log(area_ratio))
+                choices.append((float(score), candidate))
+            if not choices:
+                missing_slices += 1
+                if missing_slices > 10:
+                    break
+                continue
+            missing_slices = 0
+            previous = max(choices, key=lambda item: item[0])[1]
+            records.append(previous)
+        return records
+
+    def walk_from_aortic_seed(seed: dict[str, float | int]) -> list[dict[str, float | int]]:
+        previous = dict(seed)
+        records = [previous]
+        missing_slices = 0
+        for series_index in range(int(seed["series_index"]) + 1, z_max + 1):
+            choices: list[tuple[float, dict[str, float | int]]] = []
+            for candidate in components(series_index):
+                distance = float(
+                    np.hypot(
+                        float(candidate["x_px"]) - float(previous["x_px"]),
+                        float(candidate["y_px"]) - float(previous["y_px"]),
+                    )
+                )
+                if distance > 24.0:
+                    continue
+                area_ratio = max(float(candidate["area_px"]), float(previous["area_px"])) / max(
+                    min(float(candidate["area_px"]), float(previous["area_px"])), 1.0
+                )
+                if area_ratio > 12.0:
+                    continue
+                area_score = np.log1p(float(candidate["area_px"])) * float(candidate["fill_ratio"])
+                intensity_score = min(float(candidate["mean_hu"]), 1000.0) / 2000.0
+                score = area_score + intensity_score - 0.08 * distance - 0.12 * abs(np.log(area_ratio))
+                choices.append((float(score), candidate))
+            if not choices:
+                missing_slices += 1
+                if missing_slices > 10:
+                    break
+                continue
+            missing_slices = 0
+            previous = max(choices, key=lambda item: item[0])[1]
+            records.append(previous)
+        return records
+
+    branch_records_by_side = {
+        str(track["side"]): walk_from_cca(track["points"][0])
+        for track in cca_tracks
+    }
+    aortic_seed_candidates = components(z_min)
+    independent_aortic_records = (
+        walk_from_aortic_seed(max(aortic_seed_candidates, key=lambda item: (float(item["area_px"]), float(item["mean_hu"]))))
+        if aortic_seed_candidates
+        else []
+    )
+
+    def shared_trunk(
+        first: list[dict[str, float | int]],
+        second: list[dict[str, float | int]],
+    ) -> list[dict[str, float | int]]:
+        shared: list[dict[str, float | int]] = []
+        for first_record in first:
+            same_slice = [
+                record
+                for record in second
+                if abs(int(record["series_index"]) - int(first_record["series_index"])) <= 1
+            ]
+            if not same_slice:
+                continue
+            second_record = min(
+                same_slice,
+                key=lambda record: float(
+                    np.hypot(
+                        float(record["x_px"]) - float(first_record["x_px"]),
+                        float(record["y_px"]) - float(first_record["y_px"]),
+                    )
+                ),
+            )
+            distance = float(
+                np.hypot(
+                    float(second_record["x_px"]) - float(first_record["x_px"]),
+                    float(second_record["y_px"]) - float(first_record["y_px"]),
+                )
+            )
+            if distance > 12.0:
+                continue
+            shared.append(
+                {
+                    "series_index": int(first_record["series_index"]),
+                    "x_px": (float(first_record["x_px"]) + float(second_record["x_px"])) / 2.0,
+                    "y_px": (float(first_record["y_px"]) + float(second_record["y_px"])) / 2.0,
+                    "area_px": (float(first_record["area_px"]) + float(second_record["area_px"])) / 2.0,
+                    "mean_hu": (float(first_record["mean_hu"]) + float(second_record["mean_hu"])) / 2.0,
+                    "fill_ratio": (float(first_record["fill_ratio"]) + float(second_record["fill_ratio"])) / 2.0,
+                }
+            )
+        ordered = sorted(shared, key=lambda record: int(record["series_index"]))
+        if not ordered:
+            return []
+        runs: list[list[dict[str, float | int]]] = [[ordered[0]]]
+        for record in ordered[1:]:
+            if int(record["series_index"]) - int(runs[-1][-1]["series_index"]) <= 4:
+                runs[-1].append(record)
+            else:
+                runs.append([record])
+        return max(runs, key=lambda run: (len(run), int(run[-1]["series_index"]) - int(run[0]["series_index"])))
+
+    side_order = ["image_left", "image_right"]
+    left_records = branch_records_by_side.get(side_order[0], [])
+    right_records = branch_records_by_side.get(side_order[1], [])
+    bilateral_shared_records = shared_trunk(left_records, right_records)
+    shared_records = shared_trunk(independent_aortic_records, bilateral_shared_records)
+
+    def viewer_point(record: dict[str, float | int]) -> dict[str, float | int]:
+        raw = _raw_point_coordinates(record, volume_index)
+        radius_mm = np.sqrt(
+            max(float(record.get("area_px", 0.0)), 1.0) * spacing_x * spacing_y / np.pi
+        )
+        return {
+            "x": round(raw[0] - center[0], 4),
+            "y": round(raw[1] - center[1], 4),
+            "z": round(raw[2] - center[2], 4),
+            "series_index": int(record["series_index"]),
+            "area_px": round(float(record.get("area_px", 0.0)), 2),
+            "mean_hu": round(float(record.get("mean_hu", 0.0)), 2),
+            "radius_mm": round(float(radius_mm), 3),
+        }
+
+    tracks: list[dict[str, Any]] = []
+    markers: list[dict[str, Any]] = []
+    if len(shared_records) >= 8:
+        core_points = [viewer_point(record) for record in shared_records[::2]]
+        raw_radii = [float(point["radius_mm"]) for point in core_points]
+        core_radius_mm = float(np.percentile(raw_radii, 50))
+        core_anchor = viewer_point(shared_records[-1])
+        tracks.append(
+            {
+                "id": "aortic_arch_candidate",
+                "kind": "core",
+                "displayName": "主动脉/主动脉弓候选主干",
+                "status": "CANDIDATE_ONLY",
+                "displayMeta": "独立主动脉追踪与双侧 CCA 空间重合",
+                "radiusMm": round(max(6.0, min(core_radius_mm, 14.0)), 3),
+                "points": core_points,
+            }
+        )
+        markers.append(
+            {
+                "id": "aortic_arch_anchor_candidate",
+                "label": "主动脉弓连接锚点候选",
+                **core_anchor,
+            }
+        )
+
+    connection_evidence: list[dict[str, Any]] = []
+    for track in cca_tracks:
+        side = str(track.get("side", "unknown"))
+        branch_records = branch_records_by_side.get(side, [])
+        if len(branch_records) < 8:
+            continue
+        shared_matches = [
+            record
+            for record in branch_records
+            if any(
+                abs(int(record["series_index"]) - int(shared["series_index"])) <= 1
+                and float(
+                    np.hypot(
+                        float(record["x_px"]) - float(shared["x_px"]),
+                        float(record["y_px"]) - float(shared["y_px"]),
+                    )
+                )
+                <= 12.0
+                for shared in shared_records
+            )
+        ]
+        branch_status = "CANDIDATE_CONNECTED" if len(shared_matches) >= 8 and len(shared_records) >= 8 else "DISCONNECTED_CANDIDATE"
+        branch_points = [viewer_point(record) for record in reversed(branch_records[::2])]
+        branch_radius_mm = float(np.median([float(point["radius_mm"]) for point in branch_points]))
+        side_label = "左侧" if side == "image_left" else "右侧"
+        display_name = f"{side_label} CCA 连接候选"
+        tracks.append(
+            {
+                "id": f"{side}_cca_origin_continuity_candidate",
+                "kind": "connection",
+                "displayName": display_name,
+                "status": branch_status,
+                "displayMeta": "原始切片连续追踪",
+                "radiusMm": round(max(2.0, min(branch_radius_mm, 7.0)), 3),
+                "points": branch_points,
+            }
+        )
+        if shared_matches:
+            marker = viewer_point(shared_matches[-1])
+            marker.update(
+                {
+                    "id": f"{side}_cca_origin_candidate",
+                    "label": f"{side_label} CCA 连接锚点候选",
+                }
+            )
+            markers.append(marker)
+        connection_evidence.append(
+            {
+                "side": side,
+                "status": branch_status,
+                "pointCount": len(branch_points),
+                "rawTracePointCount": len(branch_records),
+                "sharedTrunkPointCount": len(shared_matches),
+                "independentAorticTracePointCount": len(independent_aortic_records),
+                "aorticOverlapPointCount": len(shared_records),
+                "sharedTrunkSeriesRange": (
+                    [int(shared_records[0]["series_index"]), int(shared_records[-1]["series_index"])]
+                    if shared_records
+                    else [None, None]
+                ),
+                "source": "volume.npz slice components",
+                "rule": "CCA path must overlap the independently traced thoracic aortic candidate",
+            }
+        )
+
+    all_series = [int(point["series_index"]) for track in tracks for point in track["points"]]
+    if not all_series:
+        return {
+            **base_payload,
+            "method": "volume.npz enhanced component tracing; no stable thoracic path",
+            "connectionEvidence": connection_evidence,
+        }
+    return {
+        **base_payload,
+        "status": "CANDIDATE_ONLY",
+        "method": "volume.npz independent thoracic enhanced seed + bilateral CCA overlap tracing",
+        "zRange": [min(all_series), max(all_series)],
+        "anchorSeries": int(shared_records[-1]["series_index"]) if shared_records else None,
+        "tracks": tracks,
+        "markers": markers,
+        "connectionEvidence": connection_evidence,
+    }
+
+
 def _viewer_tracks(tree: dict[str, Any], volume_index: dict[str, Any]) -> list[dict[str, Any]]:
     spacing_z, spacing_y, spacing_x = [float(value) for value in volume_index["spacing_zyx_mm"]]
     all_points = [point for hypothesis in tree.get("hypotheses", []) for point in hypothesis.get("points", [])]
@@ -981,6 +1689,8 @@ def build_payload(result_dir: Path) -> dict[str, Any]:
             candidate_mask_path=candidate_mask_path,
         )
         viewer_network = _viewer_network(network, volume_index, center)
+        aortic_candidates = _viewer_aortic_candidates(result_dir, four_vessel, volume_index, center)
+        mature_model = _viewer_mature_model(result_dir, volume_index, center)
         if "bifurcations" in four_vessel:
             fork_values = [
                 f"{side[:1].upper()}:{value.get('series_index')}"
@@ -998,6 +1708,8 @@ def build_payload(result_dir: Path) -> dict[str, Any]:
             "bifurcations": bifurcations,
             "identityAudit": identity_audit,
             "network": viewer_network,
+            "aorticCandidates": aortic_candidates,
+            "matureModel": mature_model,
             "fourVessel": {
                 "targetSegmentCount": target_count,
                 "referenceSegmentCount": reference_count,
@@ -1017,6 +1729,7 @@ def build_payload(result_dir: Path) -> dict[str, Any]:
         "bifurcations": [],
         "identityAudit": identity_audit,
         "network": _viewer_network(network, volume_index, _track_center(tree, volume_index)),
+        "matureModel": _viewer_mature_model(result_dir, volume_index, _track_center(tree, volume_index)),
         "background": _viewer_background(result_dir, tree, volume_index),
     }
 

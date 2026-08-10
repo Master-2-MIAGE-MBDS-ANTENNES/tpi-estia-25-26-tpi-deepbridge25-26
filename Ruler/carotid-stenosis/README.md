@@ -1,109 +1,49 @@
-# Carotid rule route
+# 颈动脉规则路线
 
-This is the entry point for the deterministic carotid geometry route. It is
-independent from `LLM/training/` and produces review candidates rather than
-model predictions or medical diagnoses.
+这里是 `Ruler` 的唯一正式算法入口。当前正式路线是 MVP v4，旧版 v1/v2/v3
+只作为回归或实验代码，不再作为运行说明或结果口径。
 
-## Files
+## 正式文件
 
 ```text
-carotid-stenosis/
-├─ config/prototype-v1.json       parameters and artifact locations
-├─ measurement/                   rule implementation stages
-├─ run_orthogonal_v5.py           current executable entry point
-├─ mvp-v1.md                      minimal deliverable and acceptance checklist
-├─ solution-v1.md                 input/output contract and evidence policy
-└─ roadmap-v1.md                  implementation plan and acceptance gates
+config/target-mvp-v4.json                 输入、输出和参数契约
+config/manual_anatomy_review.schema.json  医学复核证据结构
+config/mvp-patient-split-v1.json         患者级 6/3 划分
+measurement/run_target_mvp_v4.py         唯一正式运行入口
+measurement/                             规则实现和被测试的支持模块
+Ruler/tools/validate_target_mvp_v4.py    唯一正式验证器
+mvp-v4.md                                 当前路线和门禁说明
 ```
 
-## Current entry point
+## 输入
 
-The v5 entry point reads one explicit `SeriesInstanceUID`, an ordered
-candidate curve, and the corresponding DICOM directory. It writes the output
-directory from the route config; callers do not choose an arbitrary result
-location.
-
-Example shape of a run:
+每次运行必须提供一套完整患者 CTA/TSA DICOM 扫描目录、病例 ID 和输出目录。
+程序自动解析并唯一绑定目标 `SeriesInstanceUID`；序列有歧义时停止。正式
+验收不接受人工 seed、人工颈动脉坐标或旧 `curve_csv`。
 
 ```powershell
-python Ruler/carotid-stenosis/run_orthogonal_v5.py `
+python Ruler/carotid-stenosis/measurement/run_target_mvp_v4.py `
   --case-id <case-id> `
-  --cab-dir <dicom-series-directory> `
-  --series-uid <series-instance-uid> `
-  --curve-csv <candidate-curve.csv>
+  --scan-dir <dicom-scan-directory> `
+  --output-dir artifacts/target-mvp-v4/<case-id>
+
+python Ruler/tools/validate_target_mvp_v4.py `
+  --result-dir artifacts/target-mvp-v4/<case-id>
 ```
 
-The output is review-ready only when source binding, coordinate mapping, and
-profile generation checks pass. `CANDIDATE_STABLE` never means confirmed
-stenosis.
+## 输出
 
-## 3D-first target MVP entry point
+每个病例生成 `00_source` 至 `06_final`、`result.json` 和
+`05_review/candidate_3d_viewer_v3.html`。当前最高交付等级是
+`L1.5_candidate_tree_review`：输出候选轨迹、候选树、中心线、直径代理和
+来源 SOP 追溯信息。候选最小直径不得改写成正式狭窄率。
 
-The corrected route is `measurement/run_target_mvp_v2.py`. It reads the
-complete target series, reconstructs a 3D volume, automatically locates
-candidate tubular structures across slices, extracts a candidate-mask-derived
-centerline, writes an explicit tree scaffold, and produces orthogonal
-candidate profiles. It does not consume a precomputed `curve_csv` or a manual
-seed in the acceptance route.
+正式 `L2` 还需要确认颈动脉身份、CCA/ICA/ECA 标签、验证过的管腔边界和正常
+参考段。任一门禁缺失时，`stenosis_percent` 必须为 `null`，状态必须明确为
+`NOT_EVALUABLE`。
 
-The tree labels and formal percentage remain `NOT_EVALUABLE` until the lumen
-mask, carotid anatomy, and normal reference segment are reviewed. The output
-directory is staged as `00_source` through `07_final` so each transition can
-be inspected independently.
+## 维护规则
 
-## 3D-first target MVP v3
-
-The preferred acceptance route is now `measurement/run_target_mvp_v3.py`.
-It reconstructs the exact requested series before automatic bilateral search,
-preserves SOP provenance through the centerline and profile, and writes a
-stage-by-stage audit package. It does not accept a seed argument.
-
-```powershell
-python Ruler/carotid-stenosis/measurement/run_target_mvp_v3.py `
-  --case-id <case-id> `
-  --cab-dir <dicom-series-directory> `
-  --series-uid <series-instance-uid> `
-  --output-dir artifacts/target-mvp-v3/<case-id>
-
-python Ruler/tools/validate_target_mvp_v3.py `
-  --result-dir artifacts/target-mvp-v3/<case-id>
-```
-
-The v3 route reports L1 candidate geometry separately from L2 formal
-measurement. `stenosis_percent` is nullable and must stay null when automatic
-carotid identity, validated lumen boundary, branch labels, or a fixed physical
-reference segment is missing. The v2 artifacts remain available for diagnostic
-comparison and are not an input to v3.
-
-## 3D-first target MVP v4
-
-The v4 replan is documented in [`mvp-v4.md`](mvp-v4.md),
-[`Ruler/docs/mvp-v4-replanning.md`](../docs/mvp-v4-replanning.md), and the
-[`nine-case evaluation`](../docs/mvp-v4-final-evaluation.md). It separates
-source-ready, candidate geometry, candidate-tree review, and formal measurement.
-The acceptance route does not accept manual seeds, manual carotid coordinates,
-or legacy curves.
-
-The executable v4 entry point is
-`measurement/run_target_mvp_v4.py`. It writes `00_source` through `06_final`
-and `result.json`; validate each package with `Ruler/tools/validate_target_mvp_v4.py`.
-All nine current cases reach `L1.5_candidate_tree_review` and produce a
-`candidate_forest`. `CCA`, `ICA`, and `ECA` labels stay `UNVERIFIED` until an
-explicit anatomy gate passes. Candidate minimum diameter is review evidence
-only; `stenosis_percent` remains nullable.
-
-## MVP evaluation boundary
-
-The current MVP uses a fixed patient-level 6/3 split. `0350623919` is the
-development MVP case; the three test cases remain reserved for an independent
-run after parameters are frozen. Validate the split before running or reporting
-test results:
-
-```powershell
-python Ruler/tools/validate_mvp_patient_split.py
-```
-
-The target series is now automatically resolved with a unique `PASS` for all
-nine cases and recorded in the patient split manifest as
-`auto_resolved_for_v4_review`. This status means the input series was selected;
-it does not confirm carotid anatomy or make a formal medical conclusion.
+- 新实现只进入 v4 现有阶段，不再新增 v1/v2/v3 说明文件。
+- 旧实现只有在仍被回归测试或当前代码引用时才保留。
+- 参数、运行命令和输出字段以 `target-mvp-v4.json` 与 `mvp-v4.md` 为准。
