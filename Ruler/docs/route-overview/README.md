@@ -6,9 +6,14 @@ where the current work stops.
 
 ## Read in this order
 
-1. [`ai-route.md`](ai-route.md): the existing model route downloaded from the
+1. [`rule-route-status.md`](rule-route-status.md): teammate-facing status of the
+   deterministic rule route, including outputs, limitations, and the gap to the
+   course target.
+2. [`../../learning/README.md`](../../learning/README.md): the primary index for
+   the project's learning path and continuous reasoning notes.
+3. [`ai-route.md`](ai-route.md): the existing model route downloaded from the
    remote `main` branch.
-2. [`rule-route.md`](rule-route.md): the deterministic geometry route being
+4. [`rule-route.md`](rule-route.md): the deterministic geometry route being
    developed on `ChenggongZHANG`.
 
 ## One project, two routes

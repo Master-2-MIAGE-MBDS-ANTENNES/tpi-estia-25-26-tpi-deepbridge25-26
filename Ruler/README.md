@@ -21,6 +21,10 @@ See [`carotid-stenosis/solution-v1.md`](carotid-stenosis/solution-v1.md) for
 the stage-by-stage plan and [`carotid-stenosis/config/prototype-v1.json`](carotid-stenosis/config/prototype-v1.json)
 for the path and parameter registry.
 
+For teammate onboarding, start with [`docs/route-overview/rule-route-status.md`](docs/route-overview/rule-route-status.md).
+The rule route's primary reasoning and learning index is [`learning/README.md`](learning/README.md),
+with the continuous notes preserved under `learning/`.
+
 The rule prototypes now live under `carotid-stenosis/measurement/`. They are
 not part of the model route. New rule implementation work should stay under
 `Ruler/carotid-stenosis/` and only be promoted after the corresponding stage

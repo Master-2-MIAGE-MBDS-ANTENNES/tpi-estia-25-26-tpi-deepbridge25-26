@@ -79,7 +79,7 @@ comparison and are not an input to v3.
 
 The v4 replan is documented in [`mvp-v4.md`](mvp-v4.md),
 [`Ruler/docs/mvp-v4-replanning.md`](../docs/mvp-v4-replanning.md), and the
-[`nine-case evaluation`](../../docs/mvp-v4-final-evaluation.md). It separates
+[`nine-case evaluation`](../docs/mvp-v4-final-evaluation.md). It separates
 source-ready, candidate geometry, candidate-tree review, and formal measurement.
 The acceptance route does not accept manual seeds, manual carotid coordinates,
 or legacy curves.
