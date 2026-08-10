@@ -18,7 +18,7 @@ boundaries are validated.
 
 | Stage | Input | Output | Status | Gate to continue |
 | --- | --- | --- | --- | --- |
-| P0 Route isolation | Existing local prototypes and team model route | Independent `Ruler/carotid-stenosis/` tree | Done | No rule implementation remains under `AI/`. |
+| P0 Route isolation | Existing local prototypes and team model route | Independent `Ruler/carotid-stenosis/` tree | Done | No rule implementation remains under `LLM/`. |
 | P1 Data contract | DICOM directory, `SeriesInstanceUID`, source table | Ordered series manifest with SOP/file binding | In progress | Every row maps to exactly one requested series. |
 | P2 Vessel localization | 3D volume, neck ROI, optional seed | Carotid candidate vessel mask | Not achieved | Candidate region excludes bone and unrelated enhanced structures. |
 | P3 Lumen mask | Candidate vessel mask | Reviewed carotid lumen mask | Not achieved | Lumen boundary is accepted for the case. |

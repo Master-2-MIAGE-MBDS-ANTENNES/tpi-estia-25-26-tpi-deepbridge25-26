@@ -26,8 +26,8 @@ Prefer a strong baseline over a clever custom model:
 
 ## Implementation Rules
 
-1. Put reusable research code under `AI/`; put service API glue under `AI/services/api/app/`.
-2. Keep `AI/services/api/app/inference/pipeline.py` as the boundary between API and model code.
+1. Put reusable research code under `LLM/`; put service API glue under `LLM/services/api/app/`.
+2. Keep `LLM/services/api/app/inference/pipeline.py` as the boundary between API and model code.
 3. Do not hard-code patient paths. Accept study IDs, series IDs, or explicit local paths through configuration.
 4. Record model version, preprocessing version, and dataset split in outputs.
 5. Store large artifacts in ignored folders such as `data/`, `datasets/`, `models/`, `artifacts/`, or external storage.

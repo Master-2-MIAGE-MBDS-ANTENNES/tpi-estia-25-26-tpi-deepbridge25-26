@@ -20,7 +20,7 @@ where the current work stops.
                  +----------------+----------------+
                  |                                 |
                  v                                 v
-          AI/ model route                    Ruler/ rule route
+          LLM/ model route                    Ruler/ rule route
        learn a prediction signal         derive an explainable candidate tree
                  |                                 |
                  v                                 v
@@ -46,10 +46,10 @@ and a rule-based candidate is not a medical diagnosis.
 ## Repository boundaries
 
 ```text
-AI/       existing model route, services, and AI documentation
+LLM/       existing model route, services, and AI documentation
 Ruler/    deterministic rule route, tests, reports, and rule skills
 ```
 
 Raw DICOM data, generated model weights, and large generated artifacts stay
 outside Git or under ignored local directories. Small, curated reports can be
-committed under `AI/docs/` or `Ruler/reports/`.
+committed under `LLM/docs/` or `Ruler/reports/`.

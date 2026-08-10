@@ -67,7 +67,7 @@ artifacts/side-aware-labels-v1/right_binary_training_labels.csv
 Run:
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\annotation\build_side_aware_training_labels.py `
+.\.runtime\python311-embed\python.exe LLM\annotation\build_side_aware_training_labels.py `
   --input-csv artifacts\full-scan-ai-review-v1\full_scan_ai_review_labels.csv `
   --out-dir artifacts\side-aware-labels-v1 `
   --include-unclear-as-negative

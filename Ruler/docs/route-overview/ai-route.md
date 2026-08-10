@@ -25,10 +25,10 @@ Raw DICOM + Excel metadata
 
 | Directory | Role |
 | --- | --- |
-| `AI/annotation/` | Build manual, weak, full-scan, and side-aware label tables. |
-| `AI/preprocessing/` | Find series, read DICOM metadata, create evidence images and weak labels. |
-| `AI/training/` | Train CNN, slice-MIL, volume-ResNet, feature baselines, and evaluate folds. |
-| `AI/0714/` | The stage experiment report already added to the remote `main`. |
+| `LLM/annotation/` | Build manual, weak, full-scan, and side-aware label tables. |
+| `LLM/preprocessing/` | Find series, read DICOM metadata, create evidence images and weak labels. |
+| `LLM/training/` | Train CNN, slice-MIL, volume-ResNet, feature baselines, and evaluate folds. |
+| `LLM/0714/` | The stage experiment report already added to the remote `main`. |
 
 ## Implemented
 

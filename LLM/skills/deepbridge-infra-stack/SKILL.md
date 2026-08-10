@@ -49,7 +49,7 @@ Invoke-RestMethod -Uri http://localhost:8042/system -Headers @{Authorization="Ba
 
 - If `docker compose up -d` fails after partial creation, inspect with `docker compose ps -a` and `docker compose logs --tail 120 <service>`.
 - If Orthanc starts but the API health says unavailable, check Orthanc credentials and `ORTHANC_URL`.
-- If OHIF loads but studies are empty, first confirm Orthanc has studies, then check `AI/services/viewer/app-config.js` DICOMweb roots.
+- If OHIF loads but studies are empty, first confirm Orthanc has studies, then check `LLM/services/viewer/app-config.js` DICOMweb roots.
 - Do not delete Docker volumes unless the user explicitly agrees; volumes may contain local DICOM/database state.
 
 ## Done Criteria

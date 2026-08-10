@@ -59,7 +59,7 @@ The AI pipeline should be developed as a separate Python module. A strong resear
 4. Call `POST /inference/stenosis` with the Orthanc study ID.
 5. Replace the placeholder pipeline with preprocessing and model inference.
 
-For repeatable development workflows, use the project skills under `AI/skills/`:
+For repeatable development workflows, use the project skills under `LLM/skills/`:
 
 - `deepbridge-infra-stack`
 - `deepbridge-dicom-ai-pipeline`

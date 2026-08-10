@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     orthanc_username: str = Field(default="orthanc", alias="ORTHANC_USERNAME")
     orthanc_password: str = Field(default="orthanc", alias="ORTHANC_PASSWORD")
     database_url: str = Field(default="sqlite:///local.db", alias="DATABASE_URL")
-    model_dir: str = Field(default="./AI/models", alias="MODEL_DIR")
+    model_dir: str = Field(default="./LLM/models", alias="MODEL_DIR")
     cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
 

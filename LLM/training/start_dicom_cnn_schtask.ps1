@@ -1,6 +1,7 @@
 param(
     [string]$LabelsCsv = "artifacts\manual-review-v1\training_ready_manual_ai_labels.csv",
     [string]$OutDir = "outputs\training\manual-ai-dicom-cnn-long-v1",
+    [string]$TaskName = "DeepBridge-DicomCnn-Long",
     [int]$Epochs = 30,
     [int]$BatchSize = 4,
     [int]$ImageSize = 224,
@@ -13,16 +14,16 @@ param(
 $ErrorActionPreference = "Stop"
 
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$python = Join-Path $repo ".runtime\python311-embed\python.exe"
-$script = Join-Path $repo "AI\training\train_ternary_dicom_cnn.py"
+$pythonw = Join-Path $repo ".runtime\python311-embed\pythonw.exe"
+$trainScript = Join-Path $repo "LLM\training\train_ternary_dicom_cnn.py"
 $outPath = Join-Path $repo $OutDir
 New-Item -ItemType Directory -Force -Path $outPath | Out-Null
 
 $stdout = Join-Path $outPath "train.log"
 $stderr = Join-Path $outPath "train.err.log"
-$pidFile = Join-Path $outPath "train.pid"
-$commandFile = Join-Path $outPath "train_command.txt"
+$exitCode = Join-Path $outPath "train.exitcode"
 $cmdFile = Join-Path $outPath "run_training.cmd"
+$taskFile = Join-Path $outPath "scheduled_task.txt"
 
 $cleanPathParts = @(
     (Join-Path $repo ".runtime\python311-embed"),
@@ -30,13 +31,12 @@ $cleanPathParts = @(
     "C:\Windows",
     "C:\Windows\System32\Wbem",
     "C:\Windows\System32\WindowsPowerShell\v1.0",
-    "C:\Program Files\NVIDIA Corporation\NVSMI",
-    "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.4\bin"
+    "C:\Program Files\NVIDIA Corporation\NVSMI"
 ) | Where-Object { Test-Path $_ }
 $cleanPath = ($cleanPathParts -join ";")
 
-$trainingArgs = @(
-    "`"$script`"",
+$argsLine = @(
+    "`"$trainScript`"",
     "--labels-csv", "`"$(Join-Path $repo $LabelsCsv)`"",
     "--out-dir", "`"$outPath`"",
     "--epochs", "$Epochs",
@@ -49,33 +49,29 @@ $trainingArgs = @(
     "--lr-scheduler", "plateau",
     "--plateau-patience", "$PlateauPatience",
     "--seed", "$Seed"
-)
+) -join " "
 
-$pythonCommand = "`"$python`" " + ($trainingArgs -join " ")
 $cmdLines = @(
     "@echo off",
     "set `"PATH=$cleanPath`"",
     "cd /d `"$repo`"",
-    "$pythonCommand 1> `"$stdout`" 2> `"$stderr`""
+    "`"$pythonw`" $argsLine 1> `"$stdout`" 2> `"$stderr`"",
+    "echo %ERRORLEVEL%> `"$exitCode`""
 )
 $cmdLines | Set-Content -Path $cmdFile -Encoding ASCII
-$pythonCommand | Set-Content -Path $commandFile -Encoding UTF8
 
-$psi = New-Object System.Diagnostics.ProcessStartInfo
-$psi.FileName = "cmd.exe"
-$psi.Arguments = "/d /c `"$cmdFile`""
-$psi.WorkingDirectory = $repo
-$psi.UseShellExecute = $false
-$psi.CreateNoWindow = $true
-$psi.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Hidden
-$process = [System.Diagnostics.Process]::Start($psi)
-$process.Id | Set-Content -Path $pidFile -Encoding ASCII
+$runAt = (Get-Date).AddMinutes(5).ToString("HH:mm")
+$taskPath = $TaskName
+$taskPath | Set-Content -Path $taskFile -Encoding UTF8
+
+schtasks.exe /Create /TN $taskPath /TR "`"$cmdFile`"" /SC ONCE /ST $runAt /F | Out-Null
+schtasks.exe /Run /TN $taskPath | Out-Null
 
 [pscustomobject]@{
-    pid = $process.Id
+    task = $taskPath
     out_dir = $outPath
     stdout = $stdout
     stderr = $stderr
-    command = $commandFile
-    cmd = $cmdFile
+    exit_code = $exitCode
+    command = $cmdFile
 }

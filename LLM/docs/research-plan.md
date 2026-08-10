@@ -42,7 +42,7 @@ artifacts/dataset-governance/db_audit_dcm
 审计脚本为：
 
 ```text
-AI/dataset_governance_audit.py
+LLM/dataset_governance_audit.py
 ```
 
 审计输出文件为：

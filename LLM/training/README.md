@@ -28,7 +28,7 @@ Classes:
 Run a GPU smoke test:
 
 ```powershell
-.\.venv-ml\Scripts\python.exe AI\training\train_ternary_evidence_cnn.py `
+.\.venv-ml\Scripts\python.exe LLM\training\train_ternary_evidence_cnn.py `
   --labels-csv artifacts\image-weak-labels-v2\training_ready_ternary_labels.csv `
   --out-dir outputs\training\ternary-evidence-cnn-smoke `
   --epochs 1 `
@@ -62,7 +62,7 @@ For each row in `training_ready_ternary_labels.csv`, it:
 GPU smoke command:
 
 ```powershell
-.\.venv-ml\Scripts\python.exe AI\training\train_ternary_dicom_cnn.py `
+.\.venv-ml\Scripts\python.exe LLM\training\train_ternary_dicom_cnn.py `
   --labels-csv artifacts\image-weak-labels-v2\training_ready_ternary_labels.csv `
   --out-dir outputs\training\ternary-dicom-cnn-smoke `
   --epochs 1 `
@@ -94,7 +94,7 @@ After the visual review pass, generate a training-compatible CSV from the manual
 review artifact:
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\annotation\build_manual_training_labels.py `
+.\.runtime\python311-embed\python.exe LLM\annotation\build_manual_training_labels.py `
   --input-csv artifacts\manual-review-v1\manual_ai_review_labels.csv `
   --output-csv artifacts\manual-review-v1\training_ready_manual_ai_labels.csv
 ```
@@ -102,7 +102,7 @@ review artifact:
 Run the same DICOM triplet baseline on the reviewed labels:
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\training\train_ternary_dicom_cnn.py `
+.\.runtime\python311-embed\python.exe LLM\training\train_ternary_dicom_cnn.py `
   --labels-csv artifacts\manual-review-v1\training_ready_manual_ai_labels.csv `
   --out-dir outputs\training\manual-ai-dicom-cnn-full-v1 `
   --epochs 8 `
@@ -116,7 +116,7 @@ For a longer background run on Windows, use Task Scheduler so the training
 process is not killed when the current shell exits:
 
 ```powershell
-powershell.exe -ExecutionPolicy Bypass -File AI\training\start_dicom_cnn_schtask.ps1 `
+powershell.exe -ExecutionPolicy Bypass -File LLM\training\start_dicom_cnn_schtask.ps1 `
   -OutDir outputs\training\manual-ai-dicom-cnn-long-v3 `
   -TaskName DeepBridge-DicomCnn-LongV3 `
   -Epochs 30 `
@@ -166,7 +166,7 @@ For each row, it:
 Full baseline command:
 
 ```powershell
-.\.venv-ml\Scripts\python.exe AI\training\train_ternary_dicom_volume_resnet.py `
+.\.venv-ml\Scripts\python.exe LLM\training\train_ternary_dicom_volume_resnet.py `
   --labels-csv artifacts\image-weak-labels-v2\training_ready_ternary_labels.csv `
   --out-dir outputs\training\ternary-dicom-volume-r3d18-full-v1 `
   --epochs 8 `
@@ -218,7 +218,7 @@ is an unclear negative if the source CSV was built that way.
 High-confidence left-side smoke:
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\training\train_side_binary_dicom_cnn.py `
+.\.runtime\python311-embed\python.exe LLM\training\train_side_binary_dicom_cnn.py `
   --labels-csv artifacts\side-aware-labels-v1-high-confidence\side_binary_long_labels.csv `
   --side left `
   --out-dir outputs\training\side-binary-left-smoke-v1 `
@@ -231,7 +231,7 @@ High-confidence left-side smoke:
 Full left-side experiment:
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\training\train_side_binary_dicom_cnn.py `
+.\.runtime\python311-embed\python.exe LLM\training\train_side_binary_dicom_cnn.py `
   --labels-csv artifacts\side-aware-labels-v1\side_binary_long_labels.csv `
   --side left `
   --out-dir outputs\training\side-binary-left-full-v1 `
@@ -276,7 +276,7 @@ experiment, but trains a binary target for one side at a time.
 High-confidence left-side run:
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\training\train_side_binary_dicom_volume_resnet.py `
+.\.runtime\python311-embed\python.exe LLM\training\train_side_binary_dicom_volume_resnet.py `
   --labels-csv artifacts\side-aware-labels-v1-high-confidence\side_binary_long_labels.csv `
   --side left `
   --out-dir outputs\training\side-binary-volume-left-highconf-v1 `
@@ -325,7 +325,7 @@ artifacts/side-aware-labels-v1/side_binary_long_labels.csv
 Left side:
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\training\run_side_binary_volume_kfold.py `
+.\.runtime\python311-embed\python.exe LLM\training\run_side_binary_volume_kfold.py `
   --labels-csv artifacts\side-aware-labels-v1\side_binary_long_labels.csv `
   --side left `
   --out-dir outputs\training\side-binary-volume-left-full-3fold-v1 `
@@ -342,7 +342,7 @@ Left side:
 Right side:
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\training\run_side_binary_volume_kfold.py `
+.\.runtime\python311-embed\python.exe LLM\training\run_side_binary_volume_kfold.py `
   --labels-csv artifacts\side-aware-labels-v1\side_binary_long_labels.csv `
   --side right `
   --out-dir outputs\training\side-binary-volume-right-full-3fold-v1 `
@@ -412,7 +412,7 @@ download: https://huggingface.co/MrGiovanni/ModelsGenesis
 Smoke:
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\training\train_side_binary_dicom_volume_resnet.py `
+.\.runtime\python311-embed\python.exe LLM\training\train_side_binary_dicom_volume_resnet.py `
   --labels-csv artifacts\side-aware-labels-v1\side_binary_long_labels.csv `
   --side right `
   --backbone models_genesis_unet3d `
@@ -532,7 +532,7 @@ representation.
 Right-side 5-fold mean-pooling MIL:
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\training\run_side_binary_slice_mil_kfold.py `
+.\.runtime\python311-embed\python.exe LLM\training\run_side_binary_slice_mil_kfold.py `
   --labels-csv artifacts\side-aware-labels-v1\side_binary_long_labels.csv `
   --side right `
   --out-dir outputs\training\slice-mil-right-full-5fold-mean-finetune-v1 `
@@ -590,7 +590,7 @@ the full medium+high 152-row run.
 Left-side 5-fold mean-pooling MIL:
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\training\run_side_binary_slice_mil_kfold.py `
+.\.runtime\python311-embed\python.exe LLM\training\run_side_binary_slice_mil_kfold.py `
   --labels-csv artifacts\side-aware-labels-v1\side_binary_long_labels.csv `
   --side left `
   --out-dir outputs\training\slice-mil-left-full-5fold-mean-finetune-v1 `
@@ -633,7 +633,7 @@ learnable signal, especially on the right-side label.
 Threshold calibration on each fold's training predictions was also tested:
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\training\evaluate_kfold_thresholds.py `
+.\.runtime\python311-embed\python.exe LLM\training\evaluate_kfold_thresholds.py `
   outputs\training\slice-mil-right-full-5fold-mean-finetune-v1 `
   --objective balanced_accuracy
 ```
@@ -807,7 +807,7 @@ train-selected balanced-accuracy threshold:
 To regenerate the comparison table:
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\training\compare_kfold_baselines.py `
+.\.runtime\python311-embed\python.exe LLM\training\compare_kfold_baselines.py `
   outputs\training\slice-mil-right-full-5fold-mean-finetune-v2 `
   outputs\training\slice-mil-right-full-5fold-mean-finetune-v1 `
   outputs\training\slice-mil-right-full-5fold-resnet18-mean-32slices-v1 `
@@ -838,7 +838,7 @@ Use `ensemble_kfold_predictions.py` to average validation probabilities from
 already completed k-fold experiments:
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\training\ensemble_kfold_predictions.py `
+.\.runtime\python311-embed\python.exe LLM\training\ensemble_kfold_predictions.py `
   outputs\training\slice-mil-right-full-5fold-mean-finetune-v1 `
   outputs\training\slice-mil-right-full-5fold-resnet18-mean-lastblock-v1 `
   --out-dir outputs\training\ensemble-right-resnet18-mean-lastblock-v1
@@ -906,7 +906,7 @@ weights cache: artifacts/pretrained/torch/
 Right-side 5-fold command:
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\training\run_side_binary_volume_kfold.py `
+.\.runtime\python311-embed\python.exe LLM\training\run_side_binary_volume_kfold.py `
   --labels-csv artifacts\side-aware-labels-v1\side_binary_long_labels.csv `
   --side right `
   --backbone r3d18_kinetics400 `
@@ -946,7 +946,7 @@ the current best `resnet18 + mean MIL` setup fixed and replaces the default
 central crop with `--spatial-crop target_side_half`.
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\training\run_side_binary_slice_mil_kfold.py `
+.\.runtime\python311-embed\python.exe LLM\training\run_side_binary_slice_mil_kfold.py `
   --labels-csv artifacts\side-aware-labels-v1\side_binary_long_labels.csv `
   --side right `
   --out-dir outputs\training\slice-mil-right-full-5fold-mean-targethalf-v1 `

@@ -145,7 +145,7 @@ Current state:
 The first smoke baseline is:
 
 ```text
-AI/training/train_ternary_evidence_cnn.py
+LLM/training/train_ternary_evidence_cnn.py
 ```
 
 It trains a small ResNet-18 classifier from the evidence PNGs referenced by:
@@ -162,7 +162,7 @@ or carotid ROI crops.
 Smoke command:
 
 ```powershell
-.\.venv-ml\Scripts\python.exe AI\training\train_ternary_evidence_cnn.py `
+.\.venv-ml\Scripts\python.exe LLM\training\train_ternary_evidence_cnn.py `
   --labels-csv artifacts\image-weak-labels-v2\training_ready_ternary_labels.csv `
   --out-dir outputs\training\ternary-evidence-cnn-smoke `
   --epochs 1 `
@@ -189,7 +189,7 @@ checkpoint: outputs/training/ternary-evidence-cnn-smoke/best_model.pt
 The first DICOM-input baseline is:
 
 ```text
-AI/training/train_ternary_dicom_cnn.py
+LLM/training/train_ternary_dicom_cnn.py
 ```
 
 It reads raw DICOM files referenced by each row's `evidence_json`, converts
@@ -205,7 +205,7 @@ Install the extra DICOM dependency:
 Smoke command:
 
 ```powershell
-.\.venv-ml\Scripts\python.exe AI\training\train_ternary_dicom_cnn.py `
+.\.venv-ml\Scripts\python.exe LLM\training\train_ternary_dicom_cnn.py `
   --labels-csv artifacts\image-weak-labels-v2\training_ready_ternary_labels.csv `
   --out-dir outputs\training\ternary-dicom-cnn-smoke `
   --epochs 1 `

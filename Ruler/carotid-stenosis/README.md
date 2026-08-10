@@ -1,7 +1,7 @@
 # Carotid rule route
 
 This is the entry point for the deterministic carotid geometry route. It is
-independent from `AI/training/` and produces review candidates rather than
+independent from `LLM/training/` and produces review candidates rather than
 model predictions or medical diagnoses.
 
 ## Files

@@ -1,14 +1,14 @@
 # DeepBridge routes
 
 This directory contains the deterministic rule-based route. It is kept
-separate from the existing `AI/` route so that model experiments and geometry
+separate from the existing `LLM/` route so that model experiments and geometry
 rules can be evaluated independently.
 
 ## Route boundaries
 
 | Route | Location | Ownership | Rule |
 | --- | --- | --- | --- |
-| Model / AI | `AI/` | Existing team solution | Preserve the current training and inference plan. Do not rewrite it from the rule route. |
+| Model / AI | `LLM/` | Existing team solution | Preserve the current training and inference plan. Do not rewrite it from the rule route. |
 | Deterministic rules | `Ruler/` | Rule-based carotid geometry work | Build an explainable candidate tree from DICOM metadata, threshold masks, centerlines, and orthogonal measurements. |
 
 The two routes may use the same source DICOM series, but they must not share

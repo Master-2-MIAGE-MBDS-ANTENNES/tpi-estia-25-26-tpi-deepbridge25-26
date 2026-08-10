@@ -41,7 +41,7 @@ Classes:
 Script:
 
 ```text
-AI/training/train_ternary_dicom_cnn.py
+LLM/training/train_ternary_dicom_cnn.py
 ```
 
 Input representation:
@@ -79,7 +79,7 @@ outputs/training/ternary-dicom-cnn-full-v1
 Command:
 
 ```powershell
-.\.venv-ml\Scripts\python.exe AI\training\train_ternary_dicom_cnn.py `
+.\.venv-ml\Scripts\python.exe LLM\training\train_ternary_dicom_cnn.py `
   --labels-csv artifacts\image-weak-labels-v2\training_ready_ternary_labels.csv `
   --out-dir outputs\training\ternary-dicom-cnn-full-v1 `
   --epochs 8 `
@@ -128,7 +128,7 @@ outputs/training/ternary-dicom-cnn-full-seed7
 Command:
 
 ```powershell
-.\.venv-ml\Scripts\python.exe AI\training\train_ternary_dicom_cnn.py `
+.\.venv-ml\Scripts\python.exe LLM\training\train_ternary_dicom_cnn.py `
   --labels-csv artifacts\image-weak-labels-v2\training_ready_ternary_labels.csv `
   --out-dir outputs\training\ternary-dicom-cnn-full-seed7 `
   --epochs 8 `
@@ -202,7 +202,7 @@ artifacts/manual-review-v1/manual_ai_review_labels.csv
 The reproducible conversion command is:
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\annotation\build_manual_training_labels.py `
+.\.runtime\python311-embed\python.exe LLM\annotation\build_manual_training_labels.py `
   --input-csv artifacts\manual-review-v1\manual_ai_review_labels.csv `
   --output-csv artifacts\manual-review-v1\training_ready_manual_ai_labels.csv
 ```
@@ -225,7 +225,7 @@ outputs/training/manual-ai-dicom-cnn-full-v1
 Command:
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\training\train_ternary_dicom_cnn.py `
+.\.runtime\python311-embed\python.exe LLM\training\train_ternary_dicom_cnn.py `
   --labels-csv artifacts\manual-review-v1\training_ready_manual_ai_labels.csv `
   --out-dir outputs\training\manual-ai-dicom-cnn-full-v1 `
   --epochs 8 `
@@ -344,7 +344,7 @@ To avoid the overly manual "choose three axial slices" design, a volume-level
 baseline was added:
 
 ```text
-AI/training/train_ternary_dicom_volume_resnet.py
+LLM/training/train_ternary_dicom_volume_resnet.py
 ```
 
 It uses `torchvision.models.video.r3d_18`, adapted to one-channel CT volumes.
@@ -419,7 +419,7 @@ three-label output was expanded into side-aware binary labels.
 Generated files:
 
 ```text
-AI/annotation/build_side_aware_training_labels.py
+LLM/annotation/build_side_aware_training_labels.py
 artifacts/side-aware-labels-v1/side_aware_labels.csv
 artifacts/side-aware-labels-v1/side_binary_long_labels.csv
 artifacts/side-aware-labels-v1/left_binary_training_labels.csv
@@ -464,7 +464,7 @@ right binary:
 Training script:
 
 ```text
-AI/training/train_side_binary_dicom_cnn.py
+LLM/training/train_side_binary_dicom_cnn.py
 ```
 
 Left-side high-confidence smoke:
@@ -548,7 +548,7 @@ Based on the literature review, the first formal side-aware baseline is a
 volume-level 3D CNN:
 
 ```text
-AI/training/train_side_binary_dicom_volume_resnet.py
+LLM/training/train_side_binary_dicom_volume_resnet.py
 ```
 
 This baseline is more appropriate than the triplet CNN because it uses a
@@ -611,7 +611,7 @@ The high-confidence run above used only 58 rows, so a patient-level 3-fold
 cross-validation was added for the full medium+high side-aware label set:
 
 ```text
-AI/training/run_side_binary_volume_kfold.py
+LLM/training/run_side_binary_volume_kfold.py
 artifacts/side-aware-labels-v1/side_binary_long_labels.csv
 ```
 
@@ -727,7 +727,7 @@ with Hugging Face weights:
 ```text
 repo: .deepbridge_refs/ModelsGenesis
 weights: artifacts/pretrained/modelsgenesis/Genesis_Chest_CT.pt
-script: AI/training/train_side_binary_dicom_volume_resnet.py --backbone models_genesis_unet3d
+script: LLM/training/train_side_binary_dicom_volume_resnet.py --backbone models_genesis_unet3d
 ```
 
 Frozen encoder, right side:
@@ -771,8 +771,8 @@ receives a bag of slices and learns how to aggregate evidence without slice-leve
 labels.
 
 ```text
-script: AI/training/train_side_binary_slice_mil.py
-kfold:  AI/training/run_side_binary_slice_mil_kfold.py
+script: LLM/training/train_side_binary_slice_mil.py
+kfold:  LLM/training/run_side_binary_slice_mil_kfold.py
 encoder: torchvision ResNet-18 ImageNet pretrained weights
 ```
 
@@ -1141,7 +1141,7 @@ To test a cleaner volume-level pretrained baseline, `torchvision`'s official
 Kinetics-400 pretrained 3D ResNet-18 was added:
 
 ```text
-script: AI/training/train_side_binary_dicom_volume_resnet.py
+script: LLM/training/train_side_binary_dicom_volume_resnet.py
 backbone: r3d18_kinetics400
 weights: torchvision R3D_18_Weights.DEFAULT
 input: full DICOM volume resampled to D x H x W
@@ -1223,7 +1223,7 @@ runnable on this machine.
 A small comparison utility was added to avoid hand-copying metrics:
 
 ```text
-script: AI/training/compare_kfold_baselines.py
+script: LLM/training/compare_kfold_baselines.py
 csv:    outputs/training/baseline_comparison.csv
 md:     outputs/training/baseline_comparison.md
 ```
@@ -1233,7 +1233,7 @@ binary metrics from the aggregate confusion matrix when needed, and includes
 train-selected threshold summaries if they exist.
 
 The same utility now also reads ensemble outputs written by
-`AI/training/ensemble_kfold_predictions.py`, so single-model and ensemble
+`LLM/training/ensemble_kfold_predictions.py`, so single-model and ensemble
 baselines can be compared in one table.
 
 ### Current Selected Baseline After Prediction-Alignment Fix
@@ -1299,7 +1299,7 @@ ensemble script aligns validation rows by patient, series, side, and evidence
 JSON path, then averages `prob_positive` across models.
 
 ```text
-script: AI/training/ensemble_kfold_predictions.py
+script: LLM/training/ensemble_kfold_predictions.py
 comparison: outputs/training/baseline_comparison.md
 ```
 
@@ -1369,7 +1369,7 @@ labels, slice count, pooling, normalization, optimizer settings, and monitoring
 remain aligned with `slice-mil-right-full-5fold-mean-finetune-v2`.
 
 ```powershell
-.\.runtime\python311-embed\python.exe AI\training\run_side_binary_slice_mil_kfold.py `
+.\.runtime\python311-embed\python.exe LLM\training\run_side_binary_slice_mil_kfold.py `
   --labels-csv artifacts\side-aware-labels-v1\side_binary_long_labels.csv `
   --side right `
   --out-dir outputs\training\slice-mil-right-full-5fold-mean-targethalf-v1 `
@@ -1434,7 +1434,7 @@ A non-image feature baseline was run to test whether the current labels are
 internally separable by the score features used during review:
 
 ```text
-script: AI/training/run_side_feature_baseline.py
+script: LLM/training/run_side_feature_baseline.py
 feature: side median-score difference from the full-scan review evidence
 ```
 

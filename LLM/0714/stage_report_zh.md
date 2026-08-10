@@ -271,15 +271,15 @@ DICOM series
 
 代码：
 
-- `AI/training/train_side_binary_slice_mil.py`
-- `AI/training/run_side_binary_slice_mil_kfold.py`
-- `AI/training/compare_kfold_baselines.py`
+- `LLM/training/train_side_binary_slice_mil.py`
+- `LLM/training/run_side_binary_slice_mil_kfold.py`
+- `LLM/training/compare_kfold_baselines.py`
 
 文档：
 
-- `AI/docs/training-baseline-results.md`
-- `AI/training/README.md`
-- `AI/reports/deepbridge_experiment_report_zh.html`
+- `LLM/docs/training-baseline-results.md`
+- `LLM/training/README.md`
+- `LLM/reports/deepbridge_experiment_report_zh.html`
 
 当前最好实验：
 
