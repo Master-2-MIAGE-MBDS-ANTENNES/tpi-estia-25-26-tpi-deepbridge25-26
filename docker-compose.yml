@@ -42,11 +42,11 @@ services:
       - "8042:8042"
     volumes:
       - orthanc-storage:/var/lib/orthanc/db
-      - ./services/orthanc/scripts:/scripts:ro
+      - ./AI/services/orthanc/scripts:/scripts:ro
 
   api:
     build:
-      context: ./services/api
+      context: ./AI/services/api
     depends_on:
       orthanc:
         condition: service_started
@@ -59,7 +59,7 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./ai/models:/models:ro
+      - ./AI/models:/models:ro
 
   viewer:
     image: ohif/app:v3.9.0-beta.90
@@ -71,7 +71,7 @@ services:
     ports:
       - "3000:80"
     volumes:
-      - ./services/viewer/app-config.js:/usr/share/nginx/html/app-config.js:ro
+      - ./AI/services/viewer/app-config.js:/usr/share/nginx/html/app-config.js:ro
 
   trainer:
     image: ${TRAINER_IMAGE:-pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime}
@@ -90,7 +90,7 @@ services:
       - ./:/workspace
     command:
       - python
-      - ai/training/train_ternary_evidence_cnn.py
+      - AI/training/train_ternary_evidence_cnn.py
       - --labels-csv
       - artifacts/image-weak-labels-v2/training_ready_ternary_labels.csv
       - --out-dir

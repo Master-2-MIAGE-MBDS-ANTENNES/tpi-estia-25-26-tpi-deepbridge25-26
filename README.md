@@ -31,13 +31,8 @@ Default local credentials are development-only and live in `.env.example`.
 
 ```text
 .
-├── ai/                  # training, inference, evaluation, and model artifacts
-├── docs/                # architecture and research notes
-├── skills/              # Codex project skills for repeatable development workflows
-├── services/
-│   ├── api/             # FastAPI backend
-│   ├── orthanc/         # Orthanc configuration
-│   └── viewer/          # OHIF configuration
+├── AI/                  # teammate-owned AI, services, training, and AI documents
+├── Ruler/               # rule route, measurements, tests, reports, and rule skills
 ├── docker-compose.yml
 └── .env.example
 ```
@@ -49,15 +44,15 @@ Default local credentials are development-only and live in `.env.example`.
 - `POST /inference/stenosis` creates a stenosis analysis request.
 - `GET /inference/{request_id}` retrieves a request status/result.
 
-The inference implementation is currently a deterministic placeholder. Replace `services/api/app/inference/pipeline.py` with the trained model pipeline when ready.
+The inference implementation is currently a deterministic placeholder. Replace `AI/services/api/app/inference/pipeline.py` with the trained model pipeline when ready.
 
 ## Project Skills
 
 Use these skills as the working rules for future development:
 
-- `skills/deepbridge-infra-stack`: Docker, Orthanc, OHIF, FastAPI, and local stack verification.
-- `skills/deepbridge-dicom-ai-pipeline`: DICOM quality checks, preprocessing, segmentation, training, inference, and evaluation.
-- `skills/deepbridge-stenosis-measurement`: converting carotid masks into explainable stenosis measurements.
+- `AI/skills/deepbridge-infra-stack`: Docker, Orthanc, OHIF, FastAPI, and local stack verification.
+- `AI/skills/deepbridge-dicom-ai-pipeline`: DICOM quality checks, preprocessing, segmentation, training, inference, and evaluation.
+- `Ruler/skills/deepbridge-stenosis-measurement`: converting carotid masks into explainable stenosis measurements.
 
 ## Research Direction
 
@@ -93,6 +88,6 @@ In reports, the three-slice classifier should be described as a weak heuristic
 experiment, not as the project baseline. A valid baseline must reduce slice
 selection bias and be comparable to previous carotid / CTA vessel analysis work.
 
-See [docs/architecture.md](docs/architecture.md) for the full system view.
+See [AI/docs/architecture.md](AI/docs/architecture.md) for the full system view.
 
-See [docs/research-plan.md](docs/research-plan.md) for the current research plan, dataset audit, and labeling strategy.
+See [AI/docs/research-plan.md](AI/docs/research-plan.md) for the current research plan, dataset audit, and labeling strategy.
