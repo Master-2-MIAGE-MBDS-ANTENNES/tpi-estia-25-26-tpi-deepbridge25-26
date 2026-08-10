@@ -1,7 +1,7 @@
 # 颈动脉规则路线
 
-这里是 `Ruler` 的唯一正式算法入口。当前正式路线是 MVP v4，旧版 v1/v2/v3
-只作为回归或实验代码，不再作为运行说明或结果口径。
+这里是 `Ruler` 的唯一正式算法入口。对外统一称为 MVP 方案；历史文件名仅作为
+兼容实现保留，不再作为运行说明或结果口径。
 
 ## 正式文件
 
@@ -12,7 +12,7 @@ config/mvp-patient-split-v1.json         患者级 6/3 划分
 measurement/run_target_mvp_v4.py         唯一正式运行入口
 measurement/                             规则实现和被测试的支持模块
 Ruler/tools/validate_target_mvp_v4.py    唯一正式验证器
-mvp-v4.md                                 当前路线和门禁说明
+mvp-plan.md                               当前路线和门禁说明
 ```
 
 ## 输入
@@ -44,6 +44,6 @@ python Ruler/tools/validate_target_mvp_v4.py `
 
 ## 维护规则
 
-- 新实现只进入 v4 现有阶段，不再新增 v1/v2/v3 说明文件。
+- 新实现只进入当前 MVP 方案，不再新增版本化说明文件。
 - 旧实现只有在仍被回归测试或当前代码引用时才保留。
-- 参数、运行命令和输出字段以 `target-mvp-v4.json` 与 `mvp-v4.md` 为准。
+- 参数、运行命令和输出字段以 `target-mvp-v4.json` 与 `mvp-plan.md` 为准。

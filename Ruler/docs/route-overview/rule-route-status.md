@@ -58,7 +58,7 @@
 | CCA/ICA/ECA 医学确认 | 未完成 | 当前仍是候选结构 |
 | 正式狭窄率 | 未完成 | `stenosis_percent = null` |
 
-九病例 MVP 的统一状态为：
+当前已完成的真实病例运行状态为：
 
 ```text
 release_level: L1.5_candidate_tree_review
@@ -67,7 +67,7 @@ formal_status: NOT_EVALUABLE
 stenosis_percent: null
 ```
 
-具体评估为：自动序列解析 `9/9`，候选审阅包生成 `9/9`，正式 `L2` 测量 `0/9`，正式狭窄率非空 `0/9`。
+病例 `0350623919` 已完成全链路候选审阅运行；流程、结果追溯和三维 HTML 均可复核，但正式测量仍被医学门禁阻断。跨病例结论只有在逐例保留当前运行证据后才可汇总。
 
 ## 5. 当前主要问题
 
@@ -106,6 +106,6 @@ stenosis_percent: null
 ## 8. 相关入口
 
 - [学习与思考主索引](../../learning/README.md)
-- [规则路线 v4 方案](../../carotid-stenosis/mvp-v4.md)
-- [九病例最终评估](../mvp-v4-final-evaluation.md)
+- [MVP 方案](../../carotid-stenosis/mvp-plan.md)
+- [MVP 当前评估状态](../mvp-evaluation-status.md)
 - [3D 候选审阅 HTML](../../reports/final-review/0350623919/candidate_3d_viewer_v3_0350623919.html)

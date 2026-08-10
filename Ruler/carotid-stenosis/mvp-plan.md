@@ -1,22 +1,22 @@
-# Carotid Rule MVP v4
+# 颈动脉 MVP 方案
 
 ## 定位
 
-v4 是规则路线的重新规划版本。它的 MVP 目标是从完整 CTA/TSA 序列自动生成可复核的 3D 候选树和直径证据，而不是在没有医学证据时强行输出狭窄率。
+MVP 的目标是从完整 CTA/TSA 序列自动生成可复核的三维血管候选、中心线和直径代理，而不是在没有医学证据时强行输出狭窄率。
 
-v3 保留为回归基线。v4 不接受人工 seed、人工 carotid 坐标或旧 `curve_csv` 作为验收输入。
+正式验收不接受人工 seed、人工颈动脉坐标或旧 `curve_csv` 作为输入。
 
 ## 处理主线
 
 ```text
 scan 目录
-  -> M0 自动序列绑定与歧义拦截
-  -> M1 完整 3D 重建和患者坐标
-  -> M2 双侧候选轨迹、候选 mask、替代假设
-  -> M3 候选图/候选树，不强行命名 ICA/ECA
-  -> M4 中心线与正交直径曲线
-  -> M5 MIP、轴位覆盖图、SOP 追溯
-  -> M6 正式证据门禁
+  -> 自动序列绑定与歧义拦截
+  -> 完整 3D 重建和患者坐标
+  -> 双侧候选轨迹、候选 mask 与替代假设
+  -> 候选图/候选树，不强行命名 ICA/ECA
+  -> 中心线与正交直径曲线
+  -> 三维 HTML、审阅图与 SOP 追溯
+  -> 正式医学证据门禁
   -> 有完整证据才输出 stenosis_percent，否则 null/NOT_EVALUABLE
 ```
 
@@ -52,17 +52,14 @@ scan 目录
 
 ## 验收与停止
 
-当前固定患者级划分为 6 个 development 和 3 个 held-out test。开发 MVP 病例
-`0350623919` 用于冻结参数，其余病例用于一致性检查或冻结后的独立测试。每个病例都记录
-M0-M6 的状态，不使用一个总 `PASS` 掩盖医学门禁失败。
+每个病例必须保留完整来源、候选结果、审阅证据和医学门禁状态；不得用一个总 `PASS` 掩盖正式医学门禁失败。
 
-九例真实运行均达到 `L1.5_candidate_tree_review`，图结构均为
-`candidate_forest`，正式 `stenosis_percent` 均为 `null`。这就是当前规则路线在无人工定位、无医学标注约束下的真实 MVP 边界：可以交付候选定位和测量准备，但不能声称完成正式狭窄率。
+当前已验证病例 `0350623919` 达到 `L1.5_candidate_tree_review`，正式 `stenosis_percent` 为 `null`。这定义了当前 MVP 边界：可以交付候选定位和测量准备，但不能声称完成正式狭窄率。
 
 下一步必须获得医学标注、验证过的分割模型或可靠解剖参考，而不是继续调百分比公式。
 
 ## 运行入口
 
-当前 v4 入口为 `Ruler/carotid-stenosis/measurement/run_target_mvp_v4.py`。每个病例的输出目录包含
+当前运行入口为 `Ruler/carotid-stenosis/measurement/run_target_mvp_v4.py`。每个病例的输出目录包含
 `00_source` 至 `06_final` 和 `result.json`，可用
-`Ruler/tools/validate_target_mvp_v4.py` 独立核验。v3 保留为诊断对比基线，不得把 v3 输出伪装成 v4 正式结果。
+`Ruler/tools/validate_target_mvp_v4.py` 独立核验。实现文件中的 `v4` 是兼容名称，不代表多个并行 MVP 版本。

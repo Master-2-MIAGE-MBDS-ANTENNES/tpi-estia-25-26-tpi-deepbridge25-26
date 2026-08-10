@@ -47,7 +47,7 @@ anatomy confirmation, a reviewed lumen boundary, confirmed CCA/ICA/ECA labels,
 and a fixed physical reference segment, `stenosis_percent` must remain `null`
 and the status must be `NOT_EVALUABLE`.
 
-## MVP v4 contract
+## MVP contract
 
 The v4 route separates engineering geometry from medical evidence. Its accepted
 levels are `L0 source_ready`, `L1 candidate_geometry`, `L1.5
