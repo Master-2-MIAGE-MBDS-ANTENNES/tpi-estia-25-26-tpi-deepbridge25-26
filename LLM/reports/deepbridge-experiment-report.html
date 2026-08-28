@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DeepBridge Experiment Report - AI Baseline</title>
+  <style>
+    :root { color-scheme: light; --ink: #18323b; --muted: #557079; --line: #d9e5e7; --accent: #0b7b78; --wash: #eef8f6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f7faf9; color: var(--ink); font: 15px/1.65 Arial, sans-serif; }
+    main { max-width: 980px; margin: 0 auto; padding: 42px 28px 72px; }
+    h1 { margin: 0 0 8px; font-size: 34px; line-height: 1.15; }
+    h2 { margin-top: 38px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 22px; }
+    .kicker { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .lead { max-width: 760px; color: var(--muted); font-size: 17px; }
+    .notice { margin: 22px 0; padding: 16px 18px; border-left: 4px solid var(--accent); background: var(--wash); }
+    .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 26px 0; }
+    .fact { padding: 14px; border: 1px solid var(--line); background: #fff; }
+    .fact strong { display: block; font-size: 22px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { padding: 10px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #edf5f4; }
+    code, pre { font-family: Consolas, monospace; }
+    pre { overflow-x: auto; padding: 16px; background: #12262d; color: #e4f4f1; }
+    li { margin: 5px 0; }
+    a { color: var(--accent); }
+    .small { color: var(--muted); font-size: 13px; }
+    @media (max-width: 720px) { main { padding: 28px 18px 56px; } .facts { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="kicker">DeepBridge / AI model path</div>
+  <h1>Experiment Report: Side-Aware AI Baseline</h1>
+  <p class="lead">A teacher-facing summary of the documented DICOM preprocessing and machine-learning baseline. The report describes engineering evidence, not medical diagnosis.</p>
+  <div class="notice"><strong>Release boundary.</strong> Labels were not physician-certified. The model has no validated carotid lumen segmentation or NASCET stenosis measurement. Historical metrics must not be read as clinical performance.</div>
+
+  <div class="facts">
+    <div class="fact"><strong>152</strong><span>documented label rows</span></div>
+    <div class="fact"><strong>5-fold</strong><span>patient-level validation</span></div>
+    <div class="fact"><strong>0.620</strong><span>recorded positive F1</span></div>
+    <div class="fact"><strong>0.778</strong><span>recorded mean ROC AUC</span></div>
+  </div>
+
+  <h2>1. Objective</h2>
+  <p>The stage asked whether raw DICOM images contain learnable side-related signals and whether the available project labels can support a reproducible, observable baseline. It did not attempt to establish a clinical diagnostic model.</p>
+
+  <h2>2. Data and Label Policy</h2>
+  <p>The side-aware builder expands each scan into left and right binary targets. The documented source contained 46 suspected-left rows, 50 suspected-right rows, and 56 rows without a clear lateralized signal.</p>
+  <table>
+    <tr><th>Target</th><th>Positive</th><th>Negative</th></tr>
+    <tr><td>Left side</td><td>46</td><td>106</td></tr>
+    <tr><td>Right side</td><td>50</td><td>102</td></tr>
+  </table>
+  <p class="small">Negative means that the side was not selected as the suspected lateralized side, or that the signal was unclear. It does not mean healthy.</p>
+
+  <h2>3. Selected Baseline</h2>
+  <pre>raw DICOM series
+  -> pixel array to Hounsfield units
+  -> central body crop
+  -> target-side half crop
+  -> HU window [-100, 700]
+  -> resize to 160 x 160 and make three channels
+  -> uniform sample of 16 slices
+  -> ImageNet-pretrained ResNet-18 slice encoder
+  -> mean pooling
+  -> binary side classifier</pre>
+  <p>The documented run used full encoder fine-tuning, weighted cross-entropy, AdamW, early stopping, and patient-level stratified 5-fold cross-validation. This is a historical configuration, not a request to rerun training.</p>
+
+  <h2>4. Recorded Comparison</h2>
+  <table>
+    <tr><th>Experiment</th><th>Positive F1</th><th>Balanced accuracy</th><th>Mean ROC AUC</th><th>Confusion matrix</th></tr>
+    <tr><td>Center crop</td><td>0.584</td><td>0.696</td><td>0.710</td><td><code>[[89,13],[24,26]]</code></td></tr>
+    <tr><td>Target-side half crop</td><td>0.620</td><td>0.717</td><td>0.778</td><td><code>[[83,19],[19,31]]</code></td></tr>
+  </table>
+  <p>The half-crop record improved positive recall from <code>0.520</code> to <code>0.620</code>, while false positives increased. Fold variation remains material, so the result supports further research rather than clinical use.</p>
+
+  <h2>5. Reproducibility</h2>
+  <ul>
+    <li>Training entry points: <code>LLM/training/train_side_binary_slice_mil.py</code> and <code>LLM/training/run_side_binary_slice_mil_kfold.py</code>.</li>
+    <li>Comparison log: <code>LLM/docs/training-baseline-results.md</code>.</li>
+    <li>Run outputs are local and excluded from the source delivery. They include configuration, split metadata, predictions, metrics, and monitoring artifacts when a run is authorized.</li>
+  </ul>
+
+  <h2>6. Limitations and Next Step</h2>
+  <ul>
+    <li>Labels are weak project labels, not expert ground truth.</li>
+    <li>The cohort does not provide a validated healthy control group.</li>
+    <li>The classifier does not segment the carotid lumen or compute a formal stenosis percentage.</li>
+    <li>Future experiments must change one variable at a time and retain patient-level splits, source-label version, configuration, metrics, and evidence status.</li>
+  </ul>
+  <p class="small">This page is a static delivery document. The current documentation audit did not run CT processing, TotalSegmentator, training, or inference.</p>
+</main>
+</body>
+</html>
