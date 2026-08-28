@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).parents[2] / "carotid-stenosis" / "measure
 
 from carotid_tree_v3 import TreeResult
 from lumen_centerline_v3 import CenterlineResult
-from stenosis_measurement_v3 import calculate_formal_stenosis, sample_orthogonal_profiles
+from stenosis_measurement_v3 import ProfileResult, calculate_formal_stenosis, sample_orthogonal_profiles
 
 
 def _line_centerline() -> CenterlineResult:
@@ -58,3 +58,28 @@ def test_formal_result_stays_nullable_without_anatomy_gate() -> None:
     assert final.status == "NOT_EVALUABLE"
     assert final.stenosis_percent is None
     assert "confirmed_carotid_anatomy" in final.required_gates_missing
+
+
+def test_eca_is_optional_for_cca_ica_formal_gate() -> None:
+    rows = [
+        {
+            "profile_index": index,
+            "distance_along_centerline_mm": float(index * 2),
+            "equivalent_diameter_mm": 4.0 if index == 10 else 8.0,
+            "branch_label": "ICA" if index >= 10 else "CCA",
+            "component_id": 1,
+        }
+        for index in range(40)
+    ]
+    profile = ProfileResult(status="PASS", rows=rows, gates={}, warnings=[])
+    final = calculate_formal_stenosis(profile, TreeResult(
+        status="PASS",
+        anatomy_gate_status="PASS",
+        nodes=[{"anatomical_label": "CCA"}, {"anatomical_label": "ICA"}],
+        edges=[],
+        gates={},
+        warnings=[],
+    ), {})
+    assert final.status == "PASS"
+    assert final.stenosis_percent == 50.0
+    assert "confirmed_cca_ica_labels" not in final.required_gates_missing

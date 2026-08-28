@@ -31,6 +31,9 @@ def _write_package(root: Path, stenosis_percent: float | None = None) -> None:
     _write_json(root / "03_graph/candidate_tree.json", {"nodes": [], "edges": [], "status": "candidate_forest"})
     _write_json(root / "05_review/review_manifest.json", {"images": []})
     (root / "05_review/candidate_3d_viewer_v3.html").write_text("<!doctype html>", encoding="utf-8")
+    cohort_html = root.parent / "reports" / "final-review" / "cohort_final_result_v1.html"
+    cohort_html.parent.mkdir(parents=True, exist_ok=True)
+    cohort_html.write_text("<!doctype html>", encoding="utf-8")
     _write_json(
         root / "06_final/final_measurement.json",
         {

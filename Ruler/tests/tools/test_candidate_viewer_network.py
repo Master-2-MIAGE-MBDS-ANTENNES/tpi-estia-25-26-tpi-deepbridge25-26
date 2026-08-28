@@ -132,8 +132,8 @@ def test_viewer_payload_keeps_labeled_candidates_separate_from_other_network(tmp
     payload = build_payload(tmp_path)
 
     assert [track["segment"] for track in payload["tracks"]] == ["CCA", "ICA", "CCA", "ICA", "ECA", "ECA"]
-    assert all(track["displayMeta"] in {"候选", "参考候选"} for track in payload["tracks"])
-    assert payload["network"]["label"] == "其他动脉候选"
+    assert all(track["displayMeta"] in {"candidate", "referencecandidate"} for track in payload["tracks"])
+    assert payload["network"]["label"] == "reviewArterial candidate"
     assert payload["network"]["edgeCount"] > 0
     assert payload["network"]["componentCount"] > 0
 
