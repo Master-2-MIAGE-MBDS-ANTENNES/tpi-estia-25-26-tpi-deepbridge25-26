@@ -1,0 +1,117 @@
+{
+  "schema_version": "external-geometry-caliber-candidate-v1",
+  "case_id": "0350623919",
+  "status": "CANDIDATE_ONLY",
+  "purpose": "Basic caliber-reduction screening attached to the constructed external arterial candidate.",
+  "formal_medical_result": {
+    "status": "NOT_EVALUABLE",
+    "stenosis_percent": null
+  },
+  "method": {
+    "name": "source_bound_constructed_vessel_caliber_proxy_v1",
+    "formula": "(1 - minimum_candidate_diameter_mm / reference_candidate_diameter_mm) * 100",
+    "minimum_selection": "Smallest branch-bound candidate diameter in the stored bifurcation or proximal-ICA review window.",
+    "reference_selection": "Median diameter of the stored terminal ICA profile segment, used only as an unvalidated reference proxy.",
+    "screening_threshold_percent": 50.0,
+    "screening_interpretation": "A value below 50 percent is not a high-confidence numeric stenosis signal in this candidate proxy.",
+    "location_gate": "carotid_bifurcation_or_proximal_ica"
+  },
+  "source_semantics": {
+    "constructed_body": "complete_repaired_six_label_union_surface",
+    "constructed_body_source": "TotalSegmentator label-derived arterial candidate with bounded continuity repair",
+    "profile_source": "artifacts/target-mvp-v4/0350623919/04_measurement/branch_labeled_diameter_profile.csv",
+    "profile_mask_source": "reconstructed_ct_hu_threshold",
+    "profile_hu_range": [
+      250.0,
+      1200.0
+    ],
+    "direct_surface_plane_intersection_available_in_cache": false,
+    "lumen_boundary_validated": false,
+    "medical_identity_confirmed": false,
+    "interpretation": "The values are source-bound caliber proxies linked to the constructed arterial candidate. The cached numeric profile is not a direct mesh-plane intersection and is not a validated lumen-wall measurement."
+  },
+  "sides": {
+    "image_left": {
+      "candidate_minimum_diameter_mm": 4.686511,
+      "reference_candidate_diameter_mm": 7.5271095,
+      "candidate_caliber_reduction_percent": 37.7382,
+      "numeric_signal": "CALIBER_REDUCTION_PRESENT",
+      "screening_status": "BELOW_50_PERCENT_CANDIDATE_PROXY",
+      "medical_stenosis_judgement": null,
+      "minimum": {
+        "branch": "ICA",
+        "profile_index": 71,
+        "source_series_index": 628,
+        "distance_along_centerline_mm": 103.120855,
+        "diameter_mm": 4.686511,
+        "location_status": "POTENTIAL_COMMON_SITE_NEEDS_REVIEW",
+        "bifurcation_source_series_index": 620,
+        "distance_to_bifurcation_source_slices": 8
+      },
+      "reference": {
+        "branch": "ICA",
+        "rule": "terminal_ica_profile_segment_median",
+        "profile_start_index": 100,
+        "profile_end_index": 111,
+        "sample_count": 12,
+        "source_series_index": 756,
+        "diameter_mm": 7.5271095,
+        "validated_normal_reference": false
+      },
+      "required_formal_gates_missing": [
+        "confirmed_carotid_anatomy",
+        "validated_lumen_boundary",
+        "validated_normal_distal_ica_reference_segment",
+        "expert_or_manual_measurement_review"
+      ]
+    },
+    "image_right": {
+      "candidate_minimum_diameter_mm": 4.886025,
+      "reference_candidate_diameter_mm": 6.86331,
+      "candidate_caliber_reduction_percent": 28.8095,
+      "numeric_signal": "CALIBER_REDUCTION_PRESENT",
+      "screening_status": "BELOW_50_PERCENT_CANDIDATE_PROXY",
+      "medical_stenosis_judgement": null,
+      "minimum": {
+        "branch": "ICA",
+        "profile_index": 184,
+        "source_series_index": 632,
+        "distance_along_centerline_mm": 115.032456,
+        "diameter_mm": 4.886025,
+        "location_status": "POTENTIAL_COMMON_SITE_NEEDS_REVIEW",
+        "bifurcation_source_series_index": 620,
+        "distance_to_bifurcation_source_slices": 12
+      },
+      "reference": {
+        "branch": "ICA",
+        "rule": "terminal_ica_profile_segment_median",
+        "profile_start_index": 206,
+        "profile_end_index": 217,
+        "sample_count": 12,
+        "source_series_index": 748,
+        "diameter_mm": 6.86331,
+        "validated_normal_reference": false
+      },
+      "required_formal_gates_missing": [
+        "confirmed_carotid_anatomy",
+        "validated_lumen_boundary",
+        "validated_normal_distal_ica_reference_segment",
+        "expert_or_manual_measurement_review"
+      ]
+    }
+  },
+  "existing_evidence_refs": [
+    "artifacts/target-mvp-v4/0350623919/05_review/candidate_stenosis_measurement.json",
+    "artifacts/target-mvp-v4/0350623919/05_review/three_route_comparison_manifest.json",
+    "artifacts/target-mvp-v4/0350623919/05_review/baseline_l1_5_candidate_20260815/candidate_method_comparison.json",
+    "artifacts/target-mvp-v4/0350623919/09_lumen_export/surface/lumen_candidate_combined.vtp",
+    "artifacts/target-mvp-v4/0350623919/06_final/final_measurement.json"
+  ],
+  "limitations": [
+    "The cached profile is attached to a constructed candidate but is not a direct surface-plane intersection profile.",
+    "The constructed body is an outer or solid candidate surface, not a validated lumen wall.",
+    "The terminal ICA reference is an unvalidated proxy and must not be treated as a normal clinical reference.",
+    "The displayed percentages are engineering screening candidates, not diagnoses or formal stenosis measurements.",
+    "No new CT/DICOM read, TotalSegmentator inference, case validation, or formal Harness rerun was performed for this delivery supplement."
+  ]
+}
