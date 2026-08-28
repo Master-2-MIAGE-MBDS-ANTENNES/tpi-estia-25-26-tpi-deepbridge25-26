@@ -1,24 +1,25 @@
-# 规则路线学习与思考索引
+# Rule Route Learning and Reasoning Index
 
-这部分不是算法附录，而是规则路线的主要索引。它保留项目推进过程中的原始思考、学习路径、看图理解和阶段验收记录，帮助团队理解我们为什么改变方向，以及当前结论是怎样形成的。
+This directory is the main index for the rule route, not an algorithm appendix. It preserves the project reasoning, learning path, image-reading observations, and stage acceptance records so the team can understand why the route changed and how the current boundary was formed.
 
-## 建议阅读顺序
+## Recommended reading order
 
-1. [笔记-学习过程记录.md](笔记-学习过程记录.md)：主要索引，按时间保留项目思考和方向变化。
-2. [9例影像病例映射表.csv](9例影像病例映射表.csv)：病例、序列和当前标签状态的索引。
-3. [公开病例参考集](公开病例参考集/公开病例参考集.html)：用于 CTA/颈动脉看图学习的参考材料。
-4. [规则路线阶段状态说明](../docs/route-overview/rule-route-status.md)：面向同学的当前工程状态、结果边界和下一步。
+1. [Project learning notes](project-learning-notes.md): the primary chronological index of project reasoning and route changes.
+2. [Nine-case image map](case-image-map-9-cases.csv): index of cases, series, and current label state.
+3. [Public case reference set](public-case-reference-set/public-case-reference-set.html): visual material for CTA and carotid image-reading study.
+4. [Rule route status](../docs/route-overview/rule-route-status.md): current engineering state, result boundary, and next step for teammates.
+5. [History convergence](../docs/route-overview/history-convergence.md): classification of earlier attempts, current main chain, and remaining bottlenecks.
 
-## 已合并的历史内容
+## Merged historical content
 
-- 学习阶段、当前进度和项目闭环以本目录的连续主笔记与 `Ruler/docs/route-overview/rule-route-status.md` 为准。
-- 病变标签、公开病例的用途边界和“候选不等于医学真值”的规则以公开病例参考集和规则路线状态说明为准。
-- 学习记录格式和旧学习流程图已被 DAG block 治理规则取代，不再单独维护。
-- 上述旧文档和旧流程图的重复副本已删除，避免同一结论出现多个版本。
+- The continuous master note and `Ruler/docs/route-overview/rule-route-status.md` are the authority for learning-stage history and current progress.
+- Lesion-label boundaries, public-case usage, and the rule that a candidate is not medical truth are defined by the public reference set and route-status page.
+- The learning-record format and the old learning flowchart were replaced by DAG block governance and are not maintained separately.
+- Duplicate copies of those old documents and flowcharts were removed so the same conclusion does not appear in multiple versions.
 
-## 索引原则
+## Index rules
 
-- 连续笔记是主索引，不能被阶段状态说明替代。
-- 状态说明引用笔记中的结论，但不修改笔记的历史表达。
-- 代码结果、教学材料和笔记中的观察必须区分，不能把学习中的候选判断写成医学真值。
-- 新的思考记录沿用原笔记的连续编号，并保留原始记录规则。
+- The continuous note is the master index and cannot be replaced by a stage-status page.
+- Status pages may cite conclusions from the note but must not rewrite historical wording.
+- Code results, teaching material, and notebook observations remain separate; a learning candidate must not be written as medical truth.
+- New reasoning entries continue the existing sequence and preserve the original record convention.
