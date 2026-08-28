@@ -154,6 +154,8 @@ def extract_track_centerline(
                 "point_id": point_id,
                 "component_id": component_id,
                 "track_side": str(getattr(track, "side", "unknown")),
+                "branch_label": candidate.get("branch_label"),
+                "track_id": candidate.get("track_id"),
                 "voxel_zyx": voxel.round(6).tolist(),
                 "physical_zyx_mm": (voxel * spacing).round(6).tolist(),
                 "degree": 1 if len(track_points) == 1 else (1 if local_index in {0, len(track_points) - 1} else 2),

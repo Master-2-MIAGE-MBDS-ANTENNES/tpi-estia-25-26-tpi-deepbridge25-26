@@ -1,64 +1,64 @@
-# 规则法阶段状态说明
+# Rule Route Stage Status
 
-## 先读：思考过程主索引
+## Read first: the reasoning index
 
-这份文档是给项目同学看的当前状态说明，但不是思考过程的替代品。规则路线的主要索引是[连续学习笔记](../../learning/笔记-学习过程记录.md)，其中保留了我们从原始数据理解、CT 看图、血管定位到规则路线调整的完整思考过程。阅读本说明时，应以笔记中的过程为背景，再用本文快速了解当前工程结果。
+This page is a short status guide for teammates, not a replacement for the reasoning record. The main rule-route index is the [continuous learning note](../../learning/project-learning-notes.md), which preserves the path from source-data understanding and CT review to vessel localization and route changes. Use this page for the current engineering result and the note for the background.
 
-## 1. 我们为什么采用规则法
+## 1. Why the rule route is used
 
-规则法不训练模型，而是把 CTA/TSA 数据转换成一条可追溯、可解释的几何处理链。每个候选点都尽量保留来源切片、SOP UID、患者坐标和测量信息，方便同学或专家回到原图核对。
+The rule route does not train a model. It converts CTA/TSA data into a traceable and explainable geometry-processing chain. Candidate points retain source slices, SOP UIDs, patient coordinates, and measurement information whenever possible so a teammate or expert can return to the source image.
 
-规则法的目标不是仅凭 HU 阈值宣布“这就是颈动脉”，而是先把可能的血管结构、空间走向、中心线和直径证据构建出来，再经过人工或专家解剖确认。
+The route does not declare a structure to be a carotid artery from HU threshold alone. It first constructs possible vessel structure, spatial course, centerline, and diameter evidence, then sends the result through manual or expert anatomical confirmation.
 
-## 2. 当前处理路线
+## 2. Current processing route
 
 ```text
-完整 CTA/TSA 序列
-  -> 绑定并排序 DICOM 切片
-  -> 在目标区域筛选 HU 候选
-  -> 连接相邻候选结构
-  -> 构建 3D 候选中心线和候选图
-  -> 沿中心线采样正交截面
-  -> 计算面积和等效直径曲线
-  -> 生成 HTML、审阅图、JSON/CSV 证据
-  -> 人工或专家确认血管身份和参考段
-  -> 证据齐全后才计算正式狭窄率
+Complete CTA/TSA series
+  -> bind and order DICOM slices
+  -> select HU candidates in the target region
+  -> connect adjacent candidate structures
+  -> build 3D candidate centerlines and candidate graph
+  -> sample orthogonal cross-sections along centerlines
+  -> calculate area and equivalent-diameter curves
+  -> generate HTML, review images, and JSON/CSV evidence
+  -> confirm vessel identity and reference segment manually or by an expert
+  -> calculate formal stenosis only after evidence is complete
 ```
 
-当前路线分为两个边界：
+The route has two boundaries:
 
-- **工程边界**：负责从原始影像稳定地产生候选结构和可审阅证据。
-- **医学边界**：负责确认候选是否为 CCA、ICA、ECA，确认管腔边界、分叉和正常参考段。
+- **Engineering boundary**: produce stable candidate structures and reviewable evidence from the source images.
+- **Medical boundary**: confirm CCA, ICA, and ECA identity, lumen boundary, bifurcation, and normal reference segment.
 
-工程边界通过，不代表医学边界已经通过。
+Passing the engineering boundary does not mean that the medical boundary has passed.
 
-## 3. 当前已经完成的内容
+## 3. Completed work
 
-- 能按 `SeriesInstanceUID` 绑定目标序列并按患者空间位置排序。
-- 能从完整 CTA/TSA 数据生成三维候选结构。
-- 能生成候选图、候选中心线、候选分支和替代轨迹。
-- 能沿候选中心线计算正交截面、面积和等效直径代理值。
-- 能比较多个 HU 配置下的候选位置稳定性。
-- 能生成 HTML 三维审阅结果、MIP/轴位审阅图以及 JSON/CSV 证据。
-- 每个结果保留 DICOM 文件、SOP UID、切片索引和患者空间坐标。
+- Bind a target series by `SeriesInstanceUID` and order it by patient-space position.
+- Generate 3D candidate structures from a complete CTA/TSA series.
+- Generate a candidate graph, candidate centerlines, candidate branches, and alternative tracks.
+- Calculate orthogonal cross-sections, area, and equivalent-diameter proxies along candidate centerlines.
+- Compare candidate-location stability under multiple HU configurations.
+- Generate 3D HTML review output, MIP/axial review images, and JSON/CSV evidence.
+- Retain DICOM files, SOP UIDs, slice indices, and patient-space coordinates for each result.
 
-相关实现位于 [`Ruler/carotid-stenosis/`](../../carotid-stenosis/)，学习和思考过程位于 [`Ruler/learning/`](../../learning/)。
+Implementation is under [`Ruler/carotid-stenosis/`](../../carotid-stenosis/); learning and reasoning are under [`Ruler/learning/`](../../learning/).
 
-## 4. 当前标准输出
+## 4. Standard output
 
-当前规则法的标准输出是“候选树审阅结果”，不是医学诊断报告：
+The standard rule-route output is a candidate-tree review result, not a medical diagnostic report:
 
-| 输出 | 当前状态 | 说明 |
+| Output | Current state | Description |
 | --- | --- | --- |
-| 目标序列与来源绑定 | 已完成 | 能追溯到具体 DICOM/SOP |
-| 3D 候选轨迹/候选森林 | 已完成 | 展示可能的血管走向和替代路径 |
-| 中心线与空间坐标 | 已完成候选级输出 | 可回到原始切片复核 |
-| 直径/面积曲线 | 已完成候选级输出 | 属于等效直径或代理测量 |
-| HTML 与审阅图 | 已完成 | 用于人眼和专家核对 |
-| CCA/ICA/ECA 医学确认 | 未完成 | 当前仍是候选结构 |
-| 正式狭窄率 | 未完成 | `stenosis_percent = null` |
+| Target series and source binding | Complete | Traceable to specific DICOM/SOP records |
+| 3D candidate tracks and candidate forest | Complete | Shows possible vessel course and alternative paths |
+| Centerlines and spatial coordinates | Candidate-level complete | Can be checked against source slices |
+| Diameter and area curves | Candidate-level complete | Equivalent diameter or proxy measurement |
+| HTML and review images | Complete | Supports visual and expert comparison |
+| CCA/ICA/ECA medical identity | Incomplete | Structures remain candidates |
+| Formal stenosis percentage | Incomplete | `stenosis_percent = null` |
 
-当前已完成的真实病例运行状态为：
+Current real-case run state:
 
 ```text
 release_level: L1.5_candidate_tree_review
@@ -67,45 +67,96 @@ formal_status: NOT_EVALUABLE
 stenosis_percent: null
 ```
 
-病例 `0350623919` 已完成全链路候选审阅运行；流程、结果追溯和三维 HTML 均可复核，但正式测量仍被医学门禁阻断。跨病例结论只有在逐例保留当前运行证据后才可汇总。
+Case `0350623919` has completed the candidate-review chain. The process, provenance, and 3D HTML are reviewable, but formal measurement remains blocked by the medical gates. Cross-case conclusions may be aggregated only after retaining case-level evidence for every run.
 
-## 5. 当前主要问题
+## 5. Main limitations
 
-1. HU 高、几何连续、空间对称或多阈值稳定，只能证明“候选结构具有血管样信号”，不能单独证明它是 CCA、ICA 或 ECA。
-2. 当前没有专家确认的 CCA、分叉、ICA、ECA 节点和区间。
-3. 当前没有经过验证的管腔分割边界，阈值候选不能直接当作真实 lumen mask。
-4. 当前没有冻结并经医学审核的正常参考段，因此不能把候选最小直径改写成正式狭窄直径。
-5. 当前 HTML 主要用于候选结构审阅，不能把视觉上连续的线直接当成医学确认结果。
+1. High HU, geometric continuity, spatial symmetry, or stability across thresholds show vascular-like signal but do not alone prove CCA, ICA, or ECA identity.
+2. There is no expert-confirmed CCA, bifurcation, ICA, or ECA node and interval.
+3. There is no validated lumen segmentation boundary; a threshold candidate cannot be treated as a true lumen mask.
+4. There is no frozen, medically reviewed normal reference segment, so a candidate minimum diameter cannot be rewritten as a formal stenosis diameter.
+5. The HTML is primarily a candidate-structure review tool; a visually continuous line is not medical confirmation.
 
-## 6. 与老师目标的差距
+## 6. Gap from the teacher target
 
-按目前课程目标的理解，最终需要能够：
+The interpreted final target is:
 
 ```text
-定位颈动脉
-  -> 区分双侧 CCA、ICA、ECA
-  -> 确认分叉和目标血管段
-  -> 得到可信的管腔直径/参考直径
-  -> 计算狭窄率并给出标准化结果
+locate the carotid arteries
+  -> distinguish bilateral CCA, ICA, and ECA
+  -> confirm bifurcation and target vessel segment
+  -> obtain reliable lumen and reference diameters
+  -> calculate stenosis and provide standardized results
 ```
 
-我们目前已经完成的是前置的工程候选定位和审阅准备，距离最终目标还差医学证据门禁、可靠管腔边界、参考段确认和正式测量验证。
+The project currently provides engineering candidate localization and review preparation. Medical evidence gates, a reliable lumen boundary, reference-segment confirmation, and formal measurement validation remain outstanding.
 
-当前仓库没有找到老师提供的逐病例金标准、正式狭窄率或验收结果文件，因此暂时不能诚实地给出“与老师结果相差多少个百分点”或医学准确率。现阶段能确认的差距是：我们的结果处于 `L1.5_candidate_tree_review`，而老师目标对应的是完成医学确认后的 `L2_formal_measurement`。
+The repository does not contain a teacher-provided per-case gold standard, formal stenosis result, or acceptance file. It is therefore not honest to report a percentage-point difference from the teacher or a medical accuracy. The confirmed difference is the release level: the project is at `L1.5_candidate_tree_review`, while the teacher target corresponds to `L2_formal_measurement` after medical confirmation.
 
-## 7. 下一步工作
+## 7. Next work
 
-1. 用学习笔记和教学材料统一同学对 CTA 三视图、颈动脉分叉及 CCA/ICA/ECA 的认识。
-2. 对候选图逐病例标注血管身份、左右侧、分叉和可信区间。
-3. 固化经过审核的 lumen mask 或管腔边界。
-4. 固定正常参考段选择规则，并重新运行正交直径测量。
-5. 将规则输出与老师或专家结果按病例、侧别、血管段和狭窄率逐项对照。
+1. Use the learning notes and teaching material to align the team on CTA views, carotid bifurcation, and CCA/ICA/ECA terminology.
+2. Review candidate images case by case and record vessel identity, laterality, bifurcation, and confidence interval.
+3. Freeze a reviewed lumen mask or lumen boundary.
+4. Freeze the normal-reference selection rule and rerun orthogonal diameter measurement.
+5. Compare rule output with teacher or expert results by case, side, segment, and stenosis percentage.
 
-在第 2 至第 4 步完成之前，不把候选线称为已确认颈动脉，也不把代理直径或几何稳定性写成正式狭窄率。
+Until steps 2 through 4 are complete, do not call a candidate line a confirmed carotid and do not write a proxy diameter or geometric stability as formal stenosis.
 
-## 8. 相关入口
+## 8. 3D geometry convergence
 
-- [学习与思考主索引](../../learning/README.md)
-- [MVP 方案](../../carotid-stenosis/mvp-plan.md)
-- [MVP 当前评估状态](../mvp-evaluation-status.md)
-- [3D 候选审阅 HTML](../../reports/final-review/0350623919/candidate_3d_viewer_v3_0350623919.html)
+The current 3D body is the combination of a six-label TotalSegmentator entity, boundary-constrained gap completion, and one unified smoothing surface. It can construct candidate geometry for the aorta, brachiocephalic trunk, bilateral CCA, and bilateral ICA and overlay candidate centerlines in HTML.
+
+The key remaining gaps are not more display layers:
+
+- reliable ECA or bifurcation supporting evidence;
+- fine-grained control of completion scope and confidence;
+- an expert-confirmed lumen boundary and normal reference segment.
+
+The result is a stage-level engineering deliverable: reviewable 3D geometry, not medical identity confirmation. See [history convergence](history-convergence.md) for the historical route and current inheritance.
+
+## 9. Open-source cross-check: TotalSegmentator
+
+TotalSegmentator was tested on case `0350623919` as read-only evidence for route cross-checking. It used the open-source `total` task with the `--fast` 3 mm setting and did not change the rule-route conclusion.
+
+The rule candidate and TotalSegmentator were compared in the same volume-index coordinate system (`z,y,x`):
+
+| Method | Left CCA z interval | Right CCA z interval | Left CCA x/y centroid | Right CCA x/y centroid |
+| --- | --- | --- | --- | --- |
+| Rule route candidate | 436-620 | 436-620 | x about 99-115 / y about 115-132 | x about 137-159 / y about 119-133 |
+| TotalSegmentator CCA | 136-397 | 237-387 | x about 99-115 / y about 120-133 | x about 149-158 / y about 131-135 |
+
+The two CCA results agree in x/y height but differ in z by about 60-70 mm. Measured CT HU supports enhancement in the rule-route CCA interval (`z436-596`, p90 about 259-559). The TotalSegmentator interval is strongest in its lower segment and weakens in the upper segment, suggesting conservative upper-segment detection rather than proving either method correct.
+
+Engineering conclusions:
+
+1. TotalSegmentator can automatically locate and segment bilateral CCA and can serve as an independent CCA landmark for rule or threshold cross-checking.
+2. It does not provide ICA/ECA in this use, so it cannot replace the full CCA/ICA/ECA, bifurcation, and reference-segment target.
+3. The x/y agreement and z disagreement must be checked against axial CT slices; neither method is declared correct from this comparison alone.
+4. Merging TotalSegmentator CCA into the rule gate remains a separate decision after manual axial-slice review.
+
+Artifacts are under `artifacts/target-mvp-v4/0350623919/05_review/overlineline_totalsegmentator_evidence/`.
+
+## 10. Thoracic aortic-arch to CCA provenance review
+
+The requested extension from a neck candidate to a thoracic aortic arch and CCA was reviewed as read-only evidence. It did not change the rule-route conclusion.
+
+The volume has `patient_coordinate_origin_mm=[-129.5,-118.6,-231.75]` and `spacing_zyx=[0.3,1.0117,1.0117]`; z increases from `-231.75 mm` at the head side to `+136.95 mm` at the foot side. The TotalSegmentator NIfTI and `volume.npz` were checked to have the same affine and z order.
+
+Key findings:
+
+1. The old displayed aortic arch position was wrong. A TotalSegmentator `aorta` object at z 0-196 (`-232` to `-173 mm`, upper head/neck) was not the thoracic arch. The actual thoracic segment is around z 780-935 and was not covered by a vascular structure in the TotalSegmentator output; only brain/skull structures were present there.
+2. The actual thoracic arch is within the volume field of view around z 780-935 and has clear contrast enhancement, with maxima about 1300-2000 HU.
+3. Automatic isolation of a unique arch is not reliable in this case. The thoracic region is a connected contrast-enhanced mediastinal network containing aorta, superior vena cava, cardiac chambers, and related structures. HU plus largest-component selection produced a large connected block; blob tracking and a coarse Frangi corridor did not isolate the arch.
+4. Multi-angle visual review of the VMTK thoracic reconstruction did not show a reliable thick main trunk or a clear arch shape, and its relation to CCA could not be confirmed. This agrees with the quantitative analysis.
+
+Engineering conclusion: unique arch separation requires an anatomical semantic seed or prior, such as ascending aorta, arch top, or proximal descending aorta, or a dedicated thoracic-aorta segmentation task followed by expert review. HU, connected components, one Frangi pass, and circular-lumen assumptions are insufficient for this case.
+
+The current volume and rule output do not support automatic aortic-arch-to-CCA provenance labeling. Visual and VMTK artifacts are under `artifacts/target-mvp-v4/0350623919/05_review/chest_trace_vision/`.
+
+## 11. Related entries
+
+- [Learning and reasoning index](../../learning/README.md)
+- [MVP solution](../../carotid-stenosis/mvp-plan.md)
+- [MVP evaluation status](../mvp-evaluation-status.md)
+- [Report materials](../../reports/README.md): case 3D HTML is managed by the run output root.

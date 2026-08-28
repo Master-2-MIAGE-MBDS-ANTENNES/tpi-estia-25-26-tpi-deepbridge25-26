@@ -211,8 +211,8 @@ def calculate_formal_stenosis(
     if tree.anatomy_gate_status != "PASS":
         missing.append("confirmed_carotid_anatomy")
     labels = {str(node.get("anatomical_label")) for node in tree.nodes}
-    if not {"CCA", "ICA", "ECA"}.issubset(labels):
-        missing.append("confirmed_cca_ica_eca_labels")
+    if not {"CCA", "ICA"}.issubset(labels):
+        missing.append("confirmed_cca_ica_labels")
     usable = [row for row in profile.rows if row.get("equivalent_diameter_mm") is not None]
     if not usable:
         missing.append("validated_lumen_boundary")

@@ -11,11 +11,13 @@
     "review_status",
     "reviewer_ref",
     "confirmed_carotid_anatomy",
-    "confirmed_cca_ica_eca_labels",
+    "confirmed_cca_ica_labels",
     "validated_lumen_boundary",
     "validated_normal_reference_segment",
     "reviewed_sop_uids",
     "anatomy_labels",
+    "selected_tracks",
+    "review_details",
     "evidence_refs"
   ],
   "properties": {
@@ -24,7 +26,13 @@
     "series_uid": { "type": "string", "minLength": 1 },
     "review_status": { "enum": ["CONFIRMED", "REJECTED", "INCOMPLETE"] },
     "reviewer_ref": { "type": "string", "minLength": 1 },
+    "reviewed_at": { "type": "string", "minLength": 1 },
+    "reviewed_asset_hashes": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" }
+    },
     "confirmed_carotid_anatomy": { "type": "boolean" },
+    "confirmed_cca_ica_labels": { "type": "boolean" },
     "confirmed_cca_ica_eca_labels": { "type": "boolean" },
     "validated_lumen_boundary": { "type": "boolean" },
     "validated_normal_reference_segment": { "type": "boolean" },
@@ -41,6 +49,24 @@
       "properties": {
         "image_left": { "$ref": "#/$defs/branch_labels" },
         "image_right": { "$ref": "#/$defs/branch_labels" }
+      }
+    },
+    "selected_tracks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["image_left", "image_right"],
+      "properties": {
+        "image_left": { "$ref": "#/$defs/selected_track_labels" },
+        "image_right": { "$ref": "#/$defs/selected_track_labels" }
+      }
+    },
+    "review_details": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["image_left", "image_right"],
+      "properties": {
+        "image_left": { "$ref": "#/$defs/side_review" },
+        "image_right": { "$ref": "#/$defs/side_review" }
       }
     },
     "evidence_refs": {
@@ -67,6 +93,32 @@
         "CCA": { "type": "string", "minLength": 1 },
         "ICA": { "type": "string", "minLength": 1 },
         "ECA": { "type": "string", "minLength": 1 }
+      }
+    },
+    "selected_track_labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["CCA", "ICA"],
+      "properties": {
+        "CCA": { "type": "string", "minLength": 1 },
+        "ICA": { "type": "string", "minLength": 1 }
+      }
+    },
+    "side_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cca_upstream_origin",
+        "cca_ica_bifurcation",
+        "ica_cranial_continuity",
+        "lumen_boundary"
+      ],
+      "properties": {
+        "cca_upstream_origin": { "enum": ["PASS", "FAIL", "UNABLE"] },
+        "cca_ica_bifurcation": { "enum": ["PASS", "FAIL", "UNABLE"] },
+        "ica_cranial_continuity": { "enum": ["PASS", "FAIL", "UNABLE"] },
+        "lumen_boundary": { "enum": ["PASS", "FAIL", "UNABLE"] },
+        "notes": { "type": "string" }
       }
     }
   }

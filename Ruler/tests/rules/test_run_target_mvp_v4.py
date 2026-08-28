@@ -6,6 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parents[2] / "carotid-stenosis" / "measurement"))
@@ -42,6 +43,95 @@ def _config() -> dict[str, float | int]:
         "formal_reference_window_mm": 5.0,
         "formal_min_reference_samples": 12,
     }
+
+
+def test_label_contract_stops_when_required_source_has_no_producer(tmp_path) -> None:
+    settings = {
+        "required_label_sources": {
+            "external_carotid_artery_left": "08_totalsegmentator/output/carotid_labels/external_carotid_artery_left.nii.gz",
+        },
+        "label_tasks": [],
+    }
+    with pytest.raises(RuntimeError, match="LABEL_GEOMETRY_PRODUCER_MISSING"):
+        runner._run_label_contract(tmp_path, np.zeros((1, 1, 1), dtype=np.int16), None, "test", settings)
+
+
+def test_label_contract_reuses_legacy_cache_when_only_runtime_limits_change(tmp_path) -> None:
+    records = _records(3)
+    base_settings = {
+        "required_label_sources": {
+            "aorta": "08_totalsegmentator/output/full_total/aorta.nii.gz",
+        },
+        "label_tasks": [],
+        "device": "cpu",
+    }
+    old_settings = dict(base_settings)
+    current_settings = {
+        **base_settings,
+        "resource_limits": {
+            "cpu_rate_percent": 30,
+            "nr_thr_resamp": 1,
+            "nr_thr_saving": 1,
+            "process_priority": "below_normal",
+            "environment": {"OMP_NUM_THREADS": "1"},
+        },
+    }
+    expected = tmp_path / "08_totalsegmentator" / "output" / "full_total" / "aorta.nii.gz"
+    expected.parent.mkdir(parents=True)
+    expected.write_bytes(b"cached-label")
+    manifest = {
+        "schema_version": 2,
+        "status": "PASS",
+        "input_fingerprint": runner._raw_input_fingerprint("series-1", records, old_settings),
+        "settings": old_settings,
+    }
+    manifest_path = tmp_path / "08_totalsegmentator" / "run_manifest.json"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    result = runner._run_label_contract(
+        tmp_path,
+        np.zeros((1, 1, 1), dtype=np.int16),
+        None,
+        runner._input_fingerprint("series-1", records, current_settings),
+        current_settings,
+        series_uid="series-1",
+        records=records,
+    )
+
+    assert result["cache_status"] == "reused"
+    assert result["cache_reuse_reason"] == "same_input_and_segmentation_semantics"
+    assert "resource_limits" not in result["cache_settings"]
+
+
+def test_label_contract_does_not_reuse_when_segmentation_semantics_change(tmp_path, monkeypatch) -> None:
+    settings = {
+        "required_label_sources": {
+            "aorta": "08_totalsegmentator/output/full_total/aorta.nii.gz",
+        },
+        "label_tasks": [],
+        "device": "cpu",
+    }
+    expected = tmp_path / "08_totalsegmentator" / "output" / "full_total" / "aorta.nii.gz"
+    expected.parent.mkdir(parents=True)
+    expected.write_bytes(b"cached-label")
+    manifest_path = tmp_path / "08_totalsegmentator" / "run_manifest.json"
+    manifest_path.write_text(json.dumps({
+        "schema_version": 2,
+        "status": "PASS",
+        "input_fingerprint": "old-fingerprint",
+        "settings": settings,
+    }), encoding="utf-8")
+    monkeypatch.setattr(runner.shutil, "which", lambda _: None)
+
+    changed = {**settings, "higher_order_resampling": True}
+    with pytest.raises(RuntimeError, match="TotalSegmentator executable is not available"):
+        runner._run_label_contract(
+            tmp_path,
+            np.zeros((1, 1, 1), dtype=np.int16),
+            None,
+            "new-fingerprint",
+            changed,
+        )
 
 
 def test_v4_orchestrator_writes_candidate_review_package(tmp_path, monkeypatch) -> None:
@@ -97,6 +187,14 @@ def test_v4_orchestrator_writes_candidate_review_package(tmp_path, monkeypatch) 
     monkeypatch.setattr(runner, "read_exact_series", lambda scan_dir, series_uid: (records, {"dicom_files_seen": 20}))
     monkeypatch.setattr(runner, "reconstruct_volume", lambda source_records, xy_stride: (volume, index))
     monkeypatch.setattr(runner, "locate_bilateral_candidates", lambda source_volume, spacing, config: localization)
+    monkeypatch.setattr(
+        runner,
+        "_run_totalsegmentator",
+        lambda output, fullres_volume, fullres_index, fingerprint, config, **kwargs: {
+            "status": "PASS",
+            "cache_status": "reused",
+        },
+    )
 
     args = SimpleNamespace(
         case_id="synthetic-case",
@@ -116,6 +214,8 @@ def test_v4_orchestrator_writes_candidate_review_package(tmp_path, monkeypatch) 
         "03_graph/candidate_tree.json",
         "04_measurement/centerline_points.csv",
         "04_measurement/diameter_profile.csv",
+        "04_measurement/branch_labeled_diameter_profile.csv",
+        "04_measurement/branch_labeled_diameter_profile.audit.json",
         "05_review/review_manifest.json",
         "05_review/candidate_geometry_overview.png",
         "05_review/axial_coverage.png",

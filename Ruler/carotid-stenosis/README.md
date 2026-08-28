@@ -1,25 +1,22 @@
-# 颈动脉规则路线
+# Carotid Rule Route
 
-这里是 `Ruler` 的唯一正式算法入口。对外统一称为 MVP 方案；历史文件名仅作为
-兼容实现保留，不再作为运行说明或结果口径。
+This directory is the only formal algorithm entry under `Ruler`. The public name is the MVP solution. Historical versioned filenames are retained only for compatibility and are not the current run or result definition.
 
-## 正式文件
+## Formal files
 
 ```text
-config/target-mvp-v4.json                 输入、输出和参数契约
-config/manual_anatomy_review.schema.json  医学复核证据结构
-config/mvp-patient-split-v1.json         患者级 6/3 划分
-measurement/run_target_mvp_v4.py         唯一正式运行入口
-measurement/                             规则实现和被测试的支持模块
-Ruler/tools/validate_target_mvp_v4.py    唯一正式验证器
-mvp-plan.md                               当前路线和门禁说明
+config/target-mvp-v4.json                 Input, output, and parameter contract
+config/manual_anatomy_review.schema.json  Medical review evidence schema
+config/mvp-patient-split-v1.json          Patient-level 6/3 split
+measurement/run_target_mvp_v4.py         Only formal execution entry
+measurement/                             Rule implementation and tested support modules
+Ruler/tools/validate_target_mvp_v4.py    Only formal validator
+mvp-plan.md                               Current route and gate definition
 ```
 
-## 输入
+## Input
 
-每次运行必须提供一套完整患者 CTA/TSA DICOM 扫描目录、病例 ID 和输出目录。
-程序自动解析并唯一绑定目标 `SeriesInstanceUID`；序列有歧义时停止。正式
-验收不接受人工 seed、人工颈动脉坐标或旧 `curve_csv`。
+Every run requires one complete patient CTA/TSA DICOM scan directory, a case ID, and an output directory. The program resolves and uniquely binds the target `SeriesInstanceUID`; it stops when the series is ambiguous. Formal acceptance does not accept a manual seed, manually supplied carotid coordinates, or a legacy `curve_csv`.
 
 ```powershell
 python Ruler/carotid-stenosis/measurement/run_target_mvp_v4.py `
@@ -31,19 +28,48 @@ python Ruler/tools/validate_target_mvp_v4.py `
   --result-dir artifacts/target-mvp-v4/<case-id>
 ```
 
-## 输出
+## Output
 
-每个病例生成 `00_source` 至 `06_final`、`result.json` 和
-`05_review/candidate_3d_viewer_v3.html`。当前最高交付等级是
-`L1.5_candidate_tree_review`：输出候选轨迹、候选树、中心线、直径代理和
-来源 SOP 追溯信息。候选最小直径不得改写成正式狭窄率。
+Each case produces `00_source` through `06_final`, `result.json`, and `05_review/candidate_3d_viewer_v3.html`. The highest current delivery level is `L1.5_candidate_tree_review`: candidate tracks, a candidate tree, centerlines, diameter proxies, and traceable source SOP information. A candidate minimum diameter must not be rewritten as a formal stenosis percentage.
 
-正式 `L2` 还需要确认颈动脉身份、CCA/ICA/ECA 标签、验证过的管腔边界和正常
-参考段。任一门禁缺失时，`stenosis_percent` 必须为 `null`，状态必须明确为
-`NOT_EVALUABLE`。
+Formal `L2` also requires confirmed carotid identity, CCA/ICA labels, a validated lumen boundary, and a validated normal reference segment. ECA is optional supporting evidence and no longer blocks the main measurement. If any required gate is missing, `stenosis_percent` must remain `null` and the status must be `NOT_EVALUABLE`.
 
-## 维护规则
+### Generate a review tree after manual track selection
 
-- 新实现只进入当前 MVP 方案，不再新增版本化说明文件。
-- 旧实现只有在仍被回归测试或当前代码引用时才保留。
-- 参数、运行命令和输出字段以 `target-mvp-v4.json` 与 `mvp-plan.md` 为准。
+The HTML action `Export track selection` produces an `html-track-selection-v1` file. Merge it into the template with the safe default that writes a new file rather than overwriting the template:
+
+```text
+python Ruler/tools/merge_html_track_selection.py \
+  --template <case-result-dir>/05_review/manual_anatomy_review.template.json \
+  --selection <downloaded-selection>.json
+```
+
+This step fills only `selected_tracks` and records its source. It does not change the review status or any gate field. Manual or expert review is still required; track selection is not medical confirmation.
+
+The manual review file must fill `anatomy_labels` and explicitly select the left and right CCA and ICA track IDs in `selected_tracks`.
+
+Before confirmation, retain `reviewed_asset_hashes` and ensure they match the SHA-256 values for the six MPR images in `05_review/cca_ica_mpr_review_v1/review_manifest.json`. If an image changes, the prior confirmation cannot be reused.
+
+```text
+python Ruler/tools/build_reviewed_tree_candidate.py \
+  --result-dir <case-result-dir> \
+  --review-file <case-result-dir>/05_review/manual_anatomy_review.json
+```
+
+The tool checks and generates `03_graph/reviewed_tree_candidate.json`. It does not overwrite `candidate_tree.json` and does not generate a formal medical conclusion. Missing tracks, inconsistent laterality or segment identity, and inconsistent CCA/ICA connection points are blocking errors.
+
+After the review tree is generated, calculate the stenosis result for the reviewed scope:
+
+```text
+python Ruler/tools/run_reviewed_stenosis_measurement.py \
+  --result-dir <case-result-dir> \
+  --review-file <case-result-dir>/05_review/manual_anatomy_review.json
+```
+
+Results are written separately for `image_left` and `image_right` to `05_review/reviewed_stenosis_measurement.json`. The status is `PENDING_RELEASE_PROMOTION`; the two sides are not collapsed into one number, and `06_final/final_measurement.json` is not overwritten.
+
+## Maintenance rules
+
+- New implementation belongs to the current MVP solution; do not add another versioned public route.
+- Keep a legacy implementation only when a regression test or current code still references it.
+- Treat `target-mvp-v4.json` and `mvp-plan.md` as the authority for parameters, commands, and output fields.
