@@ -12,15 +12,32 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
+def windows_runtime_paths() -> list[Path]:
+    paths: list[Path] = []
+    system_root = os.environ.get("SystemRoot") or os.environ.get("WINDIR")
+    if system_root:
+        root = Path(system_root)
+        paths.extend(
+            [
+                root / "System32",
+                root,
+                root / "System32" / "Wbem",
+                root / "System32" / "WindowsPowerShell" / "v1.0",
+            ]
+        )
+    program_files = os.environ.get("ProgramFiles")
+    if program_files:
+        paths.append(Path(program_files) / "NVIDIA Corporation" / "NVSMI")
+    cuda_path = os.environ.get("CUDA_PATH")
+    if cuda_path:
+        paths.append(Path(cuda_path) / "bin")
+    return paths
+
+
 def clean_environment(repo: Path) -> dict[str, str]:
     path_parts = [
         repo / ".runtime" / "python311-embed",
-        Path(r"C:\Windows\System32"),
-        Path(r"C:\Windows"),
-        Path(r"C:\Windows\System32\Wbem"),
-        Path(r"C:\Windows\System32\WindowsPowerShell\v1.0"),
-        Path(r"C:\Program Files\NVIDIA Corporation\NVSMI"),
-        Path(r"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.4\bin"),
+        *windows_runtime_paths(),
     ]
     env = {
         "PATH": ";".join(str(path) for path in path_parts if path.exists()),
@@ -57,7 +74,7 @@ def main() -> None:
 
     pythonw = Path(sys.executable).with_name("pythonw.exe")
     python_executable = pythonw if pythonw.exists() else Path(sys.executable)
-    train_script = repo / "ai" / "training" / "train_ternary_dicom_cnn.py"
+    train_script = repo / "LLM" / "training" / "train_ternary_dicom_cnn.py"
     command = [
         str(python_executable),
         str(train_script),

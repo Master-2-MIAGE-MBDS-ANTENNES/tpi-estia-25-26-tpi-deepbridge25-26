@@ -24,14 +24,23 @@ $pidFile = Join-Path $outPath "train.pid"
 $commandFile = Join-Path $outPath "train_command.txt"
 $cmdFile = Join-Path $outPath "run_training.cmd"
 
+$systemRoot = if ($env:SystemRoot) { $env:SystemRoot } else { $env:WINDIR }
+$programFiles = $env:ProgramFiles
+$cudaPath = $env:CUDA_PATH
 $cleanPathParts = @(
-    (Join-Path $repo ".runtime\python311-embed"),
-    "C:\Windows\System32",
-    "C:\Windows",
-    "C:\Windows\System32\Wbem",
-    "C:\Windows\System32\WindowsPowerShell\v1.0",
-    "C:\Program Files\NVIDIA Corporation\NVSMI",
-    "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.4\bin"
+    (Join-Path $repo ".runtime\python311-embed")
+    if ($systemRoot) {
+        Join-Path $systemRoot "System32"
+        $systemRoot
+        Join-Path $systemRoot "System32\Wbem"
+        Join-Path $systemRoot "System32\WindowsPowerShell\v1.0"
+    }
+    if ($programFiles) {
+        Join-Path $programFiles "NVIDIA Corporation\NVSMI"
+    }
+    if ($cudaPath) {
+        Join-Path $cudaPath "bin"
+    }
 ) | Where-Object { Test-Path $_ }
 $cleanPath = ($cleanPathParts -join ";")
 
