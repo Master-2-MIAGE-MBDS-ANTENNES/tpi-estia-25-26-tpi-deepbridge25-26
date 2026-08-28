@@ -40,7 +40,7 @@ FIELDNAMES = [
     "full_scan_right_median_score",
     "full_scan_ratio_weaker_to_stronger",
     "full_scan_asymmetry_score",
-    "full_scan_review_reason_zh",
+    "full_scan_review_reason",
     "full_scan_review_notes",
     "train_recommendation",
     "needs_expert_review",
@@ -170,24 +170,23 @@ def summarize_full_scan(scores: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def reason_zh(row: dict[str, str], summary: dict[str, Any], total: int, reviewed: int) -> str:
-    selected = ";".join(summary["selected_indices"]) or "无"
+def reason(row: dict[str, str], summary: dict[str, Any], total: int, reviewed: int) -> str:
+    selected = ";".join(summary["selected_indices"]) or "none"
     label = summary["label"]
     if label == "suspected_left_stenosis_signal":
-        conclusion = "左侧 vessel-window 候选信号相对更弱，因此记录为疑似左侧偏侧狭窄信号"
+        conclusion = "the left vessel-window candidate signal is weaker, so a suspected left-sided signal is recorded"
     elif label == "suspected_right_stenosis_signal":
-        conclusion = "右侧 vessel-window 候选信号相对更弱，因此记录为疑似右侧偏侧狭窄信号"
+        conclusion = "the right vessel-window candidate signal is weaker, so a suspected right-sided signal is recorded"
     elif label == "no_clear_lateralized_stenosis_signal":
-        conclusion = "左右侧候选信号差异不够稳定或不够强，因此记录为未见明确偏侧信号"
+        conclusion = "the left/right candidate difference is not stable or strong enough, so no clear lateralized signal is recorded"
     else:
-        conclusion = "可用候选信号不足，本 case 不适合进入训练"
+        conclusion = "the usable candidate signal is insufficient, so this case is not suitable for training"
     return (
-        f"full-scan AI 复核：完整序列可访问 {total} 张 slice，本次实际读取/评分 {reviewed} 张，"
-        f"其中 usable slice {summary['usable_count']} 张。用于判断的证据 slice={selected}。"
-        f"证据 slice 的左侧中位 vessel-window score={summary['left_median']}，"
-        f"右侧中位 score={summary['right_median']}，弱侧/强侧 ratio={summary['ratio']}，"
-        f"不对称分数={summary['asymmetry']}。{conclusion}。"
-        "该结论仍为非医生 AI 视觉复核/弱标签，不是医学诊断。"
+        f"Full-scan AI review: {total} slices were accessible and {reviewed} were read/scored; "
+        f"{summary['usable_count']} usable slices remained. Evidence slice indices={selected}. "
+        f"Median left vessel-window score={summary['left_median']}; median right score={summary['right_median']}; "
+        f"weaker/stronger ratio={summary['ratio']}; asymmetry={summary['asymmetry']}. {conclusion}. "
+        "This is a non-expert AI review and weak label, not a medical diagnosis."
     )
 
 
@@ -225,7 +224,7 @@ def review_row(row: dict[str, str], out_dir: Path, index: int, reviewed_at: str)
         "full_scan_right_median_score": str(summary["right_median"]),
         "full_scan_ratio_weaker_to_stronger": str(summary["ratio"]),
         "full_scan_asymmetry_score": str(summary["asymmetry"]),
-        "full_scan_review_reason_zh": reason_zh(row, summary, len(files), len(scores)),
+        "full_scan_review_reason": reason(row, summary, len(files), len(scores)),
         "full_scan_review_notes": f"read_errors={errors}",
         "train_recommendation": summary["train_recommendation"],
         "needs_expert_review": "true",

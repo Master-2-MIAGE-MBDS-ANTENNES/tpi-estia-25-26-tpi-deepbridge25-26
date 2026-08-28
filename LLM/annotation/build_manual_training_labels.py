@@ -80,7 +80,7 @@ def build(input_csv: Path, output_csv: Path, allow_candidate_sheet_only: bool) -
                 "series_description": row.get("series_description", ""),
                 "ternary_training_label": label,
                 "training_use_status": "include_manual_ai_review_candidate",
-                "training_use_reason": row.get("full_scan_review_reason_zh", "") or row.get("manual_ai_reason_zh", ""),
+                "training_use_reason": row.get("full_scan_review_reason", "") or row.get("manual_ai_reason", ""),
                 "review_confidence": row.get("full_scan_review_confidence", "") or row.get("review_confidence", ""),
                 "train_recommendation": row.get("train_recommendation", ""),
                 "quality_code": row.get("quality_code", ""),
