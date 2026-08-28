@@ -17,6 +17,7 @@ from candidate_network_v1 import (
 )
 from four_vessel_search_v3 import search_four_vessels_v3
 from candidate_identity_audit_v1 import build_candidate_identity_audit
+from label_identity_audit_v1 import build_label_identity_audit
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -192,6 +193,26 @@ def run(result_dir: Path, config: dict[str, Any] | None = None) -> dict[str, Any
         "volume_index": "01_volume/volume_index.json",
     }
     _write_json(result_dir / "03_graph" / "candidate_identity_audit_v1.json", audit)
+    label_audit = build_label_identity_audit(result_dir, result, volume_index, config)
+    label_audit["source"] = {
+        "result_dir": str(result_dir.resolve()),
+        "base_result": "03_graph/four_vessel_candidates_v3.json",
+        "totalsegmentator_manifest": "08_totalsegmentator/run_manifest.json",
+        "volume_index": "01_volume/volume_index.json",
+    }
+    result["label_identity_audit"] = {
+        "version": label_audit["version"],
+        "status": label_audit["status"],
+        "artifact": "03_graph/label_identity_audit_v1.json",
+        "selected_assignment": label_audit.get("selected_assignment"),
+        "best_score": label_audit.get("best_score"),
+        "assignment_margin": label_audit.get("assignment_margin"),
+        "cta_continuity_status": label_audit.get("cta_continuity", {}).get("status"),
+        "origin_continuity_status": label_audit.get("origin_continuity", {}).get("status"),
+        "medical_identity_confirmed": False,
+    }
+    _write_json(result_dir / "03_graph" / "label_identity_audit_v1.json", label_audit)
+    _write_json(result_dir / "03_graph" / "four_vessel_candidates_v3.json", result)
     _write_points(result_dir / "04_measurement" / "four_vessel_points_v3.csv", result.get("tracks", []))
     _write_track_mask(result_dir / "03_graph" / "candidate_mask_v3.npz", volume.shape, result.get("tracks", []))
     return result

@@ -1,65 +1,63 @@
-# 颈动脉 MVP 方案
+# Carotid MVP Solution
 
-## 定位
+## Positioning
 
-MVP 的目标是从完整 CTA/TSA 序列自动生成可复核的三维血管候选、中心线和直径代理，而不是在没有医学证据时强行输出狭窄率。
+The MVP generates a traceable 3D vascular candidate, centerline, and diameter proxy from a complete CTA/TSA series. It does not force a stenosis percentage when the required medical evidence is missing.
 
-正式验收不接受人工 seed、人工颈动脉坐标或旧 `curve_csv` 作为输入。
+Formal acceptance does not accept a manual seed, manually supplied carotid coordinates, or a legacy `curve_csv` as input.
 
-## 处理主线
+## Main route
 
 ```text
-scan 目录
-  -> 自动序列绑定与歧义拦截
-  -> 完整 3D 重建和患者坐标
-  -> 双侧候选轨迹、候选 mask 与替代假设
-  -> 候选图/候选树，不强行命名 ICA/ECA
-  -> 中心线与正交直径曲线
-  -> 三维 HTML、审阅图与 SOP 追溯
-  -> 正式医学证据门禁
-  -> 有完整证据才输出 stenosis_percent，否则 null/NOT_EVALUABLE
+scan directory
+  -> automatic series binding and ambiguity blocking
+  -> complete 3D reconstruction in patient coordinates
+  -> bilateral candidate tracks, candidate masks, and alternative hypotheses
+  -> candidate graph/tree without forced ICA/ECA naming
+  -> centerline and orthogonal diameter curves
+  -> 3D HTML, review images, and SOP traceability
+  -> formal medical evidence gates
+  -> stenosis_percent only with complete evidence; otherwise null/NOT_EVALUABLE
 ```
 
-## 结果分级
+## Result levels
 
-| 等级 | 含义 | 允许的输出 |
+| Level | Meaning | Permitted output |
 | --- | --- | --- |
-| `L0` | 来源和体数据准备完成 | 序列 manifest、3D 重建摘要 |
-| `L1` | 几何候选可复核 | 候选 mask、中心线、直径曲线、来源 SOP |
-| `L1.5` | 候选图可审阅 | 根/分叉/端点候选、替代轨迹、审阅图 |
-| `L2` | 正式测量证据齐全 | 正式参考直径、最小管腔直径、狭窄率 |
+| `L0` | Source and volume preparation complete | Series manifest and 3D reconstruction summary |
+| `L1` | Geometry candidate is reviewable | Candidate mask, centerline, diameter curve, source SOP |
+| `L1.5` | Candidate graph is reviewable | Root, bifurcation, endpoint, alternative-track, and review evidence |
+| `L2` | Formal measurement evidence is complete | Formal reference diameter, minimum lumen diameter, and stenosis percentage |
 
-`L1` 或 `L1.5` 中的最小直径只能叫 `candidate_minimum_diameter_mm`。它不是病变直径，也不是正式狭窄率。
+At `L1` or `L1.5`, the minimum diameter must be named `candidate_minimum_diameter_mm`. It is not a lesion diameter and not a formal stenosis percentage.
 
-## 必须区分的两类门禁
+## Two independent gate classes
 
-### 工程门禁
+### Engineering gates
 
-- SeriesInstanceUID 唯一且完整；
-- 所有目标切片可读、排序连续；
-- 患者坐标和 SOP 来源可追溯；
-- 候选轨迹具备物理跨度、连续性和合理的双侧关系；
-- 中心线和正交采样的单位明确。
+- `SeriesInstanceUID` is unique and complete.
+- All target slices are readable, ordered, and continuous.
+- Patient coordinates and SOP provenance are traceable.
+- Candidate tracks have physical span, continuity, and a plausible bilateral relationship.
+- Units for centerlines and orthogonal sampling are explicit.
 
-### 医学门禁
+### Medical gates
 
-- 自动或外部证据确认候选确实是颈动脉；
-- CCA、ICA、ECA 和分叉位置有可靠标签；
-- mask 是经过验证的管腔边界，而不是 HU 阈值候选；
-- 正常参考段有明确选择规则并经过验证。
+- Automatic or external evidence confirms that the candidate is a carotid artery.
+- CCA, ICA, ECA, and bifurcation positions have reliable labels.
+- The mask is a validated lumen boundary rather than a HU-threshold candidate.
+- The normal reference segment has an explicit, validated selection rule.
 
-工程门禁通过不能代替医学门禁。医学门禁不通过时，`stenosis_percent` 必须保持 `null`。
+Passing engineering gates does not replace medical gates. When medical gates fail, `stenosis_percent` must remain `null`.
 
-## 验收与停止
+## Acceptance and stopping
 
-每个病例必须保留完整来源、候选结果、审阅证据和医学门禁状态；不得用一个总 `PASS` 掩盖正式医学门禁失败。
+Each case must retain complete provenance, candidate results, review evidence, and medical gate status. A single overall `PASS` must not conceal a failed formal medical gate.
 
-当前已验证病例 `0350623919` 达到 `L1.5_candidate_tree_review`，正式 `stenosis_percent` 为 `null`。这定义了当前 MVP 边界：可以交付候选定位和测量准备，但不能声称完成正式狭窄率。
+Validated case `0350623919` reaches `L1.5_candidate_tree_review`; formal `stenosis_percent` is `null`. The current MVP boundary is therefore candidate localization and measurement preparation, not a formal stenosis result.
 
-下一步必须获得医学标注、验证过的分割模型或可靠解剖参考，而不是继续调百分比公式。
+The next required input is medical annotation, a validated segmentation model, or a reliable anatomical reference. Further adjustment of a percentage formula is not a substitute.
 
-## 运行入口
+## Execution entry
 
-当前运行入口为 `Ruler/carotid-stenosis/measurement/run_target_mvp_v4.py`。每个病例的输出目录包含
-`00_source` 至 `06_final` 和 `result.json`，可用
-`Ruler/tools/validate_target_mvp_v4.py` 独立核验。实现文件中的 `v4` 是兼容名称，不代表多个并行 MVP 版本。
+The current execution entry is `Ruler/carotid-stenosis/measurement/run_target_mvp_v4.py`. Each case output contains `00_source` through `06_final` and `result.json`; `Ruler/tools/validate_target_mvp_v4.py` can validate it independently. The `v4` implementation filename is a compatibility name and does not represent several parallel MVP versions.
