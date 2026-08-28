@@ -17,13 +17,13 @@ ARTIFACTS_ROOT = REPO_ROOT.parents[1] / "artifacts"
 DEFAULT_RESULT_DIR = ARTIFACTS_ROOT / "target-mvp-v4" / "0350623919" / "07_mature_model" / "vmtk"
 
 VIEW_PRESETS: dict[str, tuple[tuple[float, float, float], tuple[float, float, float]]] = {
-    "前": ((0.0, 0.0, 1.0), (0.0, 1.0, 0.0)),
-    "后": ((0.0, 0.0, -1.0), (0.0, 1.0, 0.0)),
-    "左": ((-1.0, 0.0, 0.0), (0.0, 1.0, 0.0)),
-    "右": ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0)),
-    "上": ((0.0, 1.0, 0.0), (0.0, 0.0, -1.0)),
-    "下": ((0.0, -1.0, 0.0), (0.0, 0.0, 1.0)),
-    "斜视": ((1.25, 0.75, 1.55), (0.0, 1.0, 0.0)),
+    "review": ((0.0, 0.0, 1.0), (0.0, 1.0, 0.0)),
+    "review": ((0.0, 0.0, -1.0), (0.0, 1.0, 0.0)),
+    "left": ((-1.0, 0.0, 0.0), (0.0, 1.0, 0.0)),
+    "right": ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0)),
+    "review": ((0.0, 1.0, 0.0), (0.0, 0.0, -1.0)),
+    "review": ((0.0, -1.0, 0.0), (0.0, 0.0, 1.0)),
+    "review": ((1.25, 0.75, 1.55), (0.0, 1.0, 0.0)),
 }
 
 
@@ -34,7 +34,7 @@ def read_polydata(path: Path) -> vtk.vtkPolyData:
     output = vtk.vtkPolyData()
     output.DeepCopy(reader.GetOutput())
     if output.GetNumberOfPoints() == 0:
-        raise ValueError(f"VTP 文件没有可显示点: {path}")
+        raise ValueError(f"VTP filehasreviewShowpoints: {path}")
     return output
 
 
@@ -45,14 +45,14 @@ def read_image(path: Path) -> vtk.vtkImageData:
     output = vtk.vtkImageData()
     output.DeepCopy(reader.GetOutput())
     if output.GetNumberOfPoints() == 0:
-        raise ValueError(f"VTI 文件没有可显示体数据: {path}")
+        raise ValueError(f"VTI filehasreviewShowvolume: {path}")
     return output
 
 
 class VmtkNativeWindow(QtWidgets.QMainWindow):
     def __init__(self, surface_path: Path | None, centerline_path: Path | None, volume_path: Path | None) -> None:
         super().__init__()
-        self.setWindowTitle("VMTK / VTK 原生动脉候选审阅器")
+        self.setWindowTitle("VMTK / VTK reviewArterial candidatereviewreview")
         self.resize(1440, 900)
         self.setMinimumSize(1100, 700)
 
@@ -67,23 +67,23 @@ class VmtkNativeWindow(QtWidgets.QMainWindow):
         self.renderer = vtk.vtkRenderer()
         self.renderer.SetBackground(0.035, 0.06, 0.075)
 
-        self.surface_check = QtWidgets.QCheckBox("VMTK 全量候选表面")
+        self.surface_check = QtWidgets.QCheckBox("VMTK candidatesurface")
         self.surface_check.setChecked(True)
         self.surface_check.stateChanged.connect(self.update_visibility)
-        self.centerline_check = QtWidgets.QCheckBox("VMTK 中心线")
+        self.centerline_check = QtWidgets.QCheckBox("VMTK Centerlines")
         self.centerline_check.setChecked(True)
         self.centerline_check.stateChanged.connect(self.update_visibility)
-        self.volume_check = QtWidgets.QCheckBox("显示 CTA 体数据参考")
+        self.volume_check = QtWidgets.QCheckBox("Show CTA volumereference")
         self.volume_check.setChecked(False)
         self.volume_check.stateChanged.connect(self.toggle_volume)
         self.view_combo = QtWidgets.QComboBox()
         self.view_combo.addItems(list(VIEW_PRESETS))
-        self.view_combo.setCurrentText("斜视")
+        self.view_combo.setCurrentText("review")
         self.view_combo.currentTextChanged.connect(self.set_view)
 
-        self.surface_info = QtWidgets.QLabel("表面：未加载")
-        self.centerline_info = QtWidgets.QLabel("中心线：未加载")
-        self.volume_info = QtWidgets.QLabel("CTA 参考：未加载")
+        self.surface_info = QtWidgets.QLabel("surface:Not loaded")
+        self.centerline_info = QtWidgets.QLabel("Centerlines:Not loaded")
+        self.volume_info = QtWidgets.QLabel("CTA reference:Not loaded")
         for label in (self.surface_info, self.centerline_info, self.volume_info):
             label.setWordWrap(True)
             label.setStyleSheet("color: #5b6b72; font-size: 11px;")
@@ -101,14 +101,14 @@ class VmtkNativeWindow(QtWidgets.QMainWindow):
         sidebar.setFixedWidth(300)
         sidebar_layout = QtWidgets.QVBoxLayout(sidebar)
         sidebar_layout.setContentsMargins(2, 2, 2, 2)
-        title = QtWidgets.QLabel("VMTK / VTK 原生审阅器")
+        title = QtWidgets.QLabel("VMTK / VTK reviewreviewreview")
         title.setStyleSheet("font-size: 17px; font-weight: 700; color: #17212b;")
-        subtitle = QtWidgets.QLabel("全量候选表面，不依赖 HTML")
+        subtitle = QtWidgets.QLabel("candidatesurface,review HTML")
         subtitle.setStyleSheet("color: #416b70; margin-bottom: 8px;")
         sidebar_layout.addWidget(title)
         sidebar_layout.addWidget(subtitle)
 
-        geometry_box = QtWidgets.QGroupBox("几何层")
+        geometry_box = QtWidgets.QGroupBox("reviewslices")
         geometry_layout = QtWidgets.QVBoxLayout(geometry_box)
         geometry_layout.addWidget(self.surface_check)
         geometry_layout.addWidget(self.surface_info)
@@ -117,34 +117,34 @@ class VmtkNativeWindow(QtWidgets.QMainWindow):
         geometry_layout.addWidget(self.centerline_info)
         sidebar_layout.addWidget(geometry_box)
 
-        reference_box = QtWidgets.QGroupBox("CT 空间参考")
+        reference_box = QtWidgets.QGroupBox("CT reviewreference")
         reference_layout = QtWidgets.QVBoxLayout(reference_box)
         reference_layout.addWidget(self.volume_check)
         reference_layout.addWidget(self.volume_info)
         sidebar_layout.addWidget(reference_box)
 
-        view_box = QtWidgets.QGroupBox("固定视角")
+        view_box = QtWidgets.QGroupBox("review")
         view_layout = QtWidgets.QVBoxLayout(view_box)
         view_layout.addWidget(self.view_combo)
-        reset_button = QtWidgets.QPushButton("重置当前视角")
+        reset_button = QtWidgets.QPushButton("Resetcurrent review")
         reset_button.clicked.connect(self.reset_camera)
         view_layout.addWidget(reset_button)
         sidebar_layout.addWidget(view_box)
 
-        action_box = QtWidgets.QGroupBox("文件与证据")
+        action_box = QtWidgets.QGroupBox("filewithreview")
         action_layout = QtWidgets.QVBoxLayout(action_box)
         for text, callback in (
-            ("加载 VTP 表面", self.choose_surface),
-            ("加载 VTP 中心线", self.choose_centerlines),
-            ("加载 VTI CTA 参考", self.choose_volume),
-            ("导出当前视角 PNG", self.save_screenshot),
+            ("Loading VTP surface", self.choose_surface),
+            ("Loading VTP Centerlines", self.choose_centerlines),
+            ("Loading VTI CTA reference", self.choose_volume),
+            ("Exportcurrent review PNG", self.save_screenshot),
         ):
             button = QtWidgets.QPushButton(text)
             button.clicked.connect(callback)
             action_layout.addWidget(button)
         sidebar_layout.addWidget(action_box)
         sidebar_layout.addStretch(1)
-        self.status_label = QtWidgets.QLabel("准备加载 VMTK 全量候选表面")
+        self.status_label = QtWidgets.QLabel("review loading VMTK candidatesurface")
         self.status_label.setWordWrap(True)
         self.status_label.setStyleSheet("color: #52636a; font-size: 11px;")
         sidebar_layout.addWidget(self.status_label)
@@ -168,7 +168,7 @@ class VmtkNativeWindow(QtWidgets.QMainWindow):
         if self.centerline_path and self.centerline_path.exists():
             self.load_centerlines(self.centerline_path)
         if self.volume_path and self.volume_path.exists():
-            self.volume_info.setText(f"CTA 参考：{self.volume_path.name}（按需显示）")
+            self.volume_info.setText(f"CTA reference:{self.volume_path.name}(reviewShow)")
         self.reset_camera()
 
     def load_surface(self, path: Path) -> None:
@@ -186,11 +186,11 @@ class VmtkNativeWindow(QtWidgets.QMainWindow):
             actor.GetProperty().SetSpecular(0.12)
             self._replace_actor("surface_actor", actor)
             self.surface_path = path
-            self.surface_info.setText(f"表面：{data.GetNumberOfPoints():,} 点 / {data.GetNumberOfPolys():,} 三角单元")
-            self.status_label.setText(f"已加载全量 VMTK 表面：{path.name}")
+            self.surface_info.setText(f"surface:{data.GetNumberOfPoints():,} points / {data.GetNumberOfPolys():,} triangles")
+            self.status_label.setText(f"Loadedreview VMTK surface:{path.name}")
             self.reset_camera()
         except Exception as exc:
-            self.show_error("加载 VTP 表面失败", exc)
+            self.show_error("Loading VTP surfacefailed", exc)
 
     def load_centerlines(self, path: Path) -> None:
         try:
@@ -206,11 +206,11 @@ class VmtkNativeWindow(QtWidgets.QMainWindow):
             actor.GetProperty().SetDiffuse(0.6)
             self._replace_actor("centerline_actor", actor)
             self.centerline_path = path
-            self.centerline_info.setText(f"中心线：{data.GetNumberOfPoints():,} 点 / {data.GetNumberOfLines():,} 条")
-            self.status_label.setText(f"已加载 VMTK 中心线：{path.name}")
+            self.centerline_info.setText(f"Centerlines:{data.GetNumberOfPoints():,} points / {data.GetNumberOfLines():,} review")
+            self.status_label.setText(f"Loaded VMTK Centerlines:{path.name}")
             self.reset_camera()
         except Exception as exc:
-            self.show_error("加载 VTP 中心线失败", exc)
+            self.show_error("Loading VTP Centerlinesfailed", exc)
 
     def load_volume(self, path: Path) -> None:
         try:
@@ -243,12 +243,12 @@ class VmtkNativeWindow(QtWidgets.QMainWindow):
             self._replace_actor("volume_actor", volume)
             self.volume_path = path
             self.volume_loaded = True
-            self.volume_info.setText(f"CTA 参考：{path.name}（已加载）")
-            self.status_label.setText(f"已加载 CTA 体数据：{path.name}")
+            self.volume_info.setText(f"CTA reference:{path.name}(Loaded)")
+            self.status_label.setText(f"Loaded CTA volume:{path.name}")
             self.update_visibility()
             self.reset_camera()
         except Exception as exc:
-            self.show_error("加载 VTI 体数据失败", exc)
+            self.show_error("Loading VTI volumefailed", exc)
 
     def _replace_actor(self, attribute: str, actor: vtk.vtkProp3D) -> None:
         previous = getattr(self, attribute)
@@ -301,23 +301,23 @@ class VmtkNativeWindow(QtWidgets.QMainWindow):
         self.reset_camera()
 
     def choose_surface(self) -> None:
-        path, _ = QtWidgets.QFileDialog.getOpenFileName(self, "选择 VTK 表面", str(self.surface_path or REPO_ROOT), "VTK PolyData (*.vtp);;所有文件 (*)")
+        path, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Select VTK surface", str(self.surface_path or REPO_ROOT), "VTK PolyData (*.vtp);;hasfile (*)")
         if path:
             self.load_surface(Path(path))
 
     def choose_centerlines(self) -> None:
-        path, _ = QtWidgets.QFileDialog.getOpenFileName(self, "选择 VMTK 中心线", str(self.centerline_path or REPO_ROOT), "VTK PolyData (*.vtp);;所有文件 (*)")
+        path, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Select VMTK Centerlines", str(self.centerline_path or REPO_ROOT), "VTK PolyData (*.vtp);;hasfile (*)")
         if path:
             self.load_centerlines(Path(path))
 
     def choose_volume(self) -> None:
-        path, _ = QtWidgets.QFileDialog.getOpenFileName(self, "选择 CTA 体数据", str(self.volume_path or REPO_ROOT), "VTK ImageData (*.vti);;所有文件 (*)")
+        path, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Select CTA volume", str(self.volume_path or REPO_ROOT), "VTK ImageData (*.vti);;hasfile (*)")
         if path:
             self.volume_check.setChecked(True)
             self.load_volume(Path(path))
 
     def save_screenshot(self) -> None:
-        path, _ = QtWidgets.QFileDialog.getSaveFileName(self, "导出当前 VTK 视角", str(REPO_ROOT / f"vmtk_{self.view_combo.currentText()}.png"), "PNG 图片 (*.png)")
+        path, _ = QtWidgets.QFileDialog.getSaveFileName(self, "ExportCurrent VTK review", str(REPO_ROOT / f"vmtk_{self.view_combo.currentText()}.png"), "PNG review (*.png)")
         if not path:
             return
         self.vtk_widget.GetRenderWindow().Render()
@@ -329,10 +329,10 @@ class VmtkNativeWindow(QtWidgets.QMainWindow):
         writer.SetFileName(path)
         writer.SetInputConnection(capture.GetOutputPort())
         writer.Write()
-        self.status_label.setText(f"已导出：{Path(path).name}")
+        self.status_label.setText(f"reviewExport:{Path(path).name}")
 
     def show_error(self, title: str, error: Exception) -> None:
-        self.status_label.setText(f"错误：{error}")
+        self.status_label.setText(f"Error:{error}")
         QtWidgets.QMessageBox.critical(self, title, str(error))
 
     def closeEvent(self, event: QtGui.QCloseEvent) -> None:
