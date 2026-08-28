@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cca-ica-review-matrix-v1",
+  "type": "object",
+  "required": ["version", "status", "case_id", "side_matrix", "global_gates", "limitations"],
+  "properties": {
+    "version": { "const": "cca_ica_review_matrix_v1" },
+    "status": { "enum": ["BLOCKED", "SUPPORTING_ONLY"] },
+    "case_id": { "type": "string", "minLength": 1 },
+    "side_matrix": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["image_side", "checks", "automatic_engineering_status", "identity", "formal_stenosis_allowed"],
+        "properties": {
+          "image_side": { "enum": ["image_left", "image_right"] },
+          "automatic_engineering_status": { "enum": ["BLOCKED", "PASS"] },
+          "identity": { "const": "NOT_CONFIRMED" },
+          "formal_stenosis_allowed": { "const": false },
+          "checks": {
+            "type": "object",
+            "required": [
+              "coordinate_transform",
+              "native_label_chain",
+              "candidate_cca_boundary",
+              "cta_hu_continuity",
+              "candidate_join",
+              "independent_component_audit",
+              "mpr_asset_audit",
+              "manual_mpr_review"
+            ]
+          }
+        }
+      }
+    },
+    "global_gates": {
+      "type": "object",
+      "required": ["automatic_identity", "manual_mpr_review", "formal_stenosis_allowed"],
+      "properties": {
+        "automatic_identity": { "const": "NOT_CONFIRMED" },
+        "manual_mpr_review": { "const": "PENDING" },
+        "formal_stenosis_allowed": { "const": false }
+      }
+    },
+    "limitations": { "type": "array", "minItems": 3 }
+  }
+}
