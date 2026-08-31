@@ -63,7 +63,8 @@ For repeatable development workflows, use the project skills under `LLM/skills/`
 
 - `deepbridge-infra-stack`
 - `deepbridge-dicom-ai-pipeline`
-- `deepbridge-stenosis-measurement`
+- `deepbridge-figure-generation`
+- `deepbridge-paper-orchestrator`
 
 ## Data Policy
 

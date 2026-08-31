@@ -125,7 +125,7 @@ def normalize_row(row: dict[str, str], include_unclear_as_negative: bool) -> dic
     left_binary = binary_label(left_label, include_unclear_as_negative)
     right_binary = binary_label(right_label, include_unclear_as_negative)
     status = training_status(row, label)
-    reason = row.get("full_scan_review_reason_zh", "").strip() or row.get("training_use_reason", "").strip()
+    reason = row.get("full_scan_review_reason", "").strip() or row.get("training_use_reason", "").strip()
     policy = (
         "derived from lateralized full-scan project labels; negative means the "
         "target side was not selected as the lateralized suspected side, or was "

@@ -52,6 +52,8 @@ Use these skills as the working rules for future development:
 
 - `LLM/skills/deepbridge-infra-stack`: Docker, Orthanc, OHIF, FastAPI, and local stack verification.
 - `LLM/skills/deepbridge-dicom-ai-pipeline`: DICOM quality checks, preprocessing, segmentation, training, inference, and evaluation.
+- `LLM/skills/deepbridge-figure-generation`: unified figure entry with academic-default, Nature-style, and complex-flowchart routes.
+- `LLM/skills/deepbridge-paper-orchestrator`: DAG/Harness-governed report production, specialist academic Skill routing, evidence mapping, and Overleaf packaging.
 - `Ruler/skills/deepbridge-stenosis-measurement`: converting carotid masks into explainable stenosis measurements.
 
 ## Research Direction

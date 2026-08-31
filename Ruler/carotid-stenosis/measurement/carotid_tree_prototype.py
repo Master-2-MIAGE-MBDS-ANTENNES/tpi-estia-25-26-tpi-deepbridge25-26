@@ -465,7 +465,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "overlay": str(overlay_path),
         },
         "next_required_validation": [
-            "Review the 3D mask and graph against the CTA in a medical imaging viewer",
+            "review the 3D mask and graph against the CTA in a medical imaging viewer",
             "Replace high-HU candidate mask with a validated carotid lumen segmentation",
             "Assign anatomical labels and re-run centerline and diameter extraction",
         ],

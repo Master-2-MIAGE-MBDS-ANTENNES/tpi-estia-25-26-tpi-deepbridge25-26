@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "skill_id": "deepbridge-figure-generation",
+  "lifecycle_status": "migration_adapter",
+  "formal_registration": "deprecated_pending_external_package_mount",
+  "selection_mode": "ask_if_missing",
+  "ownership_scope": "figure_generation_only",
+  "write_scope": "candidate_local",
+  "reserved_write_roots": [
+    "LLM/skills/deepbridge-paper-orchestrator",
+    "LLM/skills/deepbridge-figure-generation",
+    "Doc/3_DAG-block-DeepBridge-complex-flowchart",
+    "LLM/reports",
+    "Overleaf"
+  ],
+  "route_prompt": "Select the governed flow-block output: editable HTML plus a static image.",
+  "required_handoff_fields": ["scope_owner", "write_scope", "artifact_namespace", "run_id", "qa_run_id"],
+  "required_shared_artifacts": [
+    "figure_intent",
+    "source_refs",
+    "claim_refs",
+    "figure_handoff",
+    "run_id",
+    "qa_run_id",
+    "qa_report",
+    "human_review_status"
+  ],
+  "routes": [
+    {
+      "route_id": "complex-flowchart",
+      "display_name": "Complex workflow figure",
+      "delegate_skill": "flow-block-workflow",
+      "delegate_capability": "capability:flow_block_workflow",
+      "availability": "registered_external_skill",
+      "input_kind": "workflow_or_structural_evidence",
+      "primary_output_kind": "html_and_static_image",
+      "user_visible_html": true,
+      "preferred_formats": ["html", "png", "svg"],
+      "required_visible_artifacts": ["editable_html", "static_image"],
+      "required_maintenance_set": ["prototype_html", "layout_js", "explanation_md", "agents_md"],
+      "required_reproducibility_artifacts": [
+        "structure_contract",
+        "layout_js",
+        "explanation_md",
+        "agents_md",
+        "qa_report",
+        "render_metadata"
+      ]
+    }
+  ]
+}

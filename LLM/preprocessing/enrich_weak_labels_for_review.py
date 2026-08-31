@@ -7,22 +7,22 @@ from pathlib import Path
 from typing import Any
 
 
-SIDE_ZH = {
-    "image_left": "左侧",
-    "image_right": "右侧",
-    "no_clear_side_proxy": "未见明确偏侧",
+SIDE_LABELS = {
+    "image_left": "left",
+    "image_right": "right",
+    "no_clear_side_proxy": "no clear lateralized side",
 }
 
-GRADE_ZH = {
-    "high_asymmetry_proxy": "高不对称",
-    "medium_asymmetry_proxy": "中等不对称",
-    "low_asymmetry_proxy": "低不对称",
+GRADE_LABELS = {
+    "high_asymmetry_proxy": "high asymmetry",
+    "medium_asymmetry_proxy": "medium asymmetry",
+    "low_asymmetry_proxy": "low asymmetry",
 }
 
-TERNARY_ZH = {
-    "suspected_left_stenosis_signal": "左侧疑似明显狭窄信号",
-    "suspected_right_stenosis_signal": "右侧疑似明显狭窄信号",
-    "no_clear_lateralized_stenosis_signal": "未见明确偏侧狭窄信号",
+TERNARY_DISPLAY_LABELS = {
+    "suspected_left_stenosis_signal": "suspected left stenosis signal",
+    "suspected_right_stenosis_signal": "suspected right stenosis signal",
+    "no_clear_lateralized_stenosis_signal": "no clear lateralized stenosis signal",
 }
 
 DERIVED_SERIES_KEYWORDS = (
@@ -105,7 +105,7 @@ def ternary_label(row: dict[str, str]) -> tuple[str, str]:
     return "no_clear_lateralized_stenosis_signal", "no strong lateralized vessel-window asymmetry was selected"
 
 
-def reason_zh(row: dict[str, str]) -> str:
+def reason(row: dict[str, str]) -> str:
     side, grade = split_training_label(row.get("ml_training_label", ""))
     left = as_float(row.get("median_left_score"))
     right = as_float(row.get("median_right_score"))
@@ -115,18 +115,19 @@ def reason_zh(row: dict[str, str]) -> str:
     selected = row.get("selected_slice_indices", "")
 
     if side == "image_left":
-        side_reason = "左侧 vessel-window 候选血管信号低于右侧，因此把左侧作为疑似偏侧。"
+        side_reason = "the left vessel-window candidate signal is lower than the right, so the left side is treated as suspected lateralized evidence."
     elif side == "image_right":
-        side_reason = "右侧 vessel-window 候选血管信号低于左侧，因此把右侧作为疑似偏侧。"
+        side_reason = "the right vessel-window candidate signal is lower than the left, so the right side is treated as suspected lateralized evidence."
     else:
-        side_reason = "左右两侧 vessel-window 候选血管信号差距较小，因此暂不强行指定疑似偏侧。"
+        side_reason = "the left/right vessel-window candidate difference is small, so no suspected side is forced."
 
     return (
-        f"训练弱标签为 {row.get('ml_training_label', '')}（{SIDE_ZH.get(side, side)}，"
-        f"{GRADE_ZH.get(grade, grade)}）。脚本只使用 DICOM 图像像素：在有用切片 {usable} 张中，"
-        f"选取不对称较明显的层 {selected or '未记录'} 汇总；左侧中位分数 {left:.1f}，"
-        f"右侧中位分数 {right:.1f}，弱侧/强侧比例 {ratio:.3f}，不对称分数 {asym:.3f}。"
-        f"{side_reason}这是一版用于启动监督学习的数据弱标签，不是医学诊断。"
+        f"Training weak label={row.get('ml_training_label', '')} ({SIDE_LABELS.get(side, side)}, "
+        f"{GRADE_LABELS.get(grade, grade)}). The script uses DICOM image pixels only: "
+        f"among {usable} usable slices, it aggregates the more asymmetric slices "
+        f"({selected or 'not recorded'}); median left score={left:.1f}; median right score={right:.1f}; "
+        f"weaker/stronger ratio={ratio:.3f}; asymmetry={asym:.3f}. {side_reason} "
+        "This is a weak label for starting supervised-learning experiments, not a medical diagnosis."
     )
 
 
@@ -136,7 +137,7 @@ def compact_review_row(row: dict[str, str]) -> dict[str, str]:
         "series_description": row.get("series_description", ""),
         "ml_training_label": row.get("ml_training_label", ""),
         "ternary_training_label": row.get("ternary_training_label", ""),
-        "ternary_training_label_zh": row.get("ternary_training_label_zh", ""),
+        "ternary_training_label_display": row.get("ternary_training_label_display", ""),
         "ternary_training_reason": row.get("ternary_training_reason", ""),
         "ml_suspected_side": row.get("ml_suspected_side", ""),
         "ml_asymmetry_grade": row.get("ml_asymmetry_grade", ""),
@@ -148,7 +149,7 @@ def compact_review_row(row: dict[str, str]) -> dict[str, str]:
         "training_use_status": row.get("training_use_status", ""),
         "training_use_reason": row.get("training_use_reason", ""),
         "review_priority": row.get("review_priority", ""),
-        "weak_label_reason_zh": row.get("weak_label_reason_zh", ""),
+        "weak_label_reason": row.get("weak_label_reason", ""),
         "evidence_png": row.get("evidence_png", ""),
         "evidence_json": row.get("evidence_json", ""),
         "series_uid": row.get("series_uid", ""),
@@ -176,12 +177,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         row["training_use_status"] = status
         row["training_use_reason"] = status_reason
         row["ternary_training_label"] = tri_label
-        row["ternary_training_label_zh"] = TERNARY_ZH.get(tri_label, tri_label)
+        row["ternary_training_label_display"] = TERNARY_DISPLAY_LABELS.get(tri_label, tri_label)
         row["ternary_training_reason"] = tri_reason
         row["review_priority"] = review_priority(row)
-        row["weak_label_reason_zh"] = reason_zh(row)
+        row["weak_label_reason"] = reason(row)
 
-    enriched_csv = args.out_dir / "image_weak_stenosis_labels_zh_review.csv"
+    enriched_csv = args.out_dir / "image_weak_stenosis_labels_review.csv"
     write_csv(enriched_csv, rows)
 
     queue_rows = sorted(
@@ -235,7 +236,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "review_priority_counts": priority_counts,
         "training_use_status_counts": training_use_counts,
         "note": (
-            "Chinese review fields are derived from the image-only weak-label scores. "
+            "English review fields are derived from the image-only weak-label scores. "
             "Excel sidecar fields, when present, are copied through only as comparison metadata."
         ),
     }

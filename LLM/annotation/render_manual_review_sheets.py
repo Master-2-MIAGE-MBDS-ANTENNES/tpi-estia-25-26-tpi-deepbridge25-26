@@ -183,7 +183,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--labels-csv", type=Path, default=Path("artifacts/image-weak-labels-v2/image_weak_stenosis_labels_zh_review.csv"))
+    parser.add_argument("--labels-csv", type=Path, default=Path("artifacts/image-weak-labels-v2/image_weak_stenosis_labels_review.csv"))
     parser.add_argument("--out-dir", type=Path, default=Path("artifacts/manual-review-v1"))
     parser.add_argument("--max-slices", type=int, default=12)
     parser.add_argument("--tile-size", type=int, default=224)

@@ -251,20 +251,20 @@ def render_review_sheet(
 
 def markdown_report(result: dict[str, Any]) -> str:
     lines = [
-        "# 狭窄候选定位 v2 评估",
+        "# Candidate review v2 review",
         "",
-        f"- 总体状态：`{result['status']}`",
-        f"- 医学标注状态：`{result['medical_annotation_status']}`",
-        f"- 可交人工复核：`{result['review_ready']}`",
-        f"- 正式狭窄定位：`{result['formal_stenosis_location_ready']}`",
+        f"- reviewstatus:`{result['status']}`",
+        f"- reviewstatus:`{result['medical_annotation_status']}`",
+        f"- manualreview:`{result['review_ready']}`",
+        f"- review:`{result['formal_stenosis_location_ready']}`",
         "",
-        "## 结论",
+        "## review",
         "",
-        "本版本可以把候选分支上的一个局部直径下降，转换为可复核的切片号、空间位置和 SOP UID，并生成前后相邻切片复核图。它仍然不能证明该点就是颈动脉狭窄，因为输入是候选曲线和阈值组件，不是专家确认的管腔分割。",
+        "Candidate review itemslocaldiameterreview,reviewslicereview,reviewlocationand SOP UID,reviewgeneratedreviewslicereview.cannotpointsiscarotid arteryreview,reviewinputiscandidate reviewlineandreviewcomponent,notconfirmreviewlumenreview.",
         "",
-        "## 候选位置",
+        "## candidatelocation",
         "",
-        "| 分支 | 状态 | 切片 | 位置 mm | 直径代理 mm | 相对下降 | 分数 |",
+        "| review | status | slice | location mm | diameterreview mm | review | review |",
         "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
     ]
     for item in result["ranked_candidates"]:
@@ -274,19 +274,19 @@ def markdown_report(result: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "## 评估门槛",
+            "## review",
             "",
-            "- `CANDIDATE_STABLE` 只表示直径下降、局部持续性和阈值稳定性同时满足工程门槛。",
-            "- `formal_stenosis_location_ready` 必须等到专家确认 lumen mask、解剖侧别、颈动脉分叉和参考段后才可以变为 `true`。",
-            "- 复核图上的红色标记是算法候选位置，不是病变框，也不是诊断结果。",
+            "- `CANDIDATE_STABLE` reviewdiameterreview,localandreview.",
+            "- `formal_stenosis_location_ready` confirm lumen mask,reviewSide,carotid arterybifurcationandreferencereview `true`.",
+            "- iscandidatelocation,notreview,reviewnotresult.",
             "",
-            "## 复核图",
+            "## review",
             "",
         ]
     )
     for item in result["ranked_candidates"]:
         if item.get("review_image"):
-            lines.append(f"- `{item['branch_id']}`：`{item['review_image']}`")
+            lines.append(f"- `{item['branch_id']}`:`{item['review_image']}`")
     lines.extend(
         [
             "",

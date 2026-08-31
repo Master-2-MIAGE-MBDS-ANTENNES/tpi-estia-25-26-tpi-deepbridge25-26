@@ -16,7 +16,7 @@ HTML_TEMPLATE = r"""<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DeepBridge 3D 候选几何查看器</title>
+  <title>DeepBridge 3D candidate review</title>
   <style>
     :root {
       color-scheme: light;
@@ -193,21 +193,21 @@ HTML_TEMPLATE = r"""<!doctype html>
     <aside>
       <div>
         <p class="eyebrow">DeepBridge / Rule MVP v4</p>
-        <h1>3D 候选几何</h1>
+        <h1>3D candidate review</h1>
       </div>
 
       <section class="section">
-        <div class="section-header"><h2 id="track-section-title">血管轨迹</h2><span id="track-count"></span></div>
+        <div class="section-header"><h2 id="track-section-title">review</h2><span id="track-count"></span></div>
         <div id="track-list" class="track-list"></div>
       </section>
 
       <section class="section" id="network-section" hidden>
-        <div class="section-header"><h2>其他动脉候选</h2><span id="network-count"></span></div>
+        <div class="section-header"><h2>reviewArterial candidate</h2><span id="network-count"></span></div>
         <p id="network-summary" class="subtle"></p>
       </section>
 
       <section class="section" id="bifurcation-section" hidden>
-        <div class="section-header"><h2>分叉候选</h2><span id="bifurcation-count"></span></div>
+        <div class="section-header"><h2>bifurcationcandidate</h2><span id="bifurcation-count"></span></div>
         <div id="bifurcation-list" class="control-list"></div>
       </section>
 
@@ -227,40 +227,40 @@ HTML_TEMPLATE = r"""<!doctype html>
       </section>
 
       <section class="section">
-        <div class="section-header"><h2>显示控制</h2></div>
+        <div class="section-header"><h2>Showreview</h2></div>
         <div class="control-list">
-          <label class="control"><span>显示候选点（白色）</span><input id="show-points" type="checkbox"></label>
-          <label class="control"><span>显示其他动脉候选（灰色）</span><input id="show-network" type="checkbox" checked></label>
-          <label class="control"><span>显示全量扫描结构（浅蓝色）</span><input id="show-structure" type="checkbox" checked></label>
-          <label class="control"><span>显示候选 HU 区域（深灰）</span><input id="show-candidate-hu" type="checkbox"></label>
+          <label class="control"><span>Showcandidatepoints(review)</span><input id="show-points" type="checkbox"></label>
+          <label class="control"><span>ShowreviewArterial candidate(review)</span><input id="show-network" type="checkbox" checked></label>
+          <label class="control"><span>Showreview(review)</span><input id="show-structure" type="checkbox" checked></label>
+          <label class="control"><span>Showcandidate HU review(review)</span><input id="show-candidate-hu" type="checkbox"></label>
           <label class="control"><span>&#x663E;&#x793A;&#x4E3B;&#x52A8;&#x8109;&#x5F13;&#x53CA;&#x8FD1;&#x7AEF;&#x5927;&#x8840;&#x7BA1;&#x5019;&#x9009;&#xFF08;&#x6A59;&#x8272;&#xFF09;</span><input id="show-aortic" type="checkbox" checked></label>
           <div class="hu-filter">
-            <div class="hu-filter-header"><span>显示 HU 范围</span><span id="candidate-hu-range-label">0–2000 HU</span></div>
-            <input id="candidate-hu-min" type="range" min="0" max="2000" step="10" value="0" aria-label="显示 HU 下限">
-            <input id="candidate-hu-max" type="range" min="0" max="2000" step="10" value="2000" aria-label="显示 HU 上限">
-            <p class="subtle">范围内的扫描点保留显示；轨迹颜色由结构角色决定，不随 HU 滑块改变。</p>
+            <div class="hu-filter-header"><span>Show HU review</span><span id="candidate-hu-range-label">0–2000 HU</span></div>
+            <input id="candidate-hu-min" type="range" min="0" max="2000" step="10" value="0" aria-label="Show HU review">
+            <input id="candidate-hu-max" type="range" min="0" max="2000" step="10" value="2000" aria-label="Show HU review">
+            <p class="subtle">pointsreviewShow;review,review HU review.</p>
           </div>
-          <label class="control"><span>显示网格</span><input id="show-grid" type="checkbox"></label>
-          <label class="control"><span>显示坐标轴</span><input id="show-axes" type="checkbox" checked></label>
-          <label class="control"><span>自动旋转</span><input id="auto-rotate" type="checkbox"></label>
-          <label class="control"><span>固定多视角</span>
-            <select id="camera-preset" aria-label="固定多视角">
-              <option value="oblique">斜视</option>
-              <option value="anterior">前</option>
-              <option value="posterior">后</option>
-              <option value="left">左</option>
-              <option value="right">右</option>
-              <option value="superior">上</option>
-              <option value="inferior">下</option>
+          <label class="control"><span>Showreview</span><input id="show-grid" type="checkbox"></label>
+          <label class="control"><span>Showcoordinatesreview</span><input id="show-axes" type="checkbox" checked></label>
+          <label class="control"><span>review</span><input id="auto-rotate" type="checkbox"></label>
+          <label class="control"><span>review</span>
+            <select id="camera-preset" aria-label="review">
+              <option value="oblique">review</option>
+              <option value="anterior">review</option>
+              <option value="posterior">review</option>
+              <option value="left">left</option>
+              <option value="right">right</option>
+              <option value="superior">review</option>
+              <option value="inferior">review</option>
             </select>
           </label>
-          <button id="reset-view" type="button">重置视角</button>
-          <button id="capture-view" type="button">导出当前视角 PNG</button>
+          <button id="reset-view" type="button">Resetreview</button>
+          <button id="capture-view" type="button">Exportcurrent review PNG</button>
         </div>
       </section>
 
       <section class="section" id="identity-audit-section" hidden>
-        <div class="section-header"><h2>身份排除审计</h2><span id="identity-audit-score"></span></div>
+        <div class="section-header"><h2>identityreviewaudit</h2><span id="identity-audit-score"></span></div>
         <p id="identity-audit-status" class="subtle"></p>
         <p id="identity-audit-summary" class="subtle"></p>
         <p id="identity-audit-matrix" class="subtle"></p>
@@ -275,9 +275,9 @@ HTML_TEMPLATE = r"""<!doctype html>
         </div>
       </header>
       <div id="viewport">
-        <div class="mature-canvas-note">VMTK 网格表面为主模型；骨骼和扫描结构仅作空间参考，所有身份仍需复核。</div>
-        <div class="aortic-canvas-note">橙色：主动脉弓/近端大血管候选及与 CCA 起点的连续性候选，仅供人工复核。</div>
-        <div class="canvas-note">白色显示 CCA/ICA 动脉候选，紫色显示 ECA 参考候选，灰色显示其他动脉候选。所有结构仍需人工或专家复核，不能视为医学确认。</div>
+        <div class="mature-canvas-note">VMTK reviewsurfacereviewmodel;andonlyreviewreference,hasidentitystill requiresreview.</div>
+        <div class="aortic-canvas-note">review:aortareview/Candidate reviewwith CCA startreviewcontinuitycandidate,onlyformanualreview.</div>
+        <div class="canvas-note">reviewShow CCA/ICA Arterial candidate,reviewShow ECA referencecandidate,reviewShowreviewArterial candidate.hasstill requiresmanualorreview,cannotreviewmedical confirmation.</div>
       </div>
     </main>
   </div>
@@ -426,7 +426,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       }
       const structureCount = structureLayer.update(low, high);
       const candidateCount = candidateHuLayer.update(low, high);
-      document.getElementById("candidate-hu-range-label").textContent = `${low}–${high} HU / 扫描 ${structureCount} 点 / 候选 ${candidateCount} 点`;
+      document.getElementById("candidate-hu-range-label").textContent = `${low}–${high} HU / review ${structureCount} points / candidate ${candidateCount} points`;
     }
     const grid = new THREE.GridHelper(520, 26, 0x29404b, 0x162831);
     grid.material.transparent = true;
@@ -665,9 +665,9 @@ HTML_TEMPLATE = r"""<!doctype html>
     }
 
     function addMeta() {
-      document.getElementById("title").textContent = `病例 ${PAYLOAD.caseId} / 3D 候选模型`;
+      document.getElementById("title").textContent = `case ${PAYLOAD.caseId} / 3D candidatemodel`;
       if (PAYLOAD.fourVessel) {
-        document.getElementById("track-section-title").textContent = "动脉候选轨迹";
+        document.getElementById("track-section-title").textContent = "reviewCandidate track";
       }
     }
 
@@ -675,24 +675,24 @@ HTML_TEMPLATE = r"""<!doctype html>
       const network = PAYLOAD.network;
       if (!network || network.status !== "CANDIDATE_FOUND") return;
       document.getElementById("network-section").hidden = false;
-      document.getElementById("network-count").textContent = `${network.componentCount} 个组件`;
-      document.getElementById("network-summary").textContent = `${network.label} / ${network.nodeCount} 个节点 / ${network.edgeCount} 条连接 / 切片 ${network.zRange[0]}–${network.zRange[1]} / 仅供审阅，未确认动脉`;
+      document.getElementById("network-count").textContent = `${network.componentCount}  itemscomponent`;
+      document.getElementById("network-summary").textContent = `${network.label} / ${network.nodeCount}  itemspoints / ${network.edgeCount} review / slice ${network.zRange[0]}–${network.zRange[1]} / onlyforreview,not confirmedreview`;
     }
 
     function addTrackControls() {
       const list = document.getElementById("track-list");
       if (PAYLOAD.fourVessel) {
         const networkCount = PAYLOAD.network?.componentCount || 0;
-        document.getElementById("track-count").textContent = `${PAYLOAD.fourVessel.targetSegmentCount}条目标 / ${PAYLOAD.fourVessel.referenceSegmentCount}条参考 / 其他动脉候选${networkCount}组件`;
+        document.getElementById("track-count").textContent = `${PAYLOAD.fourVessel.targetSegmentCount}review / ${PAYLOAD.fourVessel.referenceSegmentCount}reviewreference / reviewArterial candidate${networkCount}component`;
       } else {
-        document.getElementById("track-count").textContent = `${PAYLOAD.tracks.length} 条轨迹`;
+        document.getElementById("track-count").textContent = `${PAYLOAD.tracks.length} review`;
       }
       PAYLOAD.tracks.forEach((track) => {
         const label = document.createElement("label");
         label.className = "track";
-        label.title = `内部 ID：${track.id}`;
+        label.title = `review ID:${track.id}`;
         const color = `#${trackColor(track).toString(16).padStart(6, "0")}`;
-        label.innerHTML = `<input type="checkbox" checked data-track="${track.id}"><span class="track-dot" style="background:${color}"></span><span class="track-copy"><span class="track-name">${track.displayName}</span><span class="track-meta">${track.displayMeta} / ${track.points.length} 点</span></span>`;
+        label.innerHTML = `<input type="checkbox" checked data-track="${track.id}"><span class="track-dot" style="background:${color}"></span><span class="track-copy"><span class="track-name">${track.displayName}</span><span class="track-meta">${track.displayMeta} / ${track.points.length} points</span></span>`;
         label.querySelector("input").addEventListener("change", (event) => {
           trackGroups.get(track.id).visible = event.target.checked;
         });
@@ -721,9 +721,9 @@ HTML_TEMPLATE = r"""<!doctype html>
       const aortic = PAYLOAD.aorticCandidates;
       if (!aortic || !aortic.tracks?.length) return;
       document.getElementById("aortic-section").hidden = false;
-      document.getElementById("aortic-count").textContent = `${aortic.tracks.length} 条`;
+      document.getElementById("aortic-count").textContent = `${aortic.tracks.length} review`;
       const zRange = aortic.zRange || [null, null];
-      document.getElementById("aortic-summary").textContent = `${aortic.status} / HU ${aortic.huRange[0]}–${aortic.huRange[1]} / 层 ${zRange[0]}–${zRange[1]} / 仅供人工复核`;
+      document.getElementById("aortic-summary").textContent = `${aortic.status} / HU ${aortic.huRange[0]}–${aortic.huRange[1]} / slices ${zRange[0]}–${zRange[1]} / onlyformanualreview`;
       const list = document.getElementById("aortic-list");
       aortic.tracks.forEach((track) => {
         const label = document.createElement("label");
@@ -756,7 +756,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       const competitionPass = tracks.filter((track) => track.track_competition?.status === "PASS").length;
       const unresolved = tracks
         .filter((track) => track.track_competition?.status !== "PASS")
-        .map((track) => `${track.side === "image_left" ? "左" : "右"} ${track.segment}`);
+        .map((track) => `${track.side === "image_left" ? "left" : "right"} ${track.segment}`);
       const topology = audit.independent_branch_topology?.status || "NOT_EVALUABLE";
       const matrix = audit.anatomy_evidence_matrix || {};
       const hardGate = matrix.hard_identity_gate?.status || "NOT_EVALUABLE";
@@ -765,10 +765,10 @@ HTML_TEMPLATE = r"""<!doctype html>
       document.getElementById("identity-audit-section").hidden = false;
       document.getElementById("identity-audit-score").textContent = `${evidence.score}/${evidence.maximum}`;
       document.getElementById("identity-audit-status").textContent = evidence.status === "CANDIDATE_ONLY"
-        ? "候选身份未达到 8/10"
-        : "可进入解剖复核";
-      document.getElementById("identity-audit-summary").textContent = `组件 ${scope.raw_component_count || 0} / 排除 ${scope.excluded_component_count || 0}；竞争 ${competitionPass}/${tracks.length}；未决 ${unresolved.join("、") || "无"}；拓扑 ${topology}；稳定性 ${audit.parameter_stability?.status || "未完成"}`;
-      document.getElementById("identity-audit-matrix").textContent = `${"\u5f3a\u8bc1\u636e\u95e8\u7981"} ${hardGate}；${"\u672a\u5b8c\u6210"} ${unresolvedCriteria}/${criteria.length}`;
+        ? "candidateidentityreview 8/10"
+        : "review";
+      document.getElementById("identity-audit-summary").textContent = `component ${scope.raw_component_count || 0} / review ${scope.excluded_component_count || 0};review ${competitionPass}/${tracks.length};review ${unresolved.join(",") || "none"};review ${topology};review ${audit.parameter_stability?.status || "incomplete"}`;
+      document.getElementById("identity-audit-matrix").textContent = `${"\u5f3a\u8bc1\u636e\u95e8\u7981"} ${hardGate};${"\u672a\u5b8c\u6210"} ${unresolvedCriteria}/${criteria.length}`;
     }
 
     PAYLOAD.tracks.forEach(makeTrackGroup);
@@ -957,13 +957,13 @@ def _viewer_four_vessel_tracks(
     center = _point_records_center(source_points, volume_index)
     junctions = _target_junctions(four_vessel, volume_index)
     side_labels = {
-        "image_left": "左侧",
-        "image_right": "右侧",
+        "image_left": "image left",
+        "image_right": "image right",
     }
     segment_labels = {
-        "CCA": "颈总动脉（CCA）",
-        "ICA": "颈内动脉（ICA）",
-        "ECA": "颈外动脉（ECA）",
+        "CCA": "review(CCA)",
+        "ICA": "review(ICA)",
+        "ECA": "review(ECA)",
     }
     tracks: list[dict[str, Any]] = []
     for track in four_vessel.get("tracks", []):
@@ -991,8 +991,8 @@ def _viewer_four_vessel_tracks(
                 "role": role,
                 "segment": segment,
                 "status": track.get("status", "CANDIDATE_ONLY"),
-                "displayName": f"{side_labels.get(side, side)} · {segment_labels.get(segment, segment)}",
-                "displayMeta": "候选" if role == "target" else "参考候选",
+                "displayName": f"{side_labels.get(side, side)}  /  {segment_labels.get(segment, segment)}",
+                "displayMeta": "candidate" if role == "target" else "referencecandidate",
                 "points": points,
             }
         )
@@ -1006,7 +1006,7 @@ def _viewer_bifurcations(
     volume_index: dict[str, Any],
     center: tuple[float, float, float],
 ) -> list[dict[str, Any]]:
-    side_labels = {"image_left": "左侧", "image_right": "右侧"}
+    side_labels = {"image_left": "image left", "image_right": "image right"}
     junctions = _target_junctions(four_vessel, volume_index)
     bifurcations: list[dict[str, Any]] = []
     for side, (raw, series_index) in sorted(junctions.items()):
@@ -1015,7 +1015,7 @@ def _viewer_bifurcations(
         bifurcations.append(
             {
                 "id": f"{side}_bifurcation_candidate",
-                "label": f"{side_labels.get(side, side)}分叉",
+                "label": f"{side_labels.get(side, side)}bifurcation",
                 "status": "CANDIDATE_ONLY",
                 "series_index": int(series_index),
                 "x": round(raw[0] - center[0], 4),
@@ -1035,7 +1035,7 @@ def _viewer_network(
     """Convert the review network from voxel coordinates to viewer millimetres."""
 
     if not network:
-        return {"label": "其他动脉候选", "status": "NOT_EVALUABLE", "componentCount": 0, "nodeCount": 0, "edgeCount": 0, "nodes": [], "edges": []}
+        return {"label": "reviewArterial candidate", "status": "NOT_EVALUABLE", "componentCount": 0, "nodeCount": 0, "edgeCount": 0, "nodes": [], "edges": []}
     nodes: list[dict[str, Any]] = []
     by_id: dict[str, dict[str, Any]] = {}
     for source in network.get("nodes", []):
@@ -1064,7 +1064,7 @@ def _viewer_network(
             }
         )
     return {
-        "label": "其他动脉候选",
+        "label": "reviewArterial candidate",
         "version": network.get("version", "candidate_network_v1"),
         "status": network.get("status", "NOT_EVALUABLE"),
         "componentCount": int(network.get("component_count", 0)),
@@ -1166,8 +1166,8 @@ def _viewer_aortic_candidates(
         "zRange": [None, None],
         "connectionEvidence": [],
         "notes": [
-            "主动脉和 CCA 连接点均来自原始 volume.npz 的增强分量追踪，没有人工插值。",
-            "所有结果仍是候选，不能替代医学解剖确认。",
+            "aortaand CCA pointsnative volume.npz reviewenhancedreview,hasmanualreview.",
+            "hasresultiscandidate,cannotconfirm.",
         ],
     }
     if not cca_tracks:
@@ -1394,9 +1394,9 @@ def _viewer_aortic_candidates(
             {
                 "id": "aortic_arch_candidate",
                 "kind": "core",
-                "displayName": "主动脉/主动脉弓候选主干",
+                "displayName": "aorta/aortaCandidate review",
                 "status": "CANDIDATE_ONLY",
-                "displayMeta": "独立主动脉追踪与双侧 CCA 空间重合",
+                "displayMeta": "independentaortawithbilateral CCA review",
                 "radiusMm": round(max(6.0, min(core_radius_mm, 14.0)), 3),
                 "points": core_points,
             }
@@ -1404,7 +1404,7 @@ def _viewer_aortic_candidates(
         markers.append(
             {
                 "id": "aortic_arch_anchor_candidate",
-                "label": "主动脉弓连接锚点候选",
+                "label": "aortapointscandidate",
                 **core_anchor,
             }
         )
@@ -1433,15 +1433,15 @@ def _viewer_aortic_candidates(
         branch_status = "CANDIDATE_CONNECTED" if len(shared_matches) >= 8 and len(shared_records) >= 8 else "DISCONNECTED_CANDIDATE"
         branch_points = [viewer_point(record) for record in reversed(branch_records[::2])]
         branch_radius_mm = float(np.median([float(point["radius_mm"]) for point in branch_points]))
-        side_label = "左侧" if side == "image_left" else "右侧"
-        display_name = f"{side_label} CCA 连接候选"
+        side_label = "image left" if side == "image_left" else "image right"
+        display_name = f"{side_label} CCA candidate"
         tracks.append(
             {
                 "id": f"{side}_cca_origin_continuity_candidate",
                 "kind": "connection",
                 "displayName": display_name,
                 "status": branch_status,
-                "displayMeta": "原始切片连续追踪",
+                "displayMeta": "nativeslicecontinuousreview",
                 "radiusMm": round(max(2.0, min(branch_radius_mm, 7.0)), 3),
                 "points": branch_points,
             }
@@ -1451,7 +1451,7 @@ def _viewer_aortic_candidates(
             marker.update(
                 {
                     "id": f"{side}_cca_origin_candidate",
-                    "label": f"{side_label} CCA 连接锚点候选",
+                    "label": f"{side_label} CCA pointscandidate",
                 }
             )
             markers.append(marker)
@@ -1507,17 +1507,17 @@ def _viewer_tracks(tree: dict[str, Any], volume_index: dict[str, Any]) -> list[d
         side = hypothesis.get("side", "unknown")
         role = hypothesis.get("track_role", "alternative")
         side_label = {
-            "image_left": "左侧",
-            "image_right": "右侧",
-        }.get(side, "未标定侧")
+            "image_left": "image left",
+            "image_right": "image right",
+        }.get(side, "review")
         if role == "primary":
-            role_label = "优先候选"
+            role_label = "candidate"
             role_index = 1
         else:
             alternative_counts[side] = alternative_counts.get(side, 0) + 1
-            role_label = "备选候选"
+            role_label = "candidate"
             role_index = alternative_counts[side]
-        display_name = f"{side_label} · {role_label} {role_index:02d}"
+        display_name = f"{side_label}  /  {role_label} {role_index:02d}"
         display_meta = f"{side_label} / {role_label}"
         points = []
         for point in hypothesis.get("points", []):

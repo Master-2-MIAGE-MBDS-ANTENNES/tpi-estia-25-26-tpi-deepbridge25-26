@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DeepBridge Public Case Reference Set</title>
+  <style>
+    :root { --bg: #101820; --panel: #182632; --line: #3b566b; --text: #edf4f7; --muted: #a8bcc7; --blue: #76d7ff; --amber: #ffc15a; --red: #ff9b9b; --green: #9ce4bc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", sans-serif; line-height: 1.6; }
+    main { width: min(1500px, calc(100% - 48px)); margin: 0 auto; padding: 42px 0 70px; }
+    h1 { margin: 0; font-size: 34px; letter-spacing: 0; }
+    .lead { color: var(--muted); max-width: 920px; margin: 10px 0 32px; }
+    .notice { border: 1px solid var(--amber); background: #332612; padding: 18px 20px; margin-bottom: 30px; }
+    .notice strong { color: var(--amber); }
+    .references { display: grid; gap: 30px; }
+    article { background: var(--panel); border: 1px solid var(--line); padding: 22px; }
+    .meta { color: var(--blue); font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+    h2 { margin: 5px 0 10px; font-size: 24px; }
+    .image-wrap { background: #000; border: 1px solid #4d6678; padding: 12px; margin: 16px 0; text-align: center; }
+    img { max-width: 100%; max-height: 680px; object-fit: contain; display: block; margin: 0 auto; }
+    .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .label { font-weight: 700; color: var(--green); }
+    .caution { color: var(--red); }
+    a { color: var(--blue); }
+    code { color: #ffe2a0; }
+    footer { color: var(--muted); border-top: 1px solid var(--line); margin-top: 38px; padding-top: 20px; font-size: 14px; }
+    @media (max-width: 800px) { main { width: min(100% - 28px, 680px); padding-top: 24px; } .columns { grid-template-columns: 1fr; } h1 { font-size: 28px; } article { padding: 16px; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>DeepBridge Public Case Reference Set</h1>
+  <p class="lead">A set of public CTA reference images for building an image-reading standard. Each image is shown independently with its original source and medical caption; labels from public cases are not transferred to DeepBridge source data.</p>
+  <div class="notice"><strong>Use boundary:</strong> these images teach what to inspect. The 1,230 DeepBridge TSA slices currently have no expert lesion ground truth, so this reference set cannot directly assign positive labels to DeepBridge cases.</div>
+
+  <section class="references">
+    <article>
+      <div class="meta">REF-005 · CTA · Target stenosis reference</div>
+      <h2>Carotid stenosis on coronal and sagittal views</h2>
+      <div class="image-wrap"><img src="images/reference_05_ct_coronal_sagittal_stenosis_original.jpg" alt="Original public CTA stenosis case with a blue source arrow marking the stenotic region"></div>
+      <div class="columns"><p><span class="label">Inspect:</span> the source arrows point to a segment with a visibly narrowed lumen; coronal and sagittal views cross-check the location.</p><p class="caution"><span class="label caution">Caution:</span> this is an original public-case image. The blue arrow is a source annotation, not a DeepBridge lesion label.</p></div>
+      <p>Source: PMC10731602, Figure 2, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10731602/">article page</a>.</p>
+    </article>
+
+    <article>
+      <div class="meta">REF-004 · CTA · Near-occlusion reference</div>
+      <h2>CTA 3D appearance of a near-occlusion case</h2>
+      <div class="image-wrap"><img src="images/reference_04_cta_near_occlusion_original.jpg" alt="Original public CTA 3D reconstruction of a near-occlusion case"></div>
+      <div class="columns"><p><span class="label">Inspect:</span> vessel course, local diameter change, and continuity in the 3D reconstruction.</p><p class="caution"><span class="label caution">Caution:</span> a 3D image helps with overall morphology but cannot replace axial slices or formal measurement.</p></div>
+      <p>Source: PMC10731602, Figure 3, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10731602/">article page</a>.</p>
+    </article>
+
+    <article>
+      <div class="meta">REF-006 · CTA · Approximate 70% stenosis reference</div>
+      <h2>Right internal carotid stenosis in a case report</h2>
+      <div class="image-wrap"><img src="images/reference_06_cta_70_percent_stenosis_original.jpg" alt="Public case report showing approximately 70 percent right internal carotid stenosis with multimodal comparison"></div>
+      <div class="columns"><p><span class="label">Inspect:</span> the report states approximately 70% right ICA origin stenosis and presents CTA with angiography and IVUS as one evidence set.</p><p class="caution"><span class="label caution">Caution:</span> this is multimodal case evidence; a single CTA image cannot independently produce the conclusion.</p></div>
+      <p>Source: PMC10631408, Figure 1, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10631408/">article page</a>.</p>
+    </article>
+
+    <article>
+      <div class="meta">REF-001 · CTA · Non-significant plaque reference</div>
+      <h2>Non-significant calcified plaque and CTA measurement layout</h2>
+      <div class="image-wrap"><img src="images/reference_01_cta_nonsignificant_calcific_plaque.jpg" alt="Public CTA image of non-significant calcified plaque with measurement layout"></div>
+      <div class="columns"><p><span class="label">Inspect:</span> how 3D reconstruction, a local axial cross-section, and sagittal measurement correspond within one case.</p><p class="caution"><span class="label caution">Caution:</span> plaque does not automatically mean severe stenosis; inspect the lumen and measurements.</p></div>
+      <p>Source: PMC11352936, Figure 2, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11352936/">article page</a>.</p>
+    </article>
+
+    <article>
+      <div class="meta">REF-002 · CTA · Borderline lesion</div>
+      <h2>Carotid web: not ordinary atherosclerotic stenosis</h2>
+      <div class="image-wrap"><img src="images/reference_02_cta_carotid_web.jpg" alt="Public CTA axial and sagittal images of a carotid web"></div>
+      <div class="columns"><p><span class="label">Inspect:</span> the thin membrane-like filling defect in the lumen and the source-arrow position on axial and sagittal views.</p><p class="caution"><span class="label caution">Caution:</span> this is another vascular lesion; it prevents every abnormality from being called carotid stenosis.</p></div>
+      <p>Source: PMC7789621, Figure 1, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7789621/">article page</a>.</p>
+    </article>
+
+    <article>
+      <div class="meta">REF-003 · CTA · Anatomy and reconstruction reference</div>
+      <h2>CTA 3D vessel reconstruction and 2D slices</h2>
+      <div class="image-wrap"><img src="images/reference_03_cta_2d_3d_reference.jpg" alt="Public CTA 3D vessel reconstruction and 2D slice reference"></div>
+      <div class="columns"><p><span class="label">Inspect:</span> the 3D reconstruction for overall extent and 2D slices for local lumen observation.</p><p class="caution"><span class="label caution">Caution:</span> this is a structural reference and cannot provide a lesion label for a DeepBridge case.</p></div>
+      <p>Source: PMC6537161, Figure 5, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6537161/">article page</a>.</p>
+    </article>
+
+    <article>
+      <div class="meta">REF-007 · Anatomy study · 3D neck-vessel explanation</div>
+      <h2>3D anatomy teaching image of the common carotid and branches</h2>
+      <div class="image-wrap"><img src="images/anatomy_reference_bilibili_neck_vessels.png" alt="3D teaching illustration of neck vessels and surrounding anatomy"></div>
+      <div class="columns"><p><span class="label">Inspect:</span> spatial relationships among the common, internal, and external carotid arteries, bone, muscle, veins, and nerves.</p><p class="caution"><span class="label caution">Caution:</span> this is a 3D anatomy illustration, not DeepBridge CTA source data, and it cannot be used directly for patient diagnosis or lesion labeling.</p></div>
+      <p>Video source: <a href="https://www.bilibili.com/video/BV1fbNce6ESs/?spm_id_from=333.337.search-card.all.click&amp;vd_source=bd3e086c6364027d94b5348b3d4cd175">Bilibili BV1fbNce6ESs</a>; the local image is a video-frame capture.</p>
+    </article>
+  </section>
+
+  <footer>Local images and source details are listed in <code>reference_manifest.csv</code>. PMC10731602 images are CC BY-NC-ND; originals are retained without modification.</footer>
+</main>
+</body>
+</html>

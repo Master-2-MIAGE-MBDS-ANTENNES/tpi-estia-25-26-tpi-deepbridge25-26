@@ -37,7 +37,7 @@ reviewed_slice_count
 usable_slice_count
 full_scan_selected_slice_indices
 full_scan_review_label
-full_scan_review_reason_zh
+full_scan_review_reason
 ```
 
 This is useful for replacing the older candidate-sheet-only labels with a

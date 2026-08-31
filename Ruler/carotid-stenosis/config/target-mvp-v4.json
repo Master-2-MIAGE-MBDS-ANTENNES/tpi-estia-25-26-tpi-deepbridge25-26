@@ -4,6 +4,12 @@
   "route_type": "automatic_three_dimensional_candidate_tree",
   "input_contract": {
     "required_business_input": "complete_patient_ct_tsa_dicom_series",
+    "case_binding": {
+      "required": true,
+      "source": "Ruler/carotid-stenosis/config/mvp-patient-split-v1.json",
+      "must_resolve_exactly_one_scan_directory": true,
+      "missing_or_duplicate_action": "STOP"
+    },
     "series_selection": {
       "must_resolve_exactly_one": true,
       "ambiguous_action": "STOP"
@@ -36,6 +42,53 @@
         "name": "standardized_medical_estimate",
         "path": "result.json",
         "format": "json"
+      },
+      {
+        "name": "three_dimensional_candidate_manifest",
+        "path": "05_review/three_route_comparison_manifest.json",
+        "format": "json"
+      },
+      {
+        "name": "three_runtime_vendor",
+        "path": "05_review/three.min.js",
+        "format": "javascript",
+        "role": "required_runtime_sidecar"
+      },
+      {
+        "name": "trackball_controls_vendor",
+        "path": "05_review/TrackballControls.js",
+        "format": "javascript",
+        "role": "required_runtime_sidecar"
+      },
+      {
+        "name": "candidate_viewer_payload",
+        "path": "05_review/viewer_payload.js",
+        "format": "javascript",
+        "role": "required_runtime_sidecar"
+      },
+      {
+        "name": "candidate_viewer_optional_payload",
+        "path": "05_review/viewer_optional_payload.js",
+        "format": "javascript",
+        "role": "required_runtime_sidecar"
+      },
+      {
+        "name": "cohort_final_result",
+        "path": "../cohort_final_result_v1.json",
+        "format": "json",
+        "role": "nine_case_standardized_result"
+      },
+      {
+        "name": "cohort_final_result_csv",
+        "path": "../cohort_final_result_v1.csv",
+        "format": "csv",
+        "role": "nine_case_review_table"
+      },
+      {
+        "name": "cohort_final_result_html",
+        "path": "../reports/final-review/cohort_final_result_v1.html",
+        "format": "html",
+        "role": "nine_case_review_view"
       }
     ],
     "result_required_fields": [
@@ -93,7 +146,7 @@
     "does_not_seed_automatic_localization": true,
     "required_for_formal_gate": [
       "confirmed_carotid_anatomy",
-      "confirmed_cca_ica_eca_labels",
+      "confirmed_cca_ica_labels",
       "validated_lumen_boundary",
       "validated_normal_reference_segment"
     ],
@@ -126,6 +179,24 @@
     "M4_centerline_measurement",
     "M5_review_evidence",
     "M6_formal_evidence_gate"
+  ],
+  "required_case_artifacts": [
+    "00_source/series_manifest.json",
+    "01_volume/volume.npz",
+    "01_volume_highres/volume_fullres.npz",
+    "03_graph/four_vessel_candidates_v3.json",
+    "04_measurement/measurement_centerline_points.csv",
+    "04_measurement/measurement_centerline_graph.json",
+    "04_measurement/arterial_hu_candidate_mask.npz",
+    "04_measurement/diameter_profile.csv",
+    "08_totalsegmentator/run_manifest.json",
+    "05_review/candidate_3d_viewer_v3.html",
+    "05_review/three_route_comparison_manifest.json",
+    "05_review/three.min.js",
+    "05_review/TrackballControls.js",
+    "05_review/viewer_payload.js",
+    "05_review/viewer_optional_payload.js",
+    "result.json"
   ],
   "defaults": {
     "xy_stride": 2,
@@ -170,10 +241,75 @@
     "requires": [
       "confirmed_carotid_anatomy",
       "validated_lumen_boundary",
-      "confirmed_cca_ica_eca_labels",
+      "confirmed_cca_ica_labels",
       "validated_normal_reference_segment"
     ],
     "missing_evidence_value": null
+  },
+  "totalsegmentator": {
+    "executable": "TotalSegmentator",
+    "task": "total",
+    "device": "cpu",
+    "fast": false,
+    "robust_crop": true,
+    "higher_order_resampling": true,
+    "force_split": true,
+    "timeout_seconds": 3600,
+    "resource_limits": {
+      "nr_thr_resamp": 1,
+      "nr_thr_saving": 1,
+      "cpu_rate_percent": 30,
+      "environment": {
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS": "1"
+    },
+    "process_priority": "below_normal"
+  },
+    "required_labels": [
+      "aorta",
+      "brachiocephalic_trunk",
+      "common_carotid_artery_left",
+      "common_carotid_artery_right",
+      "internal_carotid_artery_left",
+      "internal_carotid_artery_right"
+    ],
+    "label_tasks": [
+      {
+        "task": "total",
+        "output_subdir": "full_total",
+        "labels": [
+          "aorta",
+          "brachiocephalic_trunk",
+          "common_carotid_artery_left",
+          "common_carotid_artery_right"
+        ],
+        "fast": false,
+        "robust_crop": true,
+        "higher_order_resampling": true,
+        "force_split": true
+      },
+      {
+        "task": "headneck_bones_vessels",
+        "output_subdir": "headneck_bones_vessels",
+        "labels": [
+          "internal_carotid_artery_left",
+          "internal_carotid_artery_right"
+        ],
+        "fast": false
+      }
+    ],
+    "required_label_sources": {
+      "aorta": "08_totalsegmentator/output/full_total/aorta.nii.gz",
+      "brachiocephalic_trunk": "08_totalsegmentator/output/full_total/brachiocephalic_trunk.nii.gz",
+      "common_carotid_artery_left": "08_totalsegmentator/output/full_total/common_carotid_artery_left.nii.gz",
+      "common_carotid_artery_right": "08_totalsegmentator/output/full_total/common_carotid_artery_right.nii.gz",
+      "internal_carotid_artery_left": "08_totalsegmentator/output/headneck_bones_vessels/internal_carotid_artery_left.nii.gz",
+      "internal_carotid_artery_right": "08_totalsegmentator/output/headneck_bones_vessels/internal_carotid_artery_right.nii.gz"
+    },
+    "cache_key": "series_uid+sop_uid_list+segmentation_settings"
   },
   "artifacts": {
     "root": "artifacts/target-mvp-v4",
@@ -181,11 +317,13 @@
     "stages": [
       "00_source",
       "01_volume",
+      "01_volume_highres",
       "02_candidates",
       "03_graph",
       "04_measurement",
       "05_review",
-      "06_final"
+      "06_final",
+      "08_totalsegmentator"
     ]
   },
   "evaluation": {
