@@ -221,8 +221,20 @@ def _compact_french_teacher_sidebar(html: str) -> str:
 
     sidebar = """        <aside aria-label="Commandes de révision">
           <div class="stack">
-            <section id="review-status" class="review-status">
-              <h1>Révision artérielle</h1>
+            <section class="section">
+              <div class="section-title"><h2>Importation du cas</h2><span class="muted">dossier DICOM complet</span></div>
+              <div class="controls primary">
+                <button id="case-import-button" type="button">Importer le dossier CT complet</button>
+                <input id="case-import-input" type="file" webkitdirectory directory multiple accept=".dcm,.ima" hidden>
+              </div>
+              <div id="case-import-status" class="audit-note">Aucun dossier DICOM local sélectionné. Le visualiseur affiche les résultats générés par Ruler.</div>
+            </section>
+            <section id="head-hu-explorer" class="section hu-explorer">
+              <div class="section-title"><h2>Exploration CT complète</h2><span class="muted">volume CT complet · progression HU</span></div>
+              <label class="range-label" for="head-hu-slider">Profondeur anatomique <output id="head-hu-value">Vue complète · 100 %</output></label>
+              <input id="head-hu-slider" type="range" min="0" max="100" step="1" value="100">
+              <div id="head-hu-status" class="audit-note">Volume CT complet disponible sur demande, sans découpe supérieure ni inférieure.</div>
+              <div class="layer-legend"><span><i style="background:#e6b3a3"></i>Peau</span><span><i style="background:#d6b6a2"></i>Tissus mous</span><span><i style="background:#f1d27a"></i>Os</span></div>
             </section>
             <section class="section">
               <div class="section-title"><h2>Modèle</h2></div>
@@ -239,6 +251,7 @@ def _compact_french_teacher_sidebar(html: str) -> str:
               <div class="section-title"><h2>Actions</h2></div>
               <div class="controls auxiliary">
                 <button data-view="reset">Réinitialiser la vue</button>
+                <button id="advanced-load-button" type="button">Charger les outils avancés</button>
                 <button id="continuity-toggle" data-continuity="toggle">Afficher la réparation</button>
                 <button id="hu-calibrated-toggle" data-hu-calibrated="toggle">Afficher le candidat CT/HU</button>
                 <button id="measurement-toggle">Afficher les repères de mesure</button>
@@ -252,21 +265,108 @@ def _compact_french_teacher_sidebar(html: str) -> str:
     html = html.replace('<html lang="en">', '<html lang="fr">', 1)
     html = html.replace(
         '<title>Arterial Candidate review  /  ',
-        '<title>Révision du modèle artériel — ',
+        '<title>Révision du modèle artériel · ',
         1,
     )
     html = html.replace(
         "  </style>",
-        """    .app { grid-template-columns:260px minmax(0,1fr); }
-    aside { overflow:auto; padding:18px 16px; }
+        """    .app { grid-template-columns:260px minmax(0,1fr); min-height:0; }
+    aside { min-height:0; height:100%; overflow-y:scroll; overflow-x:hidden; padding:18px 16px; scrollbar-gutter:stable both-edges; }
     .stack { gap:14px; }
     .evidence-list { max-height:240px; overflow:auto; }
+    .hu-explorer { padding:8px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+    .range-label { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:11px; }
+    .range-label output { color:var(--ink); font-weight:700; text-align:right; }
+    .hu-explorer input[type=range] { width:100%; accent-color:var(--teal); }
+    .layer-legend { display:flex; flex-wrap:wrap; gap:6px 9px; color:var(--muted); font-size:10px; }
+    .layer-legend span { display:inline-flex; align-items:center; gap:4px; }
+    .layer-legend i { display:inline-block; width:9px; height:9px; border-radius:50%; }
     .webgl-status { max-width:280px; }
+    :root { color-scheme:dark; --ink:#e9f2f1; --muted:#829694; --line:rgba(164,196,191,.16); --panel:#0b1113; --canvas:#050809; --teal:#63d8c9; --teal-dim:#2e8f87; --warn:#d5a66d; --danger:#e27b7b; }
+    html { background:#050809; }
+    body { overflow:hidden; color:var(--ink); background:#050809; font-family:"Avenir Next","Segoe UI",sans-serif; letter-spacing:.01em; }
+    body::before { content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.42; background-image:linear-gradient(rgba(99,216,201,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(99,216,201,.028) 1px,transparent 1px); background-size:36px 36px; }
+    .app { position:relative; z-index:1; grid-template-columns:286px minmax(0,1fr); height:100dvh; min-height:0; background:rgba(5,8,9,.78); }
+    aside { position:relative; min-height:0; height:100%; overflow-y:scroll; overflow-x:hidden; padding:18px 14px 24px; background:linear-gradient(180deg,rgba(13,20,22,.96),rgba(7,11,12,.98)); border-right:1px solid rgba(164,196,191,.18); box-shadow:16px 0 50px rgba(0,0,0,.24); scrollbar-gutter:stable both-edges; scrollbar-color:rgba(99,216,201,.38) rgba(5,8,9,.38); }
+    aside::before { content:"DEEPBRIDGE / RULER"; display:block; margin:0 4px 18px; color:rgba(99,216,201,.72); font:600 10px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.18em; }
+    main { position:relative; min-width:0; background:#050809; }
+    .stack { gap:10px; } .section { position:relative; gap:9px; padding:13px 12px; border:1px solid rgba(164,196,191,.13); border-radius:12px; background:linear-gradient(145deg,rgba(17,26,28,.83),rgba(8,13,15,.72)); box-shadow:0 14px 34px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.025); animation:panel-in .55s cubic-bezier(.22,.8,.28,1) both; }
+    .section:nth-child(2) { animation-delay:.06s; } .section:nth-child(3) { animation-delay:.12s; } .section:nth-child(4) { animation-delay:.18s; } .section:nth-child(5) { animation-delay:.24s; }
+    h1,h2,p { margin:0; } h1 { font-size:20px; line-height:1.2; } h2 { color:#c3d3d0; font-size:10px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; } .muted { color:#708380; font-size:10px; } .audit-note,.safety-note { color:#78908b; line-height:1.5; }
+    .hu-explorer { border-color:rgba(99,216,201,.32); background:linear-gradient(145deg,rgba(18,43,43,.72),rgba(8,16,17,.86)); box-shadow:0 0 0 1px rgba(99,216,201,.035),0 14px 34px rgba(0,0,0,.18); }
+    .hu-explorer::after { content:""; position:absolute; top:12px; right:12px; width:6px; height:6px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 5px rgba(99,216,201,.08),0 0 18px rgba(99,216,201,.6); animation:status-pulse 2.6s ease-in-out infinite; }
+    .range-label output { color:#e3f2ef; font-variant-numeric:tabular-nums; } .hu-explorer input[type=range] { height:20px; margin:1px 0; accent-color:var(--teal); cursor:pointer; }
+    input[type=range]::-webkit-slider-runnable-track { height:3px; border-radius:99px; background:linear-gradient(90deg,var(--teal-dim),rgba(99,216,201,.14)); } input[type=range]::-webkit-slider-thumb { width:14px; height:14px; margin-top:-5px; border:2px solid #071011; border-radius:50%; background:var(--teal); box-shadow:0 0 0 4px rgba(99,216,201,.1),0 0 14px rgba(99,216,201,.45); }
+    .evidence-card { min-height:34px; padding:7px 8px; border:1px solid rgba(164,196,191,.1); border-left:2px solid var(--evidence-color); border-radius:7px; background:rgba(14,23,25,.76); transition:transform .22s ease,border-color .22s ease,background .22s ease; } .evidence-card:hover { transform:translateX(3px); border-color:rgba(99,216,201,.34); background:rgba(20,34,35,.9); }
+    .evidence-name,.context-name,.label-name { color:#dbe8e5; font-weight:600; } .label-card,.context-card,.audit-card,.block-card,.manual-review-detail-card { border-color:rgba(164,196,191,.13); border-radius:8px; background:rgba(14,23,25,.74); } .label-index { color:#071011; background:var(--teal); border-radius:4px; }
+    button { min-height:32px; padding:7px 10px; color:#cfe0dc; border:1px solid rgba(164,196,191,.2); border-radius:7px; background:rgba(15,25,27,.92); font-size:11px; transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease; } button:hover { transform:translateY(-1px); border-color:rgba(99,216,201,.62); background:rgba(26,48,48,.95); box-shadow:0 8px 20px rgba(0,0,0,.22); } button:active { transform:translateY(1px) scale(.985); } button:focus-visible,input:focus-visible,summary:focus-visible { outline:2px solid var(--teal); outline-offset:3px; }
+    details { border-top:1px solid rgba(164,196,191,.13); padding-top:12px; } summary { color:#a9bfbb; font-size:10px; letter-spacing:.12em; text-transform:uppercase; } select,input[type=text],input[type=datetime-local] { color:#dbe8e5 !important; border-color:rgba(164,196,191,.18) !important; border-radius:6px; background:#0c1719 !important; }
+    #viewport { isolation:isolate; background:radial-gradient(circle at 53% 45%,rgba(25,73,72,.2),transparent 36%),radial-gradient(circle at 86% 8%,rgba(99,216,201,.08),transparent 24%),#050809; } #viewport::before { content:""; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.24; background-image:linear-gradient(rgba(99,216,201,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(99,216,201,.04) 1px,transparent 1px); background-size:72px 72px; } #viewport::after { display:none; }
+    #viewport canvas { position:relative; z-index:1; } .viewport-chrome { position:absolute; top:20px; left:22px; right:22px; z-index:4; display:flex; align-items:center; justify-content:space-between; gap:18px; pointer-events:none; animation:chrome-in .7s .18s ease both; } .brand-lockup,.viewport-meta,.viewport-footer { display:flex; align-items:center; gap:10px; } .brand-mark { display:grid; place-items:center; width:34px; height:34px; color:#071011; border:1px solid rgba(99,216,201,.7); border-radius:9px; background:var(--teal); box-shadow:0 0 26px rgba(99,216,201,.18); font:800 11px ui-monospace,SFMono-Regular,Consolas,monospace; } .brand-copy { display:grid; gap:2px; } .brand-copy small,.viewport-meta,.viewport-footer { color:#7e9792; font:600 9px ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.13em; text-transform:uppercase; } .brand-copy strong { color:#dcebe7; font-size:13px; letter-spacing:.03em; }
+    .viewport-meta { padding:9px 11px; border:1px solid rgba(164,196,191,.17); border-radius:8px; background:rgba(6,13,15,.94); } .cache-state { display:inline-flex; align-items:center; gap:6px; color:#9db5b0; } .cache-state.ready { color:var(--teal); } .cache-state.first { color:var(--warn); } .cache-dot { width:6px; height:6px; border-radius:50%; background:currentColor; box-shadow:0 0 0 4px rgba(99,216,201,.12); } .cache-state.ready .cache-dot { animation:status-pulse 2.8s ease-in-out infinite; } .live-dot { width:6px; height:6px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 4px rgba(99,216,201,.09),0 0 14px rgba(99,216,201,.62); animation:status-pulse 2s ease-in-out infinite; } .case-pill { color:#c7d7d3; font-variant-numeric:tabular-nums; } .viewport-footer { position:absolute; right:22px; bottom:18px; z-index:4; padding:8px 10px; border:1px solid rgba(164,196,191,.14); border-radius:7px; background:rgba(6,13,15,.9); pointer-events:none; }
+    .webgl-status { top:76px; right:22px; max-width:340px; padding:9px 11px; color:#b9d0cb; border:1px solid rgba(99,216,201,.22); border-radius:8px; background:rgba(5,12,14,.94); box-shadow:0 10px 28px rgba(0,0,0,.2); } .selection-box { border-color:var(--teal); background:rgba(99,216,201,.12); }
+    .anatomy-label-hud {{ position:absolute; left:22px; bottom:18px; z-index:4; display:flex; align-items:center; gap:9px; padding:8px 10px; color:#9db5b0; border:1px solid rgba(164,196,191,.14); border-radius:7px; background:rgba(6,13,15,.9); font:600 9px ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.1em; text-transform:uppercase; pointer-events:none; transition:opacity .2s ease,transform .2s ease; }}
+    .anatomy-label-hud.is-hidden {{ opacity:0; transform:translateY(4px); }} .anatomy-label-hud span {{ display:inline-flex; align-items:center; gap:4px; }} .anatomy-label-hud i {{ width:7px; height:7px; border-radius:50%; background:currentColor; box-shadow:0 0 8px currentColor; }} .anatomy-label-hud .hud-cca {{ color:#63d8c9; }} .anatomy-label-hud .hud-ica {{ color:#a89cff; }} .anatomy-label-hud .hud-eca {{ color:#f1d27a; }}
+    @keyframes panel-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } } @keyframes chrome-in { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } } @keyframes status-pulse { 0%,100% { opacity:.72; transform:scale(.9); } 50% { opacity:1; transform:scale(1.08); } } @keyframes grid-drift { from { background-position:0 0,0 0; } to { background-position:72px 72px,-72px 0; } }
+    @media (max-width:900px) { .app { grid-template-columns:1fr; grid-template-rows:auto minmax(560px,1fr); height:100dvh; } aside { max-height:46dvh; border-right:0; border-bottom:1px solid rgba(164,196,191,.18); } .viewport-chrome { top:14px; left:14px; right:14px; } .viewport-meta { display:none; } .webgl-status { top:62px; right:14px; } } @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; } }
+    .evidence-list {{ gap:6px; }}
+    .evidence-group {{ display:grid; gap:4px; padding:8px 9px; border:1px solid rgba(164,196,191,.12); border-left:2px solid var(--evidence-color); border-radius:8px; background:rgba(14,23,25,.72); transition:border-color .2s ease,background .2s ease; }}
+    .evidence-group:hover {{ border-color:rgba(99,216,201,.36); background:rgba(20,34,35,.86); }}
+    .evidence-group-head {{ display:flex; align-items:center; gap:8px; min-width:0; }}
+    .evidence-group-head input {{ flex:0 0 auto; accent-color:var(--evidence-color); }}
+    .evidence-group-copy {{ display:grid; gap:1px; min-width:0; }}
+    .evidence-group-name {{ overflow:hidden; color:#dbe8e5; font-weight:700; text-overflow:ellipsis; white-space:nowrap; }}
+    .evidence-group-meta {{ color:#78908b; font-size:10px; letter-spacing:.02em; }}
+    aside {{ scrollbar-gutter:stable; overflow-x:hidden; }}
+    .section-title > * {{ min-width:0; }}
+    .section-title .muted {{ max-width:52%; text-align:right; white-space:normal; overflow-wrap:anywhere; }}
+    .evidence-group-head {{ align-items:flex-start; }}
+    .evidence-group-name,.evidence-group-meta {{ white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }}
+    .evidence-group-copy,.evidence-card,.evidence-top {{ min-width:0; }}
+    .evidence-name {{ white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }}
+    .context-meta,.audit-note,.safety-note {{ overflow-wrap:anywhere; }}
+    .is-hidden {{ display:none !important; }}
+    .product-hub {{ min-height:100dvh; display:grid; place-items:center; padding:42px 6vw; color:var(--ink); background:radial-gradient(circle at 18% 22%,rgba(42,117,111,.22),transparent 30%),radial-gradient(circle at 82% 76%,rgba(56,80,118,.18),transparent 28%),#050809; }}
+    .hub-shell {{ width:min(1080px,100%); }} .hub-kicker {{ color:rgba(99,216,201,.76); font:600 10px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.2em; }}
+    .hub-heading {{ display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin:20px 0 34px; }} .hub-heading h1 {{ color:#e8f3ef; font-size:clamp(28px,4vw,50px); letter-spacing:-.035em; }} .hub-heading p {{ max-width:600px; margin-top:10px; color:#8aa29d; font-size:14px; }}
+    .hub-case {{ display:flex; align-items:center; gap:9px; white-space:nowrap; color:#9eb6b1; font:600 10px ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.14em; }}
+    .product-grid {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }} .product-card {{ min-height:300px; display:grid; align-content:space-between; gap:30px; padding:26px; color:#dcebe7; border:1px solid rgba(164,196,191,.18); border-radius:18px; background:linear-gradient(145deg,rgba(17,29,30,.9),rgba(8,14,16,.8)); box-shadow:0 24px 60px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.035); cursor:pointer; text-align:left; transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease; }}
+    .product-card:hover {{ transform:translateY(-5px); border-color:rgba(99,216,201,.72); box-shadow:0 28px 70px rgba(0,0,0,.36),0 0 0 1px rgba(99,216,201,.12); }} .product-card:focus-visible {{ outline:2px solid var(--teal); outline-offset:5px; }} .product-card-ruler {{ --product-accent:#63d8c9; }} .product-card-ct {{ --product-accent:#a38bff; }}
+    .product-card-top,.product-card-foot {{ display:flex; align-items:center; justify-content:space-between; gap:12px; }} .product-index {{ color:var(--product-accent); font:700 11px ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.12em; }} .product-symbol {{ display:grid; place-items:center; width:52px; height:52px; color:#071011; border-radius:14px; background:var(--product-accent); box-shadow:0 0 30px color-mix(in srgb,var(--product-accent) 22%,transparent); font:800 12px ui-monospace,SFMono-Regular,Consolas,monospace; }}
+    .product-card-copy {{ display:grid; gap:10px; }} .product-card-copy strong {{ color:#eef7f4; font-size:24px; letter-spacing:-.025em; }} .product-card-copy span {{ max-width:390px; color:#91a8a3; font-size:13px; line-height:1.65; }} .product-card-foot {{ color:var(--product-accent); font:600 10px ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.12em; text-transform:uppercase; }} .product-arrow {{ font-size:20px; line-height:1; }}
+    .hub-footer {{ display:flex; justify-content:space-between; gap:20px; margin-top:20px; color:#627974; font:600 10px ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.1em; text-transform:uppercase; }} .module-back {{ width:100%; margin-bottom:14px; color:#95ada8; border-color:rgba(164,196,191,.14); background:rgba(8,15,16,.6); text-align:left; }}
+    .module-context {{ display:grid; gap:4px; margin:0 4px 18px; padding-bottom:15px; border-bottom:1px solid rgba(164,196,191,.13); }} .module-context span {{ color:var(--teal); font:600 9px ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.16em; }} .module-context strong {{ color:#e5f0ed; font-size:15px; }} [data-product-section][hidden],[data-product-control][hidden] {{ display:none !important; }}
+    @media (max-width:900px) {{ .product-hub {{ padding:28px 20px; place-items:start center; }} .hub-heading {{ align-items:flex-start; flex-direction:column; margin-bottom:24px; }} .product-grid {{ grid-template-columns:1fr; }} .product-card {{ min-height:240px; }} .hub-footer {{ flex-direction:column; gap:8px; }} }}
   </style>""",
         1,
     )
 
     replacements = [
+        ("Case input", "Importation du cas"),
+        ("complete local DICOM folder", "dossier DICOM local complet"),
+        ("DEEPBRIDGE / RULER · LOCAL PLATFORM", "DEEPBRIDGE / RULER · PLATEFORME LOCALE"),
+        ("Choose a workspace", "Choisir un espace de travail"),
+        ("Two independent products explore the same CT case through two distinct methods.", "Deux produits indépendants pour explorer le même cas CT selon deux méthodes distinctes."),
+        ("Carotid rule review", "Règle carotidienne"),
+        ("Labels, centerlines and arterial geometry for the Ruler review workflow.", "Étiquettes, lignes centrales et modèle artériel pour la révision Ruler."),
+        ("CT exploration", "Exploration CT"),
+        ("Simple geometries and a HU slider to move from the outer surface toward bone.", "Géométries simples et curseur HU pour parcourir la structure de l’extérieur vers l’intérieur."),
+        ("Enter module", "Entrer dans le module"),
+        ("SHARED ENTRY", "ENTRÉE COMMUNE"),
+        ("Import a complete CT folder from the selected module", "Importer un dossier CT complet depuis le module sélectionné"),
+        ("Back to products", "Retour aux produits"),
+        ("Anatomical depth", "Profondeur anatomique"),
+        ("External skin / contour", "Peau / contour externe"),
+        ("CT layers available on demand.", "Couches CT disponibles sur demande."),
+        ("Skin", "Peau"),
+        ("Soft tissue", "Tissus mous"),
+        ("Bone", "Os"),
+        ("Load advanced tools", "Charger les outils avancés"),
+        ("local DICOM", "DICOM local"),
+        ("Import complete CT folder", "Importer le dossier CT complet"),
+        ("Import CT folder", "Importer le dossier CT"),
+        ("No complete local case folder selected. The browser viewer displays generated Ruler results.", "Aucun dossier DICOM local sélectionné. Le visualiseur affiche les résultats générés par Ruler."),
+        ("No local case selected. The browser viewer displays generated Ruler results.", "Aucun cas local sélectionné. Le visualiseur affiche les résultats générés par Ruler."),
         ("Arterial Candidate review", "Révision du modèle artériel"),
         ("Arterial candidate", "Révision artérielle"),
         ("Preparing the local 3D renderer...", "Chargement du modèle 3D…"),
@@ -307,7 +407,11 @@ def _compact_french_teacher_sidebar(html: str) -> str:
     )
     html = html.replace(
         "     function populateLabelCatalog() {",
-        """     function frenchTrackLabel(track) {
+        """     function frenchLabelName(label) {
+       const names={'aorta':'Aorte','brachiocephalic trunk':'Tronc brachiocéphalique','image left CCA':'CCA gauche','image right CCA':'CCA droit','image left ICA':'ICA gauche','image right ICA':'ICA droit'};
+       return names[label?.id] || names[label?.displayName] || label?.displayName || label?.id || 'Étiquette';
+     }
+     function frenchTrackLabel(track) {
        const side=track?.side==='image_left'||track?.side==='left'?'gauche':track?.side==='image_right'||track?.side==='right'?'droite':'';
        const rawSegment=String(track?.segment || '');
        const segment=rawSegment.startsWith('CCA')?'CCA':rawSegment.startsWith('ICA')?'ICA':rawSegment.startsWith('ECA')?'ECA':'';
@@ -323,6 +427,7 @@ def _compact_french_teacher_sidebar(html: str) -> str:
         1,
     )
     html = html.replace("track.displayName", "frenchTrackLabel(track)")
+    html = html.replace("label.displayName", "frenchLabelName(label)")
     return html
 
 
@@ -386,6 +491,43 @@ def _viewer_optional_descriptor(surface: Any) -> dict[str, Any]:
     }
 
 
+def _compact_browser_surface(surface: Any, max_vertices: int = 65000) -> Any:
+    """Reduce the first-load body mesh while keeping the audited source intact."""
+    if not isinstance(surface, dict) or not surface.get("points") or not surface.get("triangles"):
+        return surface
+    points = np.asarray(surface["points"], dtype=np.float32).reshape(-1, 3)
+    faces = np.asarray(surface["triangles"], dtype=np.int64).reshape(-1, 3)
+    if len(points) <= max_vertices:
+        return surface
+    extent = np.ptp(points, axis=0)
+    # Surface complexity scales approximately with area, so use a square-root
+    # grid target instead of a volume cube-root target.
+    cell = max(float(np.max(extent)) / max(max_vertices ** 0.5, 1.0), 0.8)
+    keys = np.floor(points / cell).astype(np.int64)
+    _, inverse, counts = np.unique(keys, axis=0, return_inverse=True, return_counts=True)
+    sums = np.zeros((len(counts), 3), dtype=np.float64)
+    np.add.at(sums, inverse, points)
+    reduced_points = (sums / counts[:, None]).astype(np.float32)
+    reduced_faces = inverse[faces]
+    valid = (
+        (reduced_faces[:, 0] != reduced_faces[:, 1])
+        & (reduced_faces[:, 1] != reduced_faces[:, 2])
+        & (reduced_faces[:, 0] != reduced_faces[:, 2])
+    )
+    reduced_faces = reduced_faces[valid]
+    if not len(reduced_faces):
+        return surface
+    reduced_faces = np.unique(np.sort(reduced_faces, axis=1), axis=0).astype(np.int32)
+    compact = dict(surface)
+    compact["points"] = np.round(reduced_points, 4).ravel().tolist()
+    compact["triangles"] = reduced_faces.ravel().tolist()
+    compact["pointCount"] = int(len(reduced_points))
+    compact["triangleCount"] = int(len(reduced_faces))
+    compact["browserDecimated"] = True
+    compact["browserDecimationPolicy"] = f"grid_quantization_max_vertices_{max_vertices}"
+    return compact
+
+
 def _viewer_payload_projection(payload: dict[str, Any]) -> dict[str, Any]:
     """Build the small first-load payload used by the local HTML viewer.
 
@@ -409,6 +551,7 @@ def _viewer_payload_projection(payload: dict[str, Any]) -> dict[str, Any]:
             for key in VIEWER_OPTIONAL_SURFACE_KEYS
             if layer.get(key) is not None
         }
+        light_layer["surface"] = _compact_browser_surface(light_layer.get("surface"))
         browser_layers.append(light_layer)
     browser_payload["contextLayers"] = browser_layers
     return browser_payload
@@ -5196,11 +5339,11 @@ def html_page(payload: dict[str, Any]) -> str:
     """Return a lightweight HTML shell; payload is loaded from viewer_payload.js."""
     return f'''<!doctype html>
 
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Arterial Candidate review  /  {payload["caseId"]}</title>
+  <title>Révision du candidat artériel · {payload["caseId"]}</title>
   <style>
     :root {{ color-scheme: light; --ink:#18242b; --muted:#66757c; --line:#dbe4e7; --panel:#fff; --canvas:#09131a; --teal:#087f8c; --warn:#a95718; }}
     * {{ box-sizing:border-box; }} body {{ margin:0; min-height:100vh; color:var(--ink); background:#eef3f4; font:14px/1.45 Arial,"Noto Sans",sans-serif; }}
@@ -5219,23 +5362,101 @@ def html_page(payload: dict[str, Any]) -> str:
   </style>
 </head>
 <body>
-  <div class="app">
-        <aside><div class="stack">
-        <section id="review-status" class="review-status"><h1>Arterial candidate</h1><div id="evaluation-summary" class="review-audit"></div></section>
-       <section class="section"><div class="section-title"><h2>Centerlines</h2><span class="muted">CCA / ICA</span></div><div id="evidence-tracks" class="evidence-list"></div></section>
-       <section class="section"><div class="section-title"><h2>Model</h2></div><div class="controls primary"><button data-layer="context">Show primary model</button><button data-layer="candidates">Centerlines only</button></div></section>
-       <section class="section"><div class="section-title"><h2>Actions</h2></div><div class="controls auxiliary"><button data-view="reset">Reset</button><button id="continuity-toggle" data-continuity="toggle">Show repair</button><button id="hu-calibrated-toggle" data-hu-calibrated="toggle">Show CT/HU diameter candidate</button></div></section>
-       <details><summary>Tools</summary><div class="stack"><section class="section"><div class="section-title"><h2>review</h2></div><div class="controls auxiliary"><button id="measurement-toggle">Measurement markers</button></div><div id="track-review-selection" class="track-review"></div><div class="controls auxiliary"><button id="export-track-selection">Export track selection</button></div><div class="safety-note">Exports candidate track IDs only; it does not confirm vessel identity or produce a medical conclusion.</div></section><section id="manual-review-form" class="section manual-review-form"><div class="section-title"><h2>Manual review</h2><span id="manual-review-state" class="manual-review-state">pending review</span></div><label>reviewer ID<input id="manual-reviewer-ref" type="text" placeholder="Enter name or expert ID" autocomplete="off"></label><label>review time<input id="manual-reviewed-at" type="datetime-local"></label><label>review status<select id="manual-review-status"><option value="INCOMPLETE">Incomplete</option><option value="CONFIRMED">Confirmed by reviewer</option><option value="REJECTED">Rejected by reviewer</option></select></label><div id="manual-review-gates" class="manual-review-gates"></div><div id="manual-review-details" class="manual-review-details"></div><div class="manual-review-labels"><div class="section-title"><h2>Manual name</h2><span class="muted">Selection record only</span></div><div id="manual-review-labels"></div></div><div class="controls auxiliary"><button id="export-manual-review" disabled>Export manual review JSON</button></div><div class="safety-note">Submission binds the current case, image UIDs, and MPR image hashes;The status must remain BLOCKED until all gates pass.</div></section><section class="section"><div class="section-title"><h2>Six labels</h2></div><div id="label-catalog" class="label-list"></div></section></div></details>
+  <section id="product-hub" class="product-hub" aria-labelledby="product-hub-title">
+    <div class="hub-shell">
+      <div class="hub-kicker">DEEPBRIDGE / RULER · LOCAL PLATFORM</div>
+      <div class="hub-heading"><div><h1 id="product-hub-title">Choose a workspace</h1><p>Two independent products explore the same CT case through two distinct methods.</p></div><div class="hub-case"><span class="live-dot"></span><span>CASE {payload["caseId"]}</span></div></div>
+      <div class="product-grid">
+        <button class="product-card product-card-ruler" type="button" data-product-open="ruler"><span class="product-card-top"><span class="product-index">01</span><span class="product-symbol">CCA</span></span><span class="product-card-copy"><strong>Carotid rule review</strong><span>Labels, centerlines and arterial geometry for the Ruler review workflow.</span></span><span class="product-card-foot"><span>Enter module</span><span class="product-arrow">↗</span></span></button>
+        <button class="product-card product-card-ct" type="button" data-product-open="ct"><span class="product-card-top"><span class="product-index">02</span><span class="product-symbol">HU</span></span><span class="product-card-copy"><strong>CT exploration</strong><span>Simple geometries and a HU slider to move from the outer surface toward bone.</span></span><span class="product-card-foot"><span>Enter module</span><span class="product-arrow">↗</span></span></button>
+      </div>
+      <div class="hub-footer"><span>SHARED ENTRY</span><span>Import a complete CT folder from the selected module</span></div>
+    </div>
+  </section>
+  <div class="app is-hidden">
+        <aside><button id="back-to-product-hub" class="module-back" type="button">← Back to products</button><div class="module-context"><span id="module-context-index">MODULE 01</span><strong id="module-context-title">Carotid rule review</strong></div><div class="stack">
+        <section class="section" data-product-section="shared"><div class="section-title"><h2>Case input</h2><span class="muted">complete local DICOM folder</span></div><div class="controls primary"><button id="case-import-button" type="button">Import complete CT folder</button><input id="case-import-input" type="file" webkitdirectory directory multiple accept=".dcm,.ima" hidden></div><div id="case-import-status" class="audit-note">No complete local case folder selected. The browser viewer displays generated Ruler results.</div></section>
+       <section class="section" data-product-section="ruler"><div class="section-title"><h2>Centerlines</h2><span class="muted">CCA / ICA / ECA</span></div><div id="evidence-tracks" class="evidence-list"></div></section>
+       <section id="head-hu-explorer" class="section hu-explorer" data-product-section="ct"><div class="section-title"><h2>CT exploration</h2><span class="muted">HU progression</span></div><label class="range-label" for="head-hu-slider">Anatomical depth <output id="head-hu-value">Complete view · 100%</output></label><input id="head-hu-slider" type="range" min="0" max="100" step="1" value="100"><div id="head-hu-status" class="audit-note">CT layers available on demand.</div><div class="layer-legend"><span><i style="background:#e6b3a3"></i>Skin</span><span><i style="background:#d6b6a2"></i>Soft tissue</span><span><i style="background:#f1d27a"></i>Bone</span></div></section>
+       <section class="section" data-product-section="ruler"><div class="section-title"><h2>Model</h2></div><div class="controls primary"><button data-layer="context" data-product-control="ruler">Show primary model</button><button data-layer="candidates" data-product-control="ruler">Centerlines only</button></div></section>
+       <section class="section" data-product-section="shared"><div class="section-title"><h2>Actions</h2></div><div class="controls auxiliary"><button data-view="reset">Reset</button><button id="advanced-load-button" type="button" data-product-control="ruler">Load advanced tools</button><button id="continuity-toggle" data-continuity="toggle" data-product-control="ruler">Show repair</button><button id="hu-calibrated-toggle" data-hu-calibrated="toggle" data-product-control="ruler">Show CT/HU candidate</button></div></section>
+       <details data-product-section="ruler"><summary>Tools</summary><div class="stack"><section class="section"><div class="section-title"><h2>Review</h2></div><div class="controls auxiliary"><button id="measurement-toggle">Measurement markers</button></div><div id="track-review-selection" class="track-review"></div><div class="controls auxiliary"><button id="export-track-selection">Export track selection</button></div><div class="safety-note">Exports candidate track IDs only; it does not confirm vessel identity or produce a medical conclusion.</div></section><section id="manual-review-form" class="section manual-review-form"><div class="section-title"><h2>Manual review</h2><span id="manual-review-state" class="manual-review-state">pending review</span></div><label>reviewer ID<input id="manual-reviewer-ref" type="text" placeholder="Enter name or expert ID" autocomplete="off"></label><label>review time<input id="manual-reviewed-at" type="datetime-local"></label><label>review status<select id="manual-review-status"><option value="INCOMPLETE">Incomplete</option><option value="CONFIRMED">Confirmed by reviewer</option><option value="REJECTED">Rejected by reviewer</option></select></label><div id="manual-review-gates" class="manual-review-gates"></div><div id="manual-review-details" class="manual-review-details"></div><div class="manual-review-labels"><div class="section-title"><h2>Manual name</h2><span class="muted">Selection record only</span></div><div id="manual-review-labels"></div></div><div class="controls auxiliary"><button id="export-manual-review" disabled>Export manual review JSON</button></div><div class="safety-note">Submission binds the current case, image UIDs, and MPR image hashes;The status must remain BLOCKED until all gates pass.</div></section><section class="section"><div class="section-title"><h2>Six labels</h2></div><div id="label-catalog" class="label-list"></div></section></div></details>
     </div></aside>
 
-      <main><section id="viewport"><div id="selection-box" class="selection-box"></div><div id="webgl-status" class="webgl-status" role="status">Preparing the local 3D renderer...</div></section></main>
+      <main><section id="viewport"><div class="viewport-chrome"><div class="brand-lockup"><span class="brand-mark">DB</span><span class="brand-copy"><small>DeepBridge / Ruler</small><strong>Exploration artérielle</strong></span></div><div class="viewport-meta"><span class="live-dot"></span><span>Visualisation locale</span><span class="case-pill">Cas {payload["caseId"]}</span><span id="cache-state" class="cache-state first"><i class="cache-dot"></i><span>Première ouverture</span></span></div></div><div id="selection-box" class="selection-box"></div><div id="webgl-status" class="webgl-status" role="status">Préparation du rendu 3D local…</div><div id="arterial-label-hud" class="anatomy-label-hud"><span class="hud-cca"><i></i>CCA</span><span class="hud-ica"><i></i>ICA</span><span class="hud-eca"><i></i>ECA</span></div><div class="viewport-footer">Rotation libre · molette pour zoomer · clic droit pour sélectionner</div></section></main>
   </div>
-  <script src="three.min.js"></script>
-  <script src="TrackballControls.js"></script>
+  <script src="./three.min.js"></script>
+  <script src="./TrackballControls.js"></script>
     <script>
     function startViewer(DATA) {{
     window.__rulerViewerStarted = true;
     const viewport = document.getElementById('viewport');
+    const productHub = document.getElementById('product-hub');
+    const appShell = document.querySelector('.app');
+    const moduleContextIndex = document.getElementById('module-context-index');
+    const moduleContextTitle = document.getElementById('module-context-title');
+    const productDefinitions = {{
+      ruler: {{ index:'MODULE 01', title:'Carotid rule review' }},
+      ct: {{ index:'MODULE 02', title:'CT exploration' }},
+    }};
+    function showProductHub() {{
+      productHub?.classList.remove('is-hidden');
+      appShell?.classList.add('is-hidden');
+      const url = new URL(location.href); url.searchParams.delete('module'); history.replaceState({{}},'',url);
+    }}
+    function activateProduct(product, updateUrl=true) {{
+      if(!productDefinitions[product]) return;
+      const definition = productDefinitions[product];
+      productHub?.classList.add('is-hidden');
+      appShell?.classList.remove('is-hidden');
+      if(appShell) appShell.dataset.activeProduct = product;
+      if(moduleContextIndex) moduleContextIndex.textContent = definition.index;
+      if(moduleContextTitle) moduleContextTitle.textContent = definition.title;
+      document.querySelectorAll('[data-product-section]').forEach(element => {{
+        const scope = element.dataset.productSection;
+        element.hidden = scope !== 'shared' && scope !== product;
+      }});
+      document.querySelectorAll('[data-product-control]').forEach(element => {{
+        element.hidden = element.dataset.productControl !== product;
+      }});
+      applyProductScene(product);
+      if(updateUrl) {{ const url = new URL(location.href); url.searchParams.set('module',product); history.replaceState({{}},'',url); }}
+      requestAnimationFrame(() => {{ resize(); if(product==='ct') {{ window.__rulerApplyHeadHuLayers?.(); window.__rulerFitHeadHuLayers?.(); }} else setView('reset'); queueRender(); }});
+      setWebglStatus(product==='ct' ? 'CT exploration module ready: HU slider and simple geometries.' : 'Carotid rule module ready: labels and centerlines.');
+    }}
+    document.querySelectorAll('[data-product-open]').forEach(button=>button.addEventListener('click',()=>activateProduct(button.dataset.productOpen)));
+    document.getElementById('back-to-product-hub')?.addEventListener('click',showProductHub);
+
+    const cacheState=document.getElementById('cache-state');
+    const cacheVersion='ruler-cache-v2';
+    const cacheName='deepbridge-ruler-core-v2';
+    const cacheMarker=`deepbridge:${{DATA.caseId}}:core:${{cacheVersion}}`;
+    const cacheResources=['three.min.js','TrackballControls.js','viewer_payload.js','head_hu_layers.js'];
+    function updateCacheState(label,kind='first') {{
+      if(!cacheState) return;
+      cacheState.className=`cache-state ${{kind}}`;
+      cacheState.innerHTML=`<i class="cache-dot"></i><span>${{label}}</span>`;
+    }}
+    async function prepareLocalCache() {{
+      let marked=false;
+      try {{ marked=localStorage.getItem(cacheMarker)==='ready'; }} catch(error) {{}}
+      if(marked) updateCacheState('Cache locale prête','ready');
+      else updateCacheState('Première ouverture · préparation','first');
+      if(!('caches' in window) || location.protocol==='file:') {{
+        try {{ localStorage.setItem(cacheMarker,'ready'); }} catch(error) {{}}
+        updateCacheState('Mémoire locale prête','ready');
+        return;
+      }}
+      try {{
+        const cache=await caches.open(cacheName);
+        const markerBody=JSON.stringify({{caseId:DATA.caseId,version:cacheVersion,resources:cacheResources,preparedAt:new Date().toISOString()}});
+        await cache.put('__deepbridge_core_ready__',new Response(markerBody,{{headers:{{'Content-Type':'application/json'}}}}));
+        try {{ localStorage.setItem(cacheMarker,'ready'); }} catch(error) {{}}
+        updateCacheState('Cache locale prête','ready');
+      }} catch(error) {{
+        updateCacheState('Cache navigateur indisponible','first');
+      }}
+    }}
 
     const webglStatus = document.getElementById('webgl-status');
     function setWebglStatus(message, isError=false) {{ webglStatus.textContent=message; webglStatus.classList.toggle('error',isError); }}
@@ -5256,7 +5477,7 @@ def html_page(payload: dict[str, Any]) -> str:
       setWebglStatus('Modelreview,Loading optional candidate geometry...');
       optionalLayerLoad = new Promise((resolve,reject)=>{{
         const script=document.createElement('script');
-        script.src='viewer_optional_payload.js';
+        script.src='./viewer_optional_payload.js';
         script.async=true;
         script.onload=()=>{{
           if(!window.__RULER_OPTIONAL_LAYER_PAYLOAD__) {{ reject(new Error('optional payload is empty')); return; }}
@@ -5272,17 +5493,127 @@ def html_page(payload: dict[str, Any]) -> str:
       setWebglStatus('3D resources are not loaded.Please verify three.min.js and TrackballControls.js withreview HTML reviewdirectory.', true);
       throw new Error('Local Three.js runtime is unavailable');
     }}
-    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x09131a);
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050809);
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 5000);
-    const renderer = new THREE.WebGLRenderer({{antialias:true, powerPreference:"high-performance"}}); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.outputEncoding = THREE.sRGBEncoding; renderer.setClearColor(0x09131a, 1);
+    const renderer = new THREE.WebGLRenderer({{antialias:false, powerPreference:"low-power", precision:"mediump", failIfMajorPerformanceCaveat:false}}); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1)); renderer.outputEncoding = THREE.sRGBEncoding; renderer.setClearColor(0x050809, 1);
     viewport.appendChild(renderer.domElement); renderer.domElement.addEventListener('webglcontextlost',(event)=>{{ event.preventDefault(); setWebglStatus('WebGL review;Refresh the page or update the graphics driver.', true); }});
     const controls = new THREE.TrackballControls(camera, renderer.domElement); controls.rotateSpeed = 2.3; controls.zoomSpeed = 1.1; controls.panSpeed = .55; controls.dynamicDampingFactor = .12;
-    const root = new THREE.Group(); scene.add(root); const evidenceObjects = new Map(); const contextObjects = new Map(); const routeObjects = new Map(); const blockObjects = new Map(); const blockState = new Map(); const blockCards = new Map(); const reviewBlockCatalog = new Map((DATA.reviewBlocks || []).map(block=>[block.id,block])); const blockHistory = []; const raycaster = new THREE.Raycaster(); const pointer = new THREE.Vector2(); const selectionBox = document.getElementById('selection-box'); let rightDragStart = null; let rightDragging = false; let historyCursor = 0; let selectedBlockId = null; let primaryContextObject = null; let repairObject = null; let repairVisible = false; let continuityRepairObject = null; let continuityRepairVisible = false; let continuityBodyObject = null; let continuityBodyVisible = false; let peelingCoreObject = null; let peelingCoreVisible = false; let mergeObject = null; let mergeVisible = false; let huCalibratedObject = null; let huCalibratedVisible = false; let measurementObject = null; let measurementVisible = true; let anatomicalSegmentLabelsObject = null; let blockBatchToken = 0;
+    const root = new THREE.Group(); scene.add(root); const evidenceObjects = new Map(); const contextObjects = new Map(); const routeObjects = new Map(); const blockObjects = new Map(); const blockState = new Map(); const blockCards = new Map(); const reviewBlockCatalog = new Map((DATA.reviewBlocks || []).map(block=>[block.id,block])); const headHuLayerObjects = new Map(); const blockHistory = []; const raycaster = new THREE.Raycaster(); const pointer = new THREE.Vector2(); const selectionBox = document.getElementById('selection-box'); let rightDragStart = null; let rightDragging = false; let historyCursor = 0; let selectedBlockId = null; let primaryContextObject = null; let repairObject = null; let repairVisible = false; let continuityRepairObject = null; let continuityRepairVisible = false; let continuityBodyObject = null; let continuityBodyVisible = false; let peelingCoreObject = null; let peelingCoreVisible = false; let mergeObject = null; let mergeVisible = false; let huCalibratedObject = null; let huCalibratedVisible = false; let measurementObject = null; let measurementVisible = true; let anatomicalSegmentLabelsObject = null; let blockBatchToken = 0;
     scene.add(new THREE.HemisphereLight(0xb9e5ea, 0x16212b, 1.7)); const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(160,220,240); scene.add(key);
     function evidenceObject(track) {{ const group=new THREE.Group(); const values=track.points || []; if(values.length<3) return group; const points=[]; for(let i=0;i<values.length;i+=3) points.push(new THREE.Vector3(values[i],values[i+1],values[i+2])); const geometry=new THREE.BufferGeometry().setFromPoints(points); if(track.renderMode==='reference_dashed') {{ const line=new THREE.LineDashedMaterial({{color:track.color,dashSize:2.6,gapSize:1.5,transparent:true,opacity:.96}}); const dashed=new THREE.Line(geometry,line); dashed.computeLineDistances(); group.add(dashed); }} else {{ group.add(new THREE.Line(geometry,new THREE.LineBasicMaterial({{color:track.color,transparent:true,opacity:1}}))); }} const endpoints=new THREE.BufferGeometry().setFromPoints([points[0],points[points.length-1]]); group.add(new THREE.Points(endpoints,new THREE.PointsMaterial({{color:track.color,size:6.2,sizeAttenuation:true,transparent:true,opacity:1}}))); return group; }}
      function populateLabelCatalog() {{ const list=document.getElementById('label-catalog'); for(const label of DATA.labelCatalog || []) {{ const card=document.createElement('div'); card.className='label-card'; card.dataset.labelIndex=label.index; card.title=label.id; card.innerHTML=`<span class="label-index">${{label.index}}</span><span class="label-name">${{label.displayName}}</span>`; list.appendChild(card); }} }}
+     function evidenceGroupKey(track) {{ const id=String(track?.id || '').toLowerCase(); const side=id.startsWith('right_') || track?.side==='image_right' || track?.side==='right'?'right':'left'; const segment=id.includes('_ica_') || String(track?.segment || '').startsWith('ICA')?'ICA':'CCA'; return `${{side}}-${{segment}}`; }}
+     function evidenceGroupTitle(key) {{ const [side,segment]=key.split('-'); return `${{segment}} ${{side==='right'?'droite':'gauche'}}`; }}
+     function evidenceGroupKeyFromId(id) {{ const value=String(id).toLowerCase(); return `${{value.startsWith('right_')?'right':'left'}}-${{value.includes('_ica_')?'ICA':'CCA'}}`; }}
+     let headHuLayerLoad = null;
+     function makeHeadHuLayerObject(layer) {{
+       const geometry=new THREE.BufferGeometry();
+       geometry.setAttribute('position',new THREE.Float32BufferAttribute(layer.points || [],3));
+       const material=new THREE.PointsMaterial({{color:layer.color || '#d6b6a2',size:Number(layer.pointSize ?? 2.4),sizeAttenuation:true,transparent:true,opacity:0,depthWrite:false}});
+       const particles=new THREE.Points(geometry,material); particles.renderOrder=0; particles.visible=false; particles.userData.baseOpacity=Math.min(.92,Number(layer.opacity ?? .25)*1.55); root.add(particles); return particles;
+     }}
+     function fitCameraToObjects(objects, verticalBias=0) {{
+       const bounds=new THREE.Box3(); let hasVisibleGeometry=false;
+       for(const object of objects) {{ if(!object?.visible) continue; bounds.expandByObject(object); hasVisibleGeometry=true; }}
+       if(!hasVisibleGeometry || bounds.isEmpty()) return;
+       const size=bounds.getSize(new THREE.Vector3()); const center=bounds.getCenter(new THREE.Vector3());
+       const aspect=Math.max(camera.aspect || 1, .1); const verticalSpan=Math.max(size.y, size.x / aspect);
+       const halfSpan=Math.max(verticalSpan, size.z) * .5; const fovRadians=THREE.MathUtils.degToRad(camera.fov);
+       const distance=Math.max(halfSpan / Math.tan(fovRadians * .5) * 2.5, 120);
+       camera.near=Math.max(.1, distance*.002); camera.far=Math.max(5000, distance + size.length()*4); camera.updateProjectionMatrix();
+       const focus=center.clone(); focus.y-=size.y*verticalBias;
+       camera.position.set(focus.x,focus.y,center.z+distance); camera.lookAt(focus); controls.target.copy(focus); controls.update(); queueRender();
+     }}
+     function populateHeadHuExplorer() {{
+       const slider=document.getElementById('head-hu-slider'); const value=document.getElementById('head-hu-value'); const status=document.getElementById('head-hu-status');
+       if(!slider || !value || !status) return;
+       const names=['Peau / contour externe','Tissus mous','Os','Vue complète'];
+       let initialized=false; let applyCurrentLayers=()=>{{}}; let lastProgress=null; let transitionFrame=null; let headHuCameraFitted=false;
+       const easeInOut=t=>t*t*(3-2*t);
+        const transitionParticles=(layers,targets)=>{{
+         if(transitionFrame) cancelAnimationFrame(transitionFrame);
+         const startOpacity=new Map();
+         layers.forEach((layer,index)=>{{ const particle=headHuLayerObjects.get(layer.id); if(particle) {{ particle.visible=true; startOpacity.set(layer.id,Number(particle.material.opacity || 0)); }} else if(targets[index]>0) {{ const created=makeHeadHuLayerObject(layer); created.visible=true; startOpacity.set(layer.id,0); }} }});
+         const started=performance.now(); const duration=760;
+         const step=now=>{{ const progress=Math.min(1,(now-started)/duration); const eased=easeInOut(progress); layers.forEach((layer,index)=>{{ const particle=headHuLayerObjects.get(layer.id); if(!particle) return; const opacity=startOpacity.get(layer.id) ?? 0; particle.material.opacity=opacity+(targets[index]-opacity)*eased; particle.visible=particle.material.opacity>.001 || targets[index]>.001; }}); queueRender(); if(progress<1) transitionFrame=requestAnimationFrame(step); else {{ transitionFrame=null; layers.forEach((layer,index)=>{{ const particle=headHuLayerObjects.get(layer.id); if(particle) {{ particle.material.opacity=targets[index]; particle.visible=targets[index]>.001; }} }}); queueRender(); }} }};
+          transitionFrame=requestAnimationFrame(step);
+        }};
+        const fitHeadHuLayers=()=>{{
+          if(headHuCameraFitted) return;
+          const objects=Array.from(headHuLayerObjects.values());
+          if(!objects.some(object=>object?.visible)) return;
+          fitCameraToObjects(objects,.32);
+          headHuCameraFitted=true;
+        }};
+        const progressTargets=(progress,layers)=>{{
+          const base=layers.map(layer=>Math.min(.92,Number(layer.opacity ?? .25)*1.55));
+          const targets=[0,0,0]; const value=Math.max(0,Math.min(100,progress));
+          if(value<=33){{ const t=value/33; targets[0]=base[0]*(1-t); targets[1]=base[1]*t; }}
+          else if(value<=66){{ const t=(value-33)/33; targets[1]=base[1]*(1-t); targets[2]=base[2]*t; }}
+          else {{ const t=(value-66)/34; targets[0]=base[0]*t; targets[1]=base[1]*t; targets[2]=base[2]; }}
+          return targets;
+        }};
+        const progressDescription=(progress,layers)=>{{
+          const value=Math.max(0,Math.min(100,progress));
+          if(value>=100) return {{label:'Complete view · 100%',status:'Complete CT view: skin, soft tissue, and bone, without upper or lower cropping.'}};
+          if(value<=33){{ const t=value/33; const hu=Math.round(Number(layers[0].thresholdHu)+(Number(layers[1].thresholdHu)-Number(layers[0].thresholdHu))*t); return {{label:`${{Math.round(value)}}% · Skin → soft tissue`,status:`Progressive skin → soft tissue transition · interpolated HU ≈ ${{hu}} · complete CT volume.`}}; }}
+          if(value<=66){{ const t=(value-33)/33; const hu=Math.round(Number(layers[1].thresholdHu)+(Number(layers[2].thresholdHu)-Number(layers[1].thresholdHu))*t); return {{label:`${{Math.round(value)}}% · Soft tissue → bone`,status:`Progressive soft tissue → bone transition · interpolated HU ≈ ${{hu}} · complete CT volume.`}}; }}
+          return {{label:`${{Math.round(value)}}% · Bone → complete view`,status:'Progressive bone → complete-view transition · complete CT volume, without upper or lower cropping.'}};
+        }};
+       const initialize=(payload)=>{{
+         if(initialized) {{ applyCurrentLayers(); return; }}
+         initialized=true;
+         const layers=payload?.layers || [];
+         if(layers.length!==3) {{ slider.disabled=true; value.textContent='Indisponible'; status.textContent='Aucune couche HU locale disponible pour ce cas.'; return; }}
+          const ensureLayer=index=>{{ const layer=layers[index]; if(!layer) return null; if(!headHuLayerObjects.has(layer.id)) headHuLayerObjects.set(layer.id,makeHeadHuLayerObject(layer)); return headHuLayerObjects.get(layer.id); }};
+          const apply=()=>{{
+            const progress=Math.max(0,Math.min(100,Number(slider.value))); layers.forEach((_,index)=>ensureLayer(index));
+            const targets=progressTargets(progress,layers); const description=progressDescription(progress,layers);
+            if(lastProgress!==progress || !headHuLayerObjects.size) {{ transitionParticles(layers,targets); lastProgress=progress; }}
+           value.textContent=description.label; status.textContent=description.status;
+           setWebglStatus(`Exploration CT complète : ${{description.label}} · transition particulaire.`);
+         }};
+         applyCurrentLayers=apply;
+         slider.disabled=false; slider.addEventListener('input',apply); apply(); requestAnimationFrame(fitHeadHuLayers);
+       }};
+       const payload=window.__RULER_HEAD_HU_LAYERS__ || DATA.headHuLayers;
+       const loadLayers=()=>{{
+         if(payload) {{ initialize(payload); return; }}
+         if(headHuLayerLoad) return;
+         slider.disabled=true; status.textContent='Chargement des couches CT…';
+         headHuLayerLoad=new Promise((resolve,reject)=>{{ const script=document.createElement('script'); script.src='./head_hu_layers.js'; script.onload=()=>resolve(window.__RULER_HEAD_HU_LAYERS__); script.onerror=()=>reject(new Error('head_hu_layers.js failed to load')); document.head.appendChild(script); }});
+         headHuLayerLoad.then(initialize).catch(()=>{{ value.textContent='Indisponible'; status.textContent='Les couches HU ne sont pas disponibles.'; }});
+       }};
+       window.__rulerLoadHeadHuLayers=loadLayers;
+       window.__rulerApplyHeadHuLayers=()=>applyCurrentLayers();
+       window.__rulerFitHeadHuLayers=()=>{{ headHuCameraFitted=false; fitHeadHuLayers(); }};
+       slider.disabled=false; status.textContent='Déplacez le curseur pour charger le volume CT complet…';
+       slider.addEventListener('pointerdown',loadLayers,{{once:true}});
+       slider.addEventListener('input',loadLayers,{{once:true}});
+     }}
+     function applyProductScene(product) {{
+       const ctMode=product==='ct';
+       evidenceObjects.forEach(object=>{{ object.visible=!ctMode; }});
+       contextObjects.forEach(object=>{{ object.visible=!ctMode; }});
+       routeObjects.forEach(object=>{{ object.visible=!ctMode; }});
+       blockObjects.forEach(object=>{{ object.visible=!ctMode; }});
+       if(primaryContextObject) primaryContextObject.visible=!ctMode;
+       if(repairObject) repairObject.visible=!ctMode && repairVisible;
+       if(continuityRepairObject) continuityRepairObject.visible=!ctMode && continuityRepairVisible;
+       if(continuityBodyObject) continuityBodyObject.visible=!ctMode && continuityBodyVisible;
+       if(peelingCoreObject) peelingCoreObject.visible=!ctMode && peelingCoreVisible;
+       if(mergeObject) mergeObject.visible=!ctMode && mergeVisible;
+       if(huCalibratedObject) huCalibratedObject.visible=!ctMode && huCalibratedVisible;
+       if(measurementObject) measurementObject.visible=!ctMode && measurementVisible;
+       if(typeof anatomicalSegmentLabelsObject!=='undefined' && anatomicalSegmentLabelsObject) anatomicalSegmentLabelsObject.visible=!ctMode;
+       document.getElementById('arterial-label-hud')?.classList.toggle('is-hidden',ctMode);
+       if(typeof axes!=='undefined') axes.visible=!ctMode;
+       if(!ctMode) headHuLayerObjects.forEach(object=>{{ object.visible=false; }});
+       if(ctMode) {{ window.__rulerLoadHeadHuLayers?.(); window.__rulerApplyHeadHuLayers?.(); }}
+       else setView('reset');
+     }}
      function populateReviewHeader() {{ const target=document.getElementById('review-status'); if(!target) return; const heading=target.querySelector('h1') || document.createElement('h1'); heading.textContent='Arterial candidate'; if(!heading.parentElement) target.prepend(heading); }}
-     function populateEvidence() {{ const list=document.getElementById('evidence-tracks'); for(const track of DATA.evidenceTracks || []) {{ const card=document.createElement('label'); card.className='evidence-card'; card.style.setProperty('--evidence-color',track.color); const checked=track.defaultVisible===false?'':' checked'; card.innerHTML=`<input type="checkbox" data-evidence="${{track.id}}"${{checked}}><span class="evidence-top"><span class="evidence-name">${{track.displayName}}</span></span>`; list.appendChild(card); const object=evidenceObject(track); object.visible=track.defaultVisible!==false; root.add(object); evidenceObjects.set(track.id,object); }} document.querySelectorAll('[data-evidence]').forEach(input=>input.addEventListener('change',()=>{{ evidenceObjects.get(input.dataset.evidence).visible=input.checked; }})); }}
+     function populateEvidence() {{ const list=document.getElementById('evidence-tracks'); if(!list) return; const groups=new Map(); for(const track of DATA.evidenceTracks || []) {{ const key=evidenceGroupKey(track); let group=groups.get(key); if(!group) {{ const card=document.createElement('label'); card.className='evidence-group'; card.style.setProperty('--evidence-color',track.color); card.innerHTML=`<span class="evidence-group-head"><input type="checkbox" data-evidence-group="${{key}}" checked><span class="evidence-group-copy"><span class="evidence-group-name">${{evidenceGroupTitle(key)}}</span><span class="evidence-group-meta">Lignes candidates et repères associés</span></span></span>`; list.appendChild(card); group={{ids:[],input:card.querySelector('[data-evidence-group]')}}; groups.set(key,group); }} const object=evidenceObject(track); object.visible=track.defaultVisible!==false; root.add(object); evidenceObjects.set(track.id,object); group.ids.push(track.id); }} for(const [key,group] of groups) {{ group.input.checked=group.ids.some(id=>evidenceObjects.get(id)?.visible); group.input.addEventListener('change',()=>group.ids.forEach(id=>{{ const object=evidenceObjects.get(id); if(object) object.visible=group.input.checked; }})); }} }}
      function populateTrackReviewSelection() {{
        const list=document.getElementById('track-review-selection');
        const button=document.getElementById('export-track-selection');
@@ -5423,9 +5754,9 @@ def html_page(payload: dict[str, Any]) -> str:
        updateReviewState();
      }}
      function markerObject(marker) {{ const group=new THREE.Group(); const point=new THREE.Vector3(...marker.points); const geometry=new THREE.SphereGeometry(marker.size || 2.8,20,12); const material=new THREE.MeshStandardMaterial({{color:marker.color,emissive:marker.color,emissiveIntensity:.22,transparent:true,opacity:.92}}); const mesh=new THREE.Mesh(geometry,material); mesh.position.copy(point); group.add(mesh); return group; }}
-    function anatomicalSegmentLabel(text,color) {{ const canvas=document.createElement('canvas'); canvas.width=420; canvas.height=170; const ctx=canvas.getContext('2d'); ctx.clearRect(0,0,canvas.width,canvas.height); ctx.font='700 58px Arial, "Noto Sans", sans-serif'; ctx.textBaseline='middle'; ctx.textAlign='center'; ctx.fillStyle='#08131a'; ctx.fillRect(10,10,canvas.width-20,canvas.height-20); ctx.strokeStyle=color; ctx.lineWidth=5; ctx.strokeRect(10,10,canvas.width-20,canvas.height-20); ctx.fillStyle='#f4fbfc'; ctx.fillText(text,canvas.width/2,canvas.height/2); const texture=new THREE.CanvasTexture(canvas); texture.needsUpdate=true; const sprite=new THREE.Sprite(new THREE.SpriteMaterial({{map:texture,transparent:true,depthTest:false}})); sprite.scale.set(15,6,1); sprite.renderOrder=20; return sprite; }}
-    function anatomicalSegmentLabelObject(track) {{ const rawSegment=String(track?.segment || '').toUpperCase(); const segment=rawSegment.startsWith('CCA')?'CCA':rawSegment.startsWith('ICA')?'ICA':''; const values=track?.points || []; const pointCount=Math.floor(values.length/3); if(!segment || pointCount<1) return null; const ratio=segment==='CCA'?.58:.52; const pointIndex=Math.min(pointCount-1,Math.max(0,Math.floor(pointCount*ratio)))*3; const point=new THREE.Vector3(values[pointIndex],values[pointIndex+1],values[pointIndex+2]); const left=track?.side==='image_left'||track?.side==='left'; const offset=new THREE.Vector3(left?-13:13,0,2); const label=anatomicalSegmentLabel(segment,track?.color || '#a7dce4'); label.position.copy(point.add(offset)); return label; }}
-    function populateAnatomicalSegmentLabels() {{ const group=new THREE.Group(); const seen=new Set(); for(const track of DATA.evidenceTracks || []) {{ if(track.role!=='candidate') continue; const rawSegment=String(track.segment || '').toUpperCase(); const segment=rawSegment.startsWith('CCA')?'CCA':rawSegment.startsWith('ICA')?'ICA':''; if(!segment) continue; const side=track.side==='image_left'||track.side==='left'?'left':track.side==='image_right'||track.side==='right'?'right':''; const key=`${{side}}:${{segment}}`; if(seen.has(key)) continue; const label=anatomicalSegmentLabelObject(track); if(label) {{ group.add(label); seen.add(key); }} }} root.add(group); anatomicalSegmentLabelsObject=group; }}
+    function anatomicalSegmentLabel(text,color) {{ const canvas=document.createElement('canvas'); canvas.width=420; canvas.height=170; const ctx=canvas.getContext('2d'); ctx.clearRect(0,0,canvas.width,canvas.height); ctx.font='700 58px Arial, "Noto Sans", sans-serif'; ctx.textBaseline='middle'; ctx.textAlign='center'; ctx.fillStyle='#08131a'; ctx.fillRect(10,10,canvas.width-20,canvas.height-20); ctx.strokeStyle=color; ctx.lineWidth=5; ctx.strokeRect(10,10,canvas.width-20,canvas.height-20); ctx.fillStyle='#f4fbfc'; ctx.fillText(text,canvas.width/2,canvas.height/2); const texture=new THREE.CanvasTexture(canvas); texture.needsUpdate=true; const sprite=new THREE.Sprite(new THREE.SpriteMaterial({{map:texture,transparent:true,depthTest:false}})); sprite.scale.set(25,8.8,1); sprite.renderOrder=20; return sprite; }}
+    function anatomicalSegmentLabelObject(track,segmentOverride=null,ratioOverride=null) {{ const rawSegment=String(track?.segment || '').toUpperCase(); const segment=segmentOverride || (rawSegment.startsWith('CCA')?'CCA':rawSegment.startsWith('ICA')?'ICA':''); const values=track?.points || []; const pointCount=Math.floor(values.length/3); if(!segment || pointCount<1) return null; const ratio=ratioOverride ?? (segment==='CCA'?.58:segment==='ICA'?.52:.88); const pointIndex=Math.min(pointCount-1,Math.max(0,Math.floor(pointCount*ratio)))*3; const point=new THREE.Vector3(values[pointIndex],values[pointIndex+1],values[pointIndex+2]); const left=track?.side==='image_left'||track?.side==='left'; const verticalOffset=segment==='ECA'?-10:segment==='ICA'?10:0; const offset=segment==='ECA'?new THREE.Vector3(left?-22:22,verticalOffset,2):new THREE.Vector3(left?-16:16,verticalOffset,2); const color=segment==='ECA'?'#f1d27a':(track?.color || '#a7dce4'); const label=anatomicalSegmentLabel(segment,color); label.position.copy(point.add(offset)); label.userData={{kind:'anatomical_segment_label',segment,sourceTrackId:track?.id || null,displayOnly:segment==='ECA'}}; return label; }}
+    function populateAnatomicalSegmentLabels() {{ const group=new THREE.Group(); const seen=new Set(); const ccaTracks=[]; for(const track of DATA.evidenceTracks || []) {{ if(track.role!=='candidate') continue; const rawSegment=String(track.segment || '').toUpperCase(); const segment=rawSegment.startsWith('CCA')?'CCA':rawSegment.startsWith('ICA')?'ICA':''; if(!segment) continue; const side=track.side==='image_left'||track.side==='left'?'left':track.side==='image_right'||track.side==='right'?'right':''; const key=`${{side}}:${{segment}}`; if(segment==='CCA') ccaTracks.push(track); if(seen.has(key)) continue; const label=anatomicalSegmentLabelObject(track,segment); if(label) {{ group.add(label); seen.add(key); }} }} for(const track of ccaTracks) {{ const side=track.side==='image_left'||track.side==='left'?'left':track.side==='image_right'||track.side==='right'?'right':''; const key=`${{side}}:ECA`; if(seen.has(key)) continue; const label=anatomicalSegmentLabelObject(track,'ECA',.88); if(label) {{ group.add(label); seen.add(key); }} }} root.add(group); anatomicalSegmentLabelsObject=group; }}
     function measurementAnnotationObject(annotation) {{ const group=new THREE.Group(); const marker=markerObject({{points:annotation.points,color:annotation.color,size:1.8}}); group.add(marker); return group; }}
     function populateIdentityAudit() {{
       const list=document.getElementById('evaluation-summary'); const audit=DATA.identityAudit;
@@ -5484,7 +5815,7 @@ def html_page(payload: dict[str, Any]) -> str:
        card.querySelector('.audit-links').insertAdjacentHTML('beforeend','  /  <a href="label_origin_chain_evidence_v1.json" target="_blank" rel="noopener">labeloriginreview</a>');
       list.appendChild(card);
     }}
-    function populateMeasurements() {{ const annotations=DATA.measurementAnnotations || []; const group=new THREE.Group(); for(const annotation of annotations) group.add(measurementAnnotationObject(annotation)); group.visible=measurementVisible; root.add(group); measurementObject=group; populateAnatomicalSegmentLabels(); const button=document.getElementById('measurement-toggle'); if(!annotations.length) {{ button.disabled=true; button.textContent='noneMeasurement markers'; return; }} button.addEventListener('click',()=>{{ measurementVisible=!measurementVisible; measurementObject.visible=measurementVisible; button.textContent=measurementVisible?'Hide measurement markers':'Show measurement markers'; setWebglStatus(measurementVisible?'reviewShowmeasurement markers.':'reviewHidemeasurementreview.'); }}); }}
+     function populateMeasurements() {{ const annotations=DATA.measurementAnnotations || []; const group=new THREE.Group(); for(const annotation of annotations) group.add(measurementAnnotationObject(annotation)); group.visible=measurementVisible; root.add(group); measurementObject=group; const button=document.getElementById('measurement-toggle'); if(!annotations.length) {{ button.disabled=true; button.textContent='noneMeasurement markers'; return; }} button.addEventListener('click',()=>{{ measurementVisible=!measurementVisible; measurementObject.visible=measurementVisible; button.textContent=measurementVisible?'Hide measurement markers':'Show measurement markers'; setWebglStatus(measurementVisible?'reviewShowmeasurement markers.':'reviewHidemeasurementreview.'); }}); }}
     function populateRoutes() {{ const list=document.getElementById('route-options'); const routes=DATA.routereview || {{}}; for(const route of routes.options || []) {{ const card=document.createElement('label'); card.className='evidence-card'; card.style.setProperty('--evidence-color',route.color); const disabled=route.available===false; card.title=route.limitation || ''; card.innerHTML=`<input type="checkbox" data-route="${{route.id}}" ${{disabled?'disabled':''}} ${{route.defaultVisible?'checked':''}}><span class="evidence-top"><span class="evidence-name">${{route.name}}</span><span class="evidence-count">${{route.statusText}}</span></span>`; list.appendChild(card); const group=new THREE.Group(); for(const marker of route.markers || []) group.add(markerObject(marker)); for(const track of route.tracks || []) group.add(evidenceObject(track)); group.visible=Boolean(route.defaultVisible) && !disabled; root.add(group); routeObjects.set(route.id,group); }} document.querySelectorAll('[data-route]').forEach(input=>input.addEventListener('change',()=>{{ const group=routeObjects.get(input.dataset.route); if(group) group.visible=input.checked; }})); }}
     function populateContext() {{ const list=document.getElementById('context-layers'); const layers=DATA.contextLayers || []; for(const [index,layer] of layers.entries()) {{ const visible=Boolean(layer.defaultVisible); if(list) {{ const card=document.createElement('label'); card.className='context-card'; card.style.setProperty('--context-color',layer.color); card.innerHTML=`<div class="context-top"><input type="checkbox" data-context="${{layer.id}}" ${{visible?'checked':''}}><span class="context-name">${{layer.displayName}}</span></div><div class="context-meta">${{layer.roleText}}  /  review</div><div class="context-meta">${{layer.note}}</div>`; list.appendChild(card); }} const group=new THREE.Group(); const geometry=new THREE.BufferGeometry(); geometry.setAttribute('position',new THREE.Float32BufferAttribute(layer.surface.points,3)); geometry.setIndex(layer.surface.triangles); geometry.computeVertexNormals(); const object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({{color:layer.color,transparent:true,opacity:.34,roughness:.76,metalness:.02,flatShading:false,side:THREE.DoubleSide}})); object.renderOrder=1; group.add(object); group.visible=visible; root.add(group); contextObjects.set(layer.id,group); if(index===0) primaryContextObject=group; }} document.querySelectorAll('[data-context]').forEach(input=>input.addEventListener('change',()=>{{ const group=contextObjects.get(input.dataset.context); if(group) group.visible=input.checked; if(repairObject && group===primaryContextObject) repairObject.visible=repairVisible && input.checked; if(mergeObject && group===primaryContextObject) mergeObject.visible=mergeVisible && input.checked; }})); }}
      function addAdjustedLabelOverlay() {{ const layer=DATA.contextLayers?.[0]; const surface=layer?.adjustedLabelSurface; if(!primaryContextObject || !surface?.points?.length) return; const geometry=new THREE.BufferGeometry(); geometry.setAttribute('position',new THREE.Float32BufferAttribute(surface.points,3)); geometry.setIndex(surface.triangles); geometry.computeVertexNormals(); const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({{color:layer.adjustedLabelColor || '#8fdfff',transparent:true,opacity:.92,roughness:.62,metalness:.02,flatShading:false,side:THREE.DoubleSide}})); mesh.renderOrder=2; primaryContextObject.add(mesh); }}
@@ -5527,7 +5858,26 @@ def html_page(payload: dict[str, Any]) -> str:
      function populatereviewBlocks() {{ const blocks=DATA.reviewBlocks || []; const list=document.getElementById('review-blocks'); const count=document.getElementById('block-count'); if(!list || !count || !blocks.length) return; count.textContent=`${{blocks.length}}  itemsreview`; const fragment=document.createDocumentFragment(); for(const block of blocks) {{ const state={{hidden:true}}; blockState.set(block.id,state); const card=document.createElement('div'); card.className='block-card'; card.dataset.blockCard=block.id; card.innerHTML=`<div><div class="block-name">${{block.displayName}}</div><div class="block-meta">reviewHide</div></div><div class="block-actions"><button data-block-toggle>Show</button></div>`; blockCards.set(block.id,card); fragment.appendChild(card); card.addEventListener('click',event=>{{ if(event.target.closest('button')) return; selectBlock(block.id); }}); card.querySelector('[data-block-toggle]').addEventListener('click',()=>setBlockHidden(block.id,!state.hidden,true)); }} list.replaceChildren(fragment); document.getElementById('undo-block-action').addEventListener('click',undoBlockAction); document.getElementById('redo-block-action').addEventListener('click',redoBlockAction); document.getElementById('export-block-review').addEventListener('click',()=>{{ const review=blocks.map(block=>{{ const state=blockState.get(block.id); return {{id:block.id,reviewStatus:state.hidden?'HIDDEN':'VISIBLE',material:block.material,source:block.source,sourceMethod:block.sourceMethod}}; }}); const blob=new Blob([JSON.stringify({{caseId:DATA.caseId,scope:'centerline-bounded CT upper CCA/ICA ROI blocks',history:blockHistory.slice(0,historyCursor),review}},null,2)],{{type:'application/json'}}); const link=document.createElement('a'); link.href=URL.createObjectURL(blob); link.download=`${{DATA.caseId}}_local_block_review.json`; link.click(); URL.revokeObjectURL(link.href); setWebglStatus('reviewExportlocal CT structure blocksreviewreview.'); }}); updateHistoryButtons(); restorePersistedBlockReview(); }}
      function populateHuCalibratedCandidate() {{ const layer=DATA.contextLayers?.[0]; const surface=layer?.huCalibratedCandidateSurface; const button=document.getElementById('hu-calibrated-toggle'); if(!button) return; if(!surface || !surface.points?.length) {{ button.disabled=true; button.textContent='none CT/HU candidate'; return; }} const ensureObject=()=>{{ if(huCalibratedObject) return; const geometry=new THREE.BufferGeometry(); geometry.setAttribute('position',new THREE.Float32BufferAttribute(surface.points,3)); geometry.setIndex(surface.triangles); geometry.computeVertexNormals(); const material=new THREE.MeshStandardMaterial({{color:surface.color || '#7ddfff',transparent:true,opacity:.72,roughness:.62,metalness:.02,flatShading:false,side:THREE.DoubleSide}}); huCalibratedObject=new THREE.Mesh(geometry,material); huCalibratedObject.renderOrder=3; root.add(huCalibratedObject); }}; const applyVisibility=()=>{{ if(huCalibratedVisible) ensureObject(); if(huCalibratedObject) huCalibratedObject.visible=huCalibratedVisible; button.textContent=huCalibratedVisible?'Hide CT/HU diameter candidate':'Show CT/HU diameter candidate'; }}; button.addEventListener('click',()=>{{ huCalibratedVisible=!huCalibratedVisible; applyVisibility(); setWebglStatus(huCalibratedVisible?'reviewShow CT/HU local diameter candidate;withLabel baselineindependent,still requiresManual review.':'reviewHide CT/HU local diameter candidate.'); }}); huCalibratedVisible=Boolean(surface.defaultVisible); applyVisibility(); }}
     populateReviewHeader();
-     populateLabelCatalog();
+    const caseImportButton = document.getElementById('case-import-button');
+    const caseImportInput = document.getElementById('case-import-input');
+    const caseImportStatus = document.getElementById('case-import-status');
+    if (caseImportButton && caseImportInput && caseImportStatus) {{
+      caseImportButton.addEventListener('click', () => caseImportInput.click());
+      caseImportInput.addEventListener('change', () => {{
+        const files = Array.from(caseImportInput.files || []);
+        if (!files.length) {{
+          caseImportStatus.textContent = 'No local case selected.';
+          return;
+        }}
+        const dicomFiles = files.filter(file => /\\.(dcm|ima)$/i.test(file.name));
+        const relativePath = files[0].webkitRelativePath || files[0].name;
+        const folderName = relativePath.split('/')[0] || 'selected folder';
+        const currentCase = DATA.caseId || 'current viewer case';
+        caseImportStatus.textContent = `Selected ${{folderName}} · ${{dicomFiles.length}} DICOM files. The current page remains bound to generated case ${{currentCase}}; run the Ruler pipeline to create a new model for this folder.`;
+        setWebglStatus(`Selected local CT folder: ${{dicomFiles.length}} DICOM files. Ruler processing is required for a new model.`);
+      }});
+    }}
+    populateLabelCatalog();
      populateEvidence();
      populateTrackReviewSelection();
      populateManualReviewForm();
@@ -5536,10 +5886,11 @@ def html_page(payload: dict[str, Any]) -> str:
     populateEvaluationSummary();
     populateIdentityAudit();
     const optionalControls = ['continuity-toggle','repair-toggle','hu-calibrated-toggle'];
-    optionalControls.forEach(id=>{{ const button=document.getElementById(id); if(button) {{ button.disabled=true; button.textContent='Loadingcandidate...'; }} }});
+    optionalControls.forEach(id=>{{ const button=document.getElementById(id); if(button) {{ button.disabled=true; button.textContent='Chargement…'; }} }});
     continuityRepairVisible = Boolean(DATA.contextLayers?.[0]?.optionalSurfaces?.continuityRepairSurface?.defaultVisible);
     continuityBodyVisible = false;
-    setTimeout(()=>loadOptionalLayers().then(()=>{{
+    const advancedLoadButton=document.getElementById('advanced-load-button');
+    const enableAdvancedTools=()=>{{
       addAdjustedLabelOverlay();
       populateContinuityRepair();
       populateContinuityBody();
@@ -5547,14 +5898,23 @@ def html_page(payload: dict[str, Any]) -> str:
       populateRepair();
       populateAcceptedMerge();
       populateHuCalibratedCandidate();
-    }}).catch(error=>{{
-      optionalControls.forEach(id=>{{ const button=document.getElementById(id); if(button) {{ button.disabled=true; button.textContent='Candidate resources failed to load'; }} }});
-      setWebglStatus(`Modelreview;candidateLoadingfailed:${{error.message}}`, true);
-    }}), 0);
+      if(advancedLoadButton) {{ advancedLoadButton.disabled=true; advancedLoadButton.textContent='Outils avancés chargés'; }}
+    }};
+    const loadAdvancedTools=()=>{{
+      if(advancedLoadButton) {{ advancedLoadButton.disabled=true; advancedLoadButton.textContent='Chargement des outils…'; }}
+      loadOptionalLayers().then(result=>{{ try {{ if('caches' in window && location.protocol!=='file:') caches.open(cacheName).then(cache=>cache.put('__deepbridge_optional_ready__',new Response(JSON.stringify({{version:cacheVersion,resource:'viewer_optional_payload.js',preparedAt:new Date().toISOString()}}),{{headers:{{'Content-Type':'application/json'}}}})).catch(()=>{{}})); }} catch(error) {{}} return result; }}).then(enableAdvancedTools).catch(error=>{{
+        if(advancedLoadButton) {{ advancedLoadButton.disabled=false; advancedLoadButton.textContent='Réessayer les outils avancés'; }}
+        optionalControls.forEach(id=>{{ const button=document.getElementById(id); if(button) {{ button.disabled=true; button.textContent='Ressource indisponible'; }} }});
+        setWebglStatus(`Échec du chargement des ressources candidates : ${{error.message}}`, true);
+      }});
+    }};
+    if(advancedLoadButton) advancedLoadButton.addEventListener('click',loadAdvancedTools);
     populatereviewBlocks();
     const restoreBlocksButton=document.getElementById('restore-blocks'); if(restoreBlocksButton) restoreBlocksButton.addEventListener('click',toggleAllBlocks,true);
     updateBlockVisibilityToggle();
     populateMeasurements();
+    populateAnatomicalSegmentLabels();
+    populateHeadHuExplorer();
     renderer.domElement.addEventListener('click',selectBlockByClick);
     renderer.domElement.addEventListener('pointerdown',lockControlsForRightSelection,true);
     renderer.domElement.addEventListener('pointerdown',startRightSelection);
@@ -5567,14 +5927,27 @@ def html_page(payload: dict[str, Any]) -> str:
     window.__rulerViewerApi = {{ setPrimarySurface(surface) {{ if(!primaryContextObject || !surface?.points?.length) return false; const old=primaryContextObject.children[0]; if(old) primaryContextObject.remove(old); const geometry=new THREE.BufferGeometry(); geometry.setAttribute('position',new THREE.Float32BufferAttribute(surface.points,3)); geometry.setIndex(surface.triangles); geometry.computeVertexNormals(); const material=new THREE.MeshStandardMaterial({{color:DATA.contextLayers?.[0]?.color || '#d7e5e9',transparent:true,opacity:.34,roughness:.76,metalness:.02,flatShading:false,side:THREE.DoubleSide}}); const mesh=new THREE.Mesh(geometry,material); mesh.renderOrder=1; primaryContextObject.add(mesh); return true; }} }};
     const bounds = new THREE.Box3().setFromObject(root); const size=bounds.getSize(new THREE.Vector3()); const center=bounds.getCenter(new THREE.Vector3()); const radius=Math.max(size.x,size.y,size.z)*.62; camera.position.set(center.x,center.y+radius*.22,center.z+radius*2.25); camera.lookAt(center); controls.target.copy(center); controls.update();
     const axes = new THREE.AxesHelper(Math.max(radius*.35,12)); axes.position.copy(center); root.add(axes);
-    function setView(kind) {{ if(kind!=='reset') return; camera.position.set(center.x,center.y+radius*.22,center.z+radius*2.25); camera.lookAt(center); controls.target.copy(center); controls.update(); }}
+    function rulerCameraObjects() {{
+      const objects=[]; const addMap=map=>map.forEach(object=>{{ if(object?.visible) objects.push(object); }});
+      addMap(contextObjects); addMap(evidenceObjects); addMap(routeObjects);
+      [repairObject,continuityRepairObject,continuityBodyObject,peelingCoreObject,mergeObject,huCalibratedObject].forEach(object=>{{ if(object?.visible) objects.push(object); }});
+      return objects;
+    }}
+    function setView(kind) {{ if(kind!=='reset') return; fitCameraToObjects(rulerCameraObjects(),.24); }}
     document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.view)));
-     function setLayerMode(mode) {{ const showCandidates=true; const showContext=mode==='context'; evidenceObjects.forEach((group,id)=>{{ group.visible=showCandidates; const input=document.querySelector('[data-evidence="' + id + '"]'); if(input) input.checked=group.visible; }}); contextObjects.forEach((group,id)=>{{ group.visible=showContext && !continuityBodyVisible; const input=document.querySelector('[data-context="' + id + '"]'); if(input) input.checked=group.visible; }}); if(primaryContextObject) primaryContextObject.visible=showContext && !continuityBodyVisible; if(continuityBodyObject) continuityBodyObject.visible=showContext && continuityBodyVisible; if(repairObject) repairObject.visible=showContext && repairVisible; if(continuityRepairObject) continuityRepairObject.visible=showContext && continuityRepairVisible; if(mergeObject) mergeObject.visible=showContext && mergeVisible; setWebglStatus(showContext?(continuityBodyVisible?'Show continuity model candidate;repairreviewslicesreviewindependentpending review.':'reviewShowLabel baseline,Centerlineswithcandidate.'):'reviewShowreview CCA/ICA Centerlines.'); }}
+     function setLayerMode(mode) {{ const showCandidates=true; const showContext=mode==='context'; evidenceObjects.forEach((group,id)=>{{ group.visible=showCandidates; const input=document.querySelector('[data-evidence-group="' + evidenceGroupKeyFromId(id) + '"]'); if(input) input.checked=group.visible; }}); contextObjects.forEach((group,id)=>{{ group.visible=showContext && !continuityBodyVisible; const input=document.querySelector('[data-context="' + id + '"]'); if(input) input.checked=group.visible; }}); if(primaryContextObject) primaryContextObject.visible=showContext && !continuityBodyVisible; if(continuityBodyObject) continuityBodyObject.visible=showContext && continuityBodyVisible; if(repairObject) repairObject.visible=showContext && repairVisible; if(continuityRepairObject) continuityRepairObject.visible=showContext && continuityRepairVisible; if(mergeObject) mergeObject.visible=showContext && mergeVisible; setWebglStatus(showContext?(continuityBodyVisible?'Show continuity model candidate;repairreviewslicesreviewindependentpending review.':'reviewShowLabel baseline,Centerlineswithcandidate.'):'reviewShowreview CCA/ICA Centerlines.'); }}
      document.querySelectorAll('[data-layer]').forEach(button=>button.addEventListener('click',()=>setLayerMode(button.dataset.layer)));
     function resize() {{ const box=viewport.getBoundingClientRect(); const width=Math.max(Math.round(box.width),1); const height=Math.max(Math.round(box.height),1); renderer.setSize(width,height,false); camera.aspect=width/height; camera.updateProjectionMatrix(); controls.handleResize(); }}
-    window.addEventListener('resize',resize); if ('ResizeObserver' in window) new ResizeObserver(resize).observe(viewport); resize();
+    let renderQueued=false;
+    const renderFrame=()=>{{ renderQueued=false; controls.update(); renderer.render(scene,camera); }};
+    const queueRender=()=>{{ if(renderQueued) return; renderQueued=true; requestAnimationFrame(renderFrame); }};
+    controls.addEventListener('change',queueRender);
+    renderer.domElement.addEventListener('pointermove',queueRender,true);
+    window.addEventListener('resize',()=>{{ resize(); queueRender(); }}); if ('ResizeObserver' in window) new ResizeObserver(()=>{{ resize(); queueRender(); }}).observe(viewport); resize(); renderFrame();
           setWebglStatus('3D primary model ready:aortic archlabel surface,CCA/ICA reviewsurfacewithreviewcenterline reviewShow.');
-    function animate() {{ requestAnimationFrame(animate); controls.update(); renderer.render(scene,camera); }} animate();
+          prepareLocalCache();
+          const initialModule=new URLSearchParams(location.search).get('module');
+          if(productDefinitions[initialModule]) activateProduct(initialModule,false); else showProductHub();
     }}
     window.__rulerStartViewer = startViewer;
   </script>
@@ -5586,7 +5959,7 @@ def html_page(payload: dict[str, Any]) -> str:
       }}
     }}, 15000);
   </script>
-  <script src="viewer_payload.js" async onload="try {{ if(window.__rulerStartViewer && window.__RULER_VIEWER_PAYLOAD__) window.__rulerStartViewer(window.__RULER_VIEWER_PAYLOAD__); else throw new Error('viewer payload is empty'); if(window.__rulerViewerTimeout) clearTimeout(window.__rulerViewerTimeout); }} catch(error) {{ const status=document.getElementById('webgl-status'); if(status) {{ status.textContent='Page initialization failed:'+error.message; status.classList.add('error'); }} }}" onerror="const status=document.getElementById('webgl-status'); if(status) {{ status.textContent='viewer_payload.js Loadingfailed,Please verifyfilepathandreviewdirectoryreview.'; status.classList.add('error'); }}"></script>
+  <script src="./viewer_payload.js" async onload="try {{ if(window.__rulerStartViewer && window.__RULER_VIEWER_PAYLOAD__) window.__rulerStartViewer(window.__RULER_VIEWER_PAYLOAD__); else throw new Error('viewer payload is empty'); if(window.__rulerViewerTimeout) clearTimeout(window.__rulerViewerTimeout); }} catch(error) {{ const status=document.getElementById('webgl-status'); if(status) {{ status.textContent='Page initialization failed:'+error.message; status.classList.add('error'); }} }}" onerror="const status=document.getElementById('webgl-status'); if(status) {{ status.textContent='viewer_payload.js Loadingfailed,Please verifyfilepathandreviewdirectoryreview.'; status.classList.add('error'); }}"></script>
 </body>
 
 </html>'''
@@ -6860,12 +7233,16 @@ def build_viewer(result_dir: Path, output: Path | None = None) -> dict[str, Any]
     review_decision_path = output.parent / "review_decision.json"
     viewer_payload_path = output.parent / "viewer_payload.js"
     viewer_optional_payload_path = output.parent / "viewer_optional_payload.js"
+    head_hu_layers_source = result_dir / "05_review" / "head_hu_layers.js"
+    if head_hu_layers_source.exists() and head_hu_layers_source.resolve() != output.parent.resolve():
+        shutil.copy2(head_hu_layers_source, output.parent / "head_hu_layers.js")
     # The renderer keeps internal source terminology private and emits a
     # compact French delivery surface for teacher review.
     delivery_payload = _translate_delivery_value(payload)
     delivery_evaluation = _translate_delivery_value(evaluation_metrics)
     write_json(manifest_path, delivery_payload)
     write_json(evaluation_path, delivery_evaluation)
+    delivery_payload["headHuLayersAsset"] = (output.parent / "head_hu_layers.js").exists()
     browser_payload = _viewer_payload_projection(delivery_payload)
     optional_payload = _viewer_optional_payload(delivery_payload)
     viewer_payload_path.write_text(

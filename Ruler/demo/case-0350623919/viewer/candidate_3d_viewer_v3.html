@@ -1,0 +1,815 @@
+<!doctype html>
+
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Révision du candidat artériel · 0350623919</title>
+  <style>
+    :root { color-scheme: light; --ink:#18242b; --muted:#66757c; --line:#dbe4e7; --panel:#fff; --canvas:#09131a; --teal:#087f8c; --warn:#a95718; }
+    * { box-sizing:border-box; } body { margin:0; min-height:100vh; color:var(--ink); background:#eef3f4; font:14px/1.45 Arial,"Noto Sans",sans-serif; }
+        .app { display:grid; grid-template-columns:220px minmax(0,1fr); height:100vh; min-height:720px; }
+
+    aside { overflow:auto; padding:16px 14px; background:var(--panel); border-right:1px solid var(--line); }
+    main { display:grid; grid-template-rows:minmax(0,1fr); min-width:0; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:15px 22px; background:#fff; border-bottom:1px solid var(--line); }
+    h1,h2,p { margin:0; } h1 { font-size:20px; line-height:1.2; } h2 { font-size:13px; } .eyebrow { margin-bottom:6px; color:var(--teal); font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; } .muted { color:var(--muted); }
+    .stack { display:grid; gap:10px; } .section { display:grid; gap:7px; } .section-title { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+     .hu-explorer { padding:8px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); } .range-label { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:11px; } .range-label output { color:var(--ink); font-weight:700; text-align:right; } .hu-explorer input[type=range] { width:100%; accent-color:var(--teal); } .layer-legend { display:flex; flex-wrap:wrap; gap:6px 9px; color:var(--muted); font-size:10px; } .layer-legend span { display:inline-flex; align-items:center; gap:4px; } .layer-legend i { display:inline-block; width:9px; height:9px; border-radius:50%; }
+     .evidence-list { display:grid; gap:4px; } .evidence-card { display:flex; align-items:center; gap:8px; min-height:30px; padding:4px 7px; border:0; border-left:3px solid var(--evidence-color); background:#fbfcfd; } .evidence-card input { flex:0 0 auto; accent-color:var(--evidence-color); } .evidence-top { display:flex; align-items:center; gap:8px; min-width:0; flex:1; } .evidence-name { overflow:hidden; font-weight:700; text-overflow:ellipsis; white-space:nowrap; } .evidence-count { color:var(--muted); font-size:11px; white-space:nowrap; } .context-card { display:grid; gap:4px; padding:9px 10px; border:1px solid var(--context-color); border-left:4px solid var(--context-color); background:#fff5f5; } .context-top { display:flex; align-items:center; gap:9px; } .context-name { font-weight:700; } .context-meta { color:var(--muted); font-size:11px; } .label-list { display:grid; grid-template-columns:1fr 1fr; gap:4px; } .label-card { display:flex; align-items:center; gap:6px; min-height:28px; padding:4px 6px; border:1px solid var(--line); background:#fbfcfd; } .label-index { min-width:21px; color:#fff; background:var(--teal); border-radius:3px; font-size:11px; font-weight:700; line-height:21px; text-align:center; } .label-name { font-weight:700; } .label-id { color:var(--muted); font-size:10px; }
+     .controls { display:flex; flex-wrap:wrap; gap:5px; } button { padding:6px 8px; color:var(--ink); border:1px solid #b8c7cf; background:#f8fafb; cursor:pointer; font:inherit; } button:hover { border-color:var(--teal); background:#f0f8f8; } button:disabled { opacity:.45; cursor:not-allowed; } .controls.primary button { flex:1 1 100%; text-align:left; } .controls.auxiliary button { flex:1 1 auto; font-size:12px; } .review-status { display:grid; gap:5px; padding:9px; border-left:3px solid var(--teal); background:#f3faf9; } .review-status h1 { font-size:16px; } .status-chip { display:inline-block; width:max-content; padding:2px 6px; color:#17614d; background:#d9f1e8; font-size:10px; font-weight:700; letter-spacing:.04em; } .safety-note { color:#79551d; font-size:10px; } details { border-top:1px solid var(--line); padding-top:8px; } summary { cursor:pointer; color:#43545b; font-size:12px; font-weight:700; } details[open] summary { margin-bottom:7px; } .review-audit { display:grid; gap:6px; } .audit-card { display:grid; gap:4px; padding:8px 9px; border-left:3px solid #9aa6aa; background:#f7fafb; } .audit-card.fail { border-left-color:#c55b5b; } .audit-card.pass { border-left-color:#2d9a72; } .audit-head { display:flex; justify-content:space-between; gap:8px; font-weight:700; } .audit-grid { display:grid; grid-template-columns:1fr 1fr; gap:3px 8px; color:var(--muted); font-size:11px; } .audit-item::before { content:'· '; } .audit-item.pass { color:#247a5e; } .audit-item.fail { color:#a23b3b; } .audit-item.pending { color:#9a671f; } .audit-note { color:var(--muted); font-size:10px; } .block-list { display:grid; gap:5px; max-height:260px; overflow:auto; } .block-card { display:grid; grid-template-columns:1fr auto; gap:5px; padding:6px; border-left:3px solid #42d3ff; background:#f7fbfc; } .block-card.selected { outline:2px solid #087f8c; background:#e7f7f8; } .block-card.deleted { opacity:.48; border-left-color:#9aa6aa; } .block-name { font-weight:700; font-size:12px; } .block-meta { color:var(--muted); font-size:10px; } .block-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:3px; } .block-actions button { padding:3px 5px; font-size:11px; }
+    #viewport { position:relative; min-height:0; height:100%; overflow:hidden; background:var(--canvas); } #viewport canvas { display:block; width:100%; height:100%; touch-action:none; } .selection-box { position:absolute; display:none; z-index:15; border:1px dashed #ffdc73; background:rgba(255,220,115,.14); pointer-events:none; } .webgl-status { position:absolute; top:14px; right:16px; max-width:360px; padding:7px 9px; color:#d7e5e9; border:1px solid rgba(167,203,209,.26); background:rgba(7,16,24,.78); font-size:11px; pointer-events:none; } .webgl-status.error { color:#ffd6d6; border-color:rgba(255,131,131,.5); background:rgba(72,12,12,.9); }
+     .track-review { display:grid; gap:6px; } .track-review-row { display:grid; grid-template-columns:44px 1fr 1fr; gap:4px; align-items:center; color:var(--muted); font-size:11px; } .track-review-row select { min-width:0; width:100%; padding:4px; color:var(--ink); border:1px solid var(--line); background:#fff; font:inherit; } .manual-review-form { display:grid; gap:7px; padding-top:4px; } .manual-review-form label { display:grid; gap:3px; color:var(--muted); font-size:11px; } .manual-review-form input[type=text], .manual-review-form input[type=datetime-local], .manual-review-form select { width:100%; min-width:0; padding:5px; color:var(--ink); border:1px solid var(--line); background:#fff; font:inherit; } .manual-review-gates { display:grid; gap:4px; } .manual-review-gate { display:flex !important; grid-template-columns:none !important; grid-template-rows:none !important; align-items:center; gap:6px !important; } .manual-review-gate input { accent-color:var(--teal); } .manual-review-labels { display:grid; gap:4px; } .manual-review-label-row { display:grid !important; grid-template-columns:42px 1fr 1fr 1fr !important; align-items:center; gap:4px !important; } .manual-review-label-row span { color:var(--muted); font-size:11px; } .manual-review-details { display:grid; gap:5px; } .manual-review-detail-card { display:grid; gap:4px; padding:5px; border:1px solid var(--line); background:#f7fafb; } .manual-review-detail-card strong { color:var(--ink); font-size:11px; } .manual-review-detail-row { display:grid; grid-template-columns:1fr 92px; gap:4px; align-items:center; color:var(--muted); font-size:10px; } .manual-review-detail-row select { min-width:0; padding:4px; } .manual-review-state { color:#9a671f; font-size:11px; }
+     @media (max-width:900px) { .app { grid-template-columns:1fr; grid-template-rows:auto minmax(560px,1fr); height:auto; } aside { border-right:0; border-bottom:1px solid var(--line); } header { align-items:flex-start; flex-direction:column; } }
+    /* DeepBridge / Ruler dark clinical command surface */
+    :root { color-scheme:dark; --ink:#e9f2f1; --muted:#829694; --line:rgba(164,196,191,.16); --panel:#0b1113; --canvas:#050809; --teal:#63d8c9; --teal-dim:#2e8f87; --warn:#d5a66d; --danger:#e27b7b; }
+    html { background:#050809; }
+    body { overflow:hidden; color:var(--ink); background:#050809; font-family:"Avenir Next","Segoe UI",sans-serif; letter-spacing:.01em; }
+    body::before { content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.42; background-image:linear-gradient(rgba(99,216,201,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(99,216,201,.028) 1px,transparent 1px); background-size:36px 36px; }
+    .app { position:relative; z-index:1; grid-template-columns:286px minmax(0,1fr); height:100dvh; min-height:0; background:rgba(5,8,9,.78); }
+    aside { position:relative; min-height:0; height:100%; overflow-y:scroll; overflow-x:hidden; padding:18px 14px 24px; background:linear-gradient(180deg,rgba(13,20,22,.96),rgba(7,11,12,.98)); border-right:1px solid rgba(164,196,191,.18); box-shadow:16px 0 50px rgba(0,0,0,.24); scrollbar-gutter:stable both-edges; scrollbar-color:rgba(99,216,201,.38) rgba(5,8,9,.38); }
+    aside::before { content:"DEEPBRIDGE / RULER"; display:block; margin:0 4px 18px; color:rgba(99,216,201,.72); font:600 10px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.18em; }
+    main { position:relative; min-width:0; background:#050809; }
+    .stack { gap:10px; }
+    .section { position:relative; gap:9px; padding:13px 12px; border:1px solid rgba(164,196,191,.13); border-radius:12px; background:linear-gradient(145deg,rgba(17,26,28,.83),rgba(8,13,15,.72)); box-shadow:0 14px 34px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.025); animation:panel-in .55s cubic-bezier(.22,.8,.28,1) both; }
+    .section:nth-child(2) { animation-delay:.06s; } .section:nth-child(3) { animation-delay:.12s; } .section:nth-child(4) { animation-delay:.18s; } .section:nth-child(5) { animation-delay:.24s; }
+    h1,h2,p { margin:0; } h1 { font-size:20px; line-height:1.2; } h2 { color:#c3d3d0; font-size:10px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; } .muted { color:#708380; font-size:10px; }
+    .audit-note,.safety-note { color:#78908b; line-height:1.5; }
+    .hu-explorer { border-color:rgba(99,216,201,.32); background:linear-gradient(145deg,rgba(18,43,43,.72),rgba(8,16,17,.86)); box-shadow:0 0 0 1px rgba(99,216,201,.035),0 14px 34px rgba(0,0,0,.18); }
+    .hu-explorer::after { content:""; position:absolute; top:12px; right:12px; width:6px; height:6px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 5px rgba(99,216,201,.08),0 0 18px rgba(99,216,201,.6); animation:status-pulse 2.6s ease-in-out infinite; }
+    .range-label output { color:#e3f2ef; font-variant-numeric:tabular-nums; }
+    .hu-explorer input[type=range] { height:20px; margin:1px 0; accent-color:var(--teal); cursor:pointer; }
+    input[type=range]::-webkit-slider-runnable-track { height:3px; border-radius:99px; background:linear-gradient(90deg,var(--teal-dim),rgba(99,216,201,.14)); }
+    input[type=range]::-webkit-slider-thumb { width:14px; height:14px; margin-top:-5px; border:2px solid #071011; border-radius:50%; background:var(--teal); box-shadow:0 0 0 4px rgba(99,216,201,.1),0 0 14px rgba(99,216,201,.45); }
+    .evidence-card { min-height:34px; padding:7px 8px; border:1px solid rgba(164,196,191,.1); border-left:2px solid var(--evidence-color); border-radius:7px; background:rgba(14,23,25,.76); transition:transform .22s ease,border-color .22s ease,background .22s ease; }
+    .evidence-card:hover { transform:translateX(3px); border-color:rgba(99,216,201,.34); background:rgba(20,34,35,.9); }
+    .evidence-name,.context-name,.label-name { color:#dbe8e5; font-weight:600; }
+    .label-card,.context-card,.audit-card,.block-card,.manual-review-detail-card { border-color:rgba(164,196,191,.13); border-radius:8px; background:rgba(14,23,25,.74); }
+    .label-index { color:#071011; background:var(--teal); border-radius:4px; }
+    button { min-height:32px; padding:7px 10px; color:#cfe0dc; border:1px solid rgba(164,196,191,.2); border-radius:7px; background:rgba(15,25,27,.92); font-size:11px; transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease; }
+    button:hover { transform:translateY(-1px); border-color:rgba(99,216,201,.62); background:rgba(26,48,48,.95); box-shadow:0 8px 20px rgba(0,0,0,.22); }
+    button:active { transform:translateY(1px) scale(.985); }
+    button:focus-visible,input:focus-visible,summary:focus-visible { outline:2px solid var(--teal); outline-offset:3px; }
+    details { border-top:1px solid rgba(164,196,191,.13); padding-top:12px; } summary { color:#a9bfbb; font-size:10px; letter-spacing:.12em; text-transform:uppercase; }
+    select,input[type=text],input[type=datetime-local] { color:#dbe8e5 !important; border-color:rgba(164,196,191,.18) !important; border-radius:6px; background:#0c1719 !important; }
+    #viewport { isolation:isolate; background:radial-gradient(circle at 53% 45%,rgba(25,73,72,.2),transparent 36%),radial-gradient(circle at 86% 8%,rgba(99,216,201,.08),transparent 24%),#050809; }
+    #viewport::before { content:""; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.24; background-image:linear-gradient(rgba(99,216,201,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(99,216,201,.04) 1px,transparent 1px); background-size:72px 72px; }
+    #viewport::after { display:none; }
+    #viewport canvas { position:relative; z-index:1; }
+    .viewport-chrome { position:absolute; top:20px; left:22px; right:22px; z-index:4; display:flex; align-items:center; justify-content:space-between; gap:18px; pointer-events:none; animation:chrome-in .7s .18s ease both; }
+    .brand-lockup,.viewport-meta,.viewport-footer { display:flex; align-items:center; gap:10px; }
+    .brand-mark { display:grid; place-items:center; width:34px; height:34px; color:#071011; border:1px solid rgba(99,216,201,.7); border-radius:9px; background:var(--teal); box-shadow:0 0 26px rgba(99,216,201,.18); font:800 11px ui-monospace,SFMono-Regular,Consolas,monospace; }
+    .brand-copy { display:grid; gap:2px; } .brand-copy small,.viewport-meta,.viewport-footer { color:#7e9792; font:600 9px ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.13em; text-transform:uppercase; } .brand-copy strong { color:#dcebe7; font-size:13px; letter-spacing:.03em; }
+    .viewport-meta { padding:9px 11px; border:1px solid rgba(164,196,191,.17); border-radius:8px; background:rgba(6,13,15,.94); }
+    .cache-state { display:inline-flex; align-items:center; gap:6px; color:#9db5b0; } .cache-state.ready { color:var(--teal); } .cache-state.first { color:var(--warn); } .cache-dot { width:6px; height:6px; border-radius:50%; background:currentColor; box-shadow:0 0 0 4px color-mix(in srgb,currentColor 12%,transparent); } .cache-state.ready .cache-dot { animation:status-pulse 2.8s ease-in-out infinite; }
+    .live-dot { width:6px; height:6px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 4px rgba(99,216,201,.09),0 0 14px rgba(99,216,201,.62); animation:status-pulse 2s ease-in-out infinite; }
+    .case-pill { color:#c7d7d3; font-variant-numeric:tabular-nums; }
+    .viewport-footer { position:absolute; right:22px; bottom:18px; z-index:4; padding:8px 10px; border:1px solid rgba(164,196,191,.14); border-radius:7px; background:rgba(6,13,15,.9); pointer-events:none; }
+    .webgl-status { top:76px; right:22px; max-width:340px; padding:9px 11px; color:#b9d0cb; border:1px solid rgba(99,216,201,.22); border-radius:8px; background:rgba(5,12,14,.94); box-shadow:0 10px 28px rgba(0,0,0,.2); }
+    .anatomy-label-hud { position:absolute; left:22px; bottom:18px; z-index:4; display:flex; align-items:center; gap:9px; padding:8px 10px; color:#9db5b0; border:1px solid rgba(164,196,191,.14); border-radius:7px; background:rgba(6,13,15,.9); font:600 9px ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.1em; text-transform:uppercase; pointer-events:none; transition:opacity .2s ease,transform .2s ease; }
+    .anatomy-label-hud.is-hidden { opacity:0; transform:translateY(4px); }
+    .anatomy-label-hud span { display:inline-flex; align-items:center; gap:4px; }
+    .anatomy-label-hud i { width:7px; height:7px; border-radius:50%; background:currentColor; box-shadow:0 0 8px currentColor; }
+    .anatomy-label-hud .hud-cca { color:#63d8c9; } .anatomy-label-hud .hud-ica { color:#a89cff; } .anatomy-label-hud .hud-eca { color:#f1d27a; }
+    .selection-box { border-color:var(--teal); background:rgba(99,216,201,.12); }
+    @keyframes panel-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+    @keyframes chrome-in { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
+    @keyframes status-pulse { 0%,100% { opacity:.72; transform:scale(.9); } 50% { opacity:1; transform:scale(1.08); } }
+    @keyframes grid-drift { from { background-position:0 0,0 0; } to { background-position:72px 72px,-72px 0; } }
+    @media (max-width:900px) { .app { grid-template-columns:1fr; grid-template-rows:auto minmax(560px,1fr); height:100dvh; } aside { max-height:46dvh; border-right:0; border-bottom:1px solid rgba(164,196,191,.18); } .viewport-chrome { top:14px; left:14px; right:14px; } .viewport-meta { display:none; } .webgl-status { top:62px; right:14px; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; } }
+    .evidence-list { gap:6px; }
+    .evidence-group { display:grid; gap:4px; padding:8px 9px; border:1px solid rgba(164,196,191,.12); border-left:2px solid var(--evidence-color); border-radius:8px; background:rgba(14,23,25,.72); transition:border-color .2s ease,background .2s ease; }
+    .evidence-group:hover { border-color:rgba(99,216,201,.36); background:rgba(20,34,35,.86); }
+    .evidence-group-head { display:flex; align-items:center; gap:8px; min-width:0; }
+    .evidence-group-head input { flex:0 0 auto; accent-color:var(--evidence-color); }
+    .evidence-group-copy { display:grid; gap:1px; min-width:0; }
+    .evidence-group-name { overflow:hidden; color:#dbe8e5; font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
+    .evidence-group-meta { color:#78908b; font-size:10px; letter-spacing:.02em; }
+    aside { scrollbar-gutter:stable; overflow-x:hidden; }
+    .section-title > * { min-width:0; }
+    .section-title .muted { max-width:52%; text-align:right; white-space:normal; overflow-wrap:anywhere; }
+    .evidence-group-head { align-items:flex-start; }
+    .evidence-group-name,.evidence-group-meta { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
+    .evidence-group-copy,.evidence-card,.evidence-top { min-width:0; }
+    .evidence-name { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
+    .context-meta,.audit-note,.safety-note { overflow-wrap:anywhere; }
+    .is-hidden { display:none !important; }
+    .product-hub { min-height:100dvh; display:grid; place-items:center; padding:42px 6vw; color:var(--ink); background:radial-gradient(circle at 18% 22%,rgba(42,117,111,.22),transparent 30%),radial-gradient(circle at 82% 76%,rgba(56,80,118,.18),transparent 28%),#050809; }
+    .hub-shell { width:min(1080px,100%); }
+    .hub-kicker { color:rgba(99,216,201,.76); font:600 10px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.2em; }
+    .hub-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin:20px 0 34px; }
+    .hub-heading h1 { color:#e8f3ef; font-size:clamp(28px,4vw,50px); letter-spacing:-.035em; }
+    .hub-heading p { max-width:600px; margin-top:10px; color:#8aa29d; font-size:14px; }
+    .hub-case { display:flex; align-items:center; gap:9px; white-space:nowrap; color:#9eb6b1; font:600 10px ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.14em; }
+    .product-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .product-card { min-height:300px; display:grid; align-content:space-between; gap:30px; padding:26px; color:#dcebe7; border:1px solid rgba(164,196,191,.18); border-radius:18px; background:linear-gradient(145deg,rgba(17,29,30,.9),rgba(8,14,16,.8)); box-shadow:0 24px 60px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.035); cursor:pointer; text-align:left; transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease; }
+    .product-card:hover { transform:translateY(-5px); border-color:rgba(99,216,201,.72); box-shadow:0 28px 70px rgba(0,0,0,.36),0 0 0 1px rgba(99,216,201,.12); }
+    .product-card:focus-visible { outline:2px solid var(--teal); outline-offset:5px; }
+    .product-card-ruler { --product-accent:#63d8c9; }
+    .product-card-ct { --product-accent:#a38bff; }
+    .product-card-top,.product-card-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .product-index { color:var(--product-accent); font:700 11px ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.12em; }
+    .product-symbol { display:grid; place-items:center; width:52px; height:52px; color:#071011; border-radius:14px; background:var(--product-accent); box-shadow:0 0 30px color-mix(in srgb,var(--product-accent) 22%,transparent); font:800 12px ui-monospace,SFMono-Regular,Consolas,monospace; }
+    .product-card-copy { display:grid; gap:10px; }
+    .product-card-copy strong { color:#eef7f4; font-size:24px; letter-spacing:-.025em; }
+    .product-card-copy span { max-width:390px; color:#91a8a3; font-size:13px; line-height:1.65; }
+    .product-card-foot { color:var(--product-accent); font:600 10px ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.12em; text-transform:uppercase; }
+    .product-arrow { font-size:20px; line-height:1; }
+    .hub-footer { display:flex; justify-content:space-between; gap:20px; margin-top:20px; color:#627974; font:600 10px ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.1em; text-transform:uppercase; }
+    .module-back { width:100%; margin-bottom:14px; color:#95ada8; border-color:rgba(164,196,191,.14); background:rgba(8,15,16,.6); text-align:left; }
+    .module-context { display:grid; gap:4px; margin:0 4px 18px; padding-bottom:15px; border-bottom:1px solid rgba(164,196,191,.13); }
+    .module-context span { color:var(--teal); font:600 9px ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.16em; }
+    .module-context strong { color:#e5f0ed; font-size:15px; }
+    [data-product-section][hidden],[data-product-control][hidden] { display:none !important; }
+    @media (max-width:900px) { .product-hub { padding:28px 20px; place-items:start center; } .hub-heading { align-items:flex-start; flex-direction:column; margin-bottom:24px; } .product-grid { grid-template-columns:1fr; } .product-card { min-height:240px; } .hub-footer { flex-direction:column; gap:8px; } }
+  </style>
+</head>
+<body>
+  <section id="product-hub" class="product-hub" aria-labelledby="product-hub-title">
+    <div class="hub-shell">
+      <div class="hub-kicker">DEEPBRIDGE / RULER · PLATEFORME LOCALE</div>
+      <div class="hub-heading"><div><h1 id="product-hub-title">Choisir un espace de travail</h1><p>Deux produits indépendants pour explorer le même cas CT selon deux méthodes distinctes.</p></div><div class="hub-case"><span class="live-dot"></span><span>CAS 0350623919</span></div></div>
+      <div class="product-grid">
+        <button class="product-card product-card-ruler" type="button" data-product-open="ruler"><span class="product-card-top"><span class="product-index">01</span><span class="product-symbol">CCA</span></span><span class="product-card-copy"><strong>Règle carotidienne</strong><span>Étiquettes, lignes centrales et modèle artériel pour la révision Ruler.</span></span><span class="product-card-foot"><span>Entrer dans le module</span><span class="product-arrow">↗</span></span></button>
+        <button class="product-card product-card-ct" type="button" data-product-open="ct"><span class="product-card-top"><span class="product-index">02</span><span class="product-symbol">HU</span></span><span class="product-card-copy"><strong>Exploration CT</strong><span>Géométries simples et curseur HU pour parcourir la structure de l’extérieur vers l’intérieur.</span></span><span class="product-card-foot"><span>Entrer dans le module</span><span class="product-arrow">↗</span></span></button>
+      </div>
+      <div class="hub-footer"><span>ENTRÉE COMMUNE</span><span>Importer un dossier CT complet depuis le module sélectionné</span></div>
+    </div>
+  </section>
+  <div class="app is-hidden">
+        <aside><button id="back-to-product-hub" class="module-back" type="button">← Retour aux produits</button><div class="module-context"><span id="module-context-index">MODULE 01</span><strong id="module-context-title">Règle carotidienne</strong></div><div class="stack">
+       <section class="section" data-product-section="shared"><div class="section-title"><h2>Importation du cas</h2><span class="muted">dossier DICOM complet</span></div><div class="controls primary"><button id="case-import-button" type="button">Importer le dossier CT complet</button><input id="case-import-input" type="file" webkitdirectory directory multiple accept=".dcm,.ima" hidden></div><div id="case-import-status" class="audit-note">Aucun dossier DICOM local sélectionné. Le visualiseur affiche les résultats générés par Ruler.</div></section>
+       <section id="head-hu-explorer" class="section hu-explorer" data-product-section="ct"><div class="section-title"><h2>Exploration CT complète</h2><span class="muted">volume CT complet · progression HU</span></div><label class="range-label" for="head-hu-slider">Profondeur anatomique <output id="head-hu-value">Vue complète · 100 %</output></label><input id="head-hu-slider" type="range" min="0" max="100" step="1" value="100"><div id="head-hu-status" class="audit-note">Volume CT complet disponible sur demande, sans découpe supérieure ni inférieure.</div><div class="layer-legend"><span><i style="background:#e6b3a3"></i>Peau</span><span><i style="background:#d6b6a2"></i>Tissus mous</span><span><i style="background:#f1d27a"></i>Os</span></div></section>
+       <section class="section" data-product-section="ruler"><div class="section-title"><h2>Lignes centrales</h2><span class="muted">CCA / ICA / ECA</span></div><div id="evidence-tracks" class="evidence-list"></div></section>
+       <section class="section" data-product-section="ruler"><div class="section-title"><h2>Modèle</h2></div><div class="controls primary"><button data-layer="context" data-product-control="ruler">Afficher le modèle principal</button><button data-layer="candidates" data-product-control="ruler">Afficher les lignes centrales</button></div></section>
+       <section class="section" data-product-section="shared"><div class="section-title"><h2>Actions</h2></div><div class="controls auxiliary"><button data-view="reset">Réinitialiser la vue</button><button id="advanced-load-button" type="button" data-product-control="ruler">Charger les outils avancés</button><button id="continuity-toggle" data-continuity="toggle" data-product-control="ruler">Afficher la réparation</button><button id="hu-calibrated-toggle" data-hu-calibrated="toggle" data-product-control="ruler">Afficher le candidat CT/HU</button></div></section>
+       <details data-product-section="ruler"><summary>Outils</summary><div class="stack"><section class="section"><div class="section-title"><h2>Révision</h2></div><div class="controls auxiliary"><button id="measurement-toggle">Afficher les repères de mesure</button></div><div id="track-review-selection" class="track-review"></div><div class="controls auxiliary"><button id="export-track-selection">Exporter la sélection des lignes</button></div><div class="safety-note">L’export contient uniquement les identifiants des lignes candidates. Il ne confirme pas l’identité du vaisseau et ne produit pas de conclusion médicale.</div></section><section id="manual-review-form" class="section manual-review-form"><div class="section-title"><h2>Révision manuelle</h2><span id="manual-review-state" class="manual-review-state">révision en attente</span></div><label>ID du relecteur<input id="manual-reviewer-ref" type="text" placeholder="Saisir un nom ou un identifiant expert" autocomplete="off"></label><label>Heure de révision<input id="manual-reviewed-at" type="datetime-local"></label><label>Statut de révision<select id="manual-review-status"><option value="INCOMPLETE">Incomplet</option><option value="CONFIRMED">Confirmé par le relecteur</option><option value="REJECTED">Rejeté par le relecteur</option></select></label><div id="manual-review-gates" class="manual-review-gates"></div><div id="manual-review-details" class="manual-review-details"></div><div class="manual-review-labels"><div class="section-title"><h2>Nommage manuel</h2><span class="muted">enregistrement de sélection uniquement</span></div><div id="manual-review-labels"></div></div><div class="controls auxiliary"><button id="export-manual-review" disabled>Exporter le JSON de révision</button></div><div class="safety-note">La soumission associe le cas courant, les UID d’image et les empreintes MPR. Le statut reste BLOQUÉ tant que toutes les conditions ne sont pas remplies.</div></section><section class="section"><div class="section-title"><h2>Six étiquettes</h2></div><div id="label-catalog" class="label-list"></div></section></div></details>
+    </div></aside>
+
+      <main><section id="viewport"><div class="viewport-chrome"><div class="brand-lockup"><span class="brand-mark">DB</span><span class="brand-copy"><small>DeepBridge / Ruler</small><strong>Exploration artérielle</strong></span></div><div class="viewport-meta"><span class="live-dot"></span><span>Visualisation locale</span><span class="case-pill">Cas 0350623919</span><span id="cache-state" class="cache-state first"><i class="cache-dot"></i><span>Première ouverture</span></span></div></div><div id="selection-box" class="selection-box"></div><div id="webgl-status" class="webgl-status" role="status">Préparation du rendu 3D local…</div><div id="arterial-label-hud" class="anatomy-label-hud"><span class="hud-cca"><i></i>CCA</span><span class="hud-ica"><i></i>ICA</span><span class="hud-eca"><i></i>ECA</span></div><div class="viewport-footer">Rotation libre · molette pour zoomer · clic droit pour sélectionner</div></section></main>
+  </div>
+  <script src="./three.min.js"></script>
+  <script src="./TrackballControls.js"></script>
+    <script>
+    function startViewer(DATA) {
+    window.__rulerViewerStarted = true;
+    const viewport = document.getElementById('viewport');
+    const productHub = document.getElementById('product-hub');
+    const appShell = document.querySelector('.app');
+    const moduleContextIndex = document.getElementById('module-context-index');
+    const moduleContextTitle = document.getElementById('module-context-title');
+    const productDefinitions = {
+      ruler: { index:'MODULE 01', title:'Règle carotidienne' },
+      ct: { index:'MODULE 02', title:'Exploration CT' },
+    };
+    function showProductHub() {
+      productHub?.classList.remove('is-hidden');
+      appShell?.classList.add('is-hidden');
+      const url = new URL(location.href); url.searchParams.delete('module'); history.replaceState({},'',url);
+    }
+    function activateProduct(product, updateUrl=true) {
+      if(!productDefinitions[product]) return;
+      const definition = productDefinitions[product];
+      productHub?.classList.add('is-hidden');
+      appShell?.classList.remove('is-hidden');
+      if(appShell) appShell.dataset.activeProduct = product;
+      if(moduleContextIndex) moduleContextIndex.textContent = definition.index;
+      if(moduleContextTitle) moduleContextTitle.textContent = definition.title;
+      document.querySelectorAll('[data-product-section]').forEach(element => {
+        const scope = element.dataset.productSection;
+        element.hidden = scope !== 'shared' && scope !== product;
+      });
+      document.querySelectorAll('[data-product-control]').forEach(element => {
+        element.hidden = element.dataset.productControl !== product;
+      });
+      applyProductScene(product);
+      if(updateUrl) { const url = new URL(location.href); url.searchParams.set('module',product); history.replaceState({},'',url); }
+      requestAnimationFrame(() => { resize(); if(product==='ct') { window.__rulerApplyHeadHuLayers?.(); window.__rulerFitHeadHuLayers?.(); } else setView('reset'); queueRender(); });
+      setWebglStatus(product==='ct' ? 'Module Exploration CT prêt : curseur HU et géométries simples.' : 'Module Règle carotidienne prêt : étiquettes et lignes centrales.');
+    }
+    document.querySelectorAll('[data-product-open]').forEach(button=>button.addEventListener('click',()=>activateProduct(button.dataset.productOpen)));
+    document.getElementById('back-to-product-hub')?.addEventListener('click',showProductHub);
+
+    const cacheState=document.getElementById('cache-state');
+    const cacheVersion='ruler-cache-v2';
+    const cacheName='deepbridge-ruler-core-v2';
+    const cacheMarker=`deepbridge:${DATA.caseId}:core:${cacheVersion}`;
+    const cacheResources=['three.min.js','TrackballControls.js','viewer_payload.js','head_hu_layers.js'];
+    function updateCacheState(label,kind='first') {
+      if(!cacheState) return;
+      cacheState.className=`cache-state ${kind}`;
+      cacheState.innerHTML=`<i class="cache-dot"></i><span>${label}</span>`;
+    }
+    async function prepareLocalCache() {
+      let marked=false;
+      try { marked=localStorage.getItem(cacheMarker)==='ready'; } catch(error) {}
+      if(marked) updateCacheState('Cache locale prête','ready');
+      else updateCacheState('Première ouverture · préparation','first');
+      if(!('caches' in window) || location.protocol==='file:') {
+        try { localStorage.setItem(cacheMarker,'ready'); } catch(error) {}
+        updateCacheState('Mémoire locale prête','ready');
+        return;
+      }
+      try {
+        const cache=await caches.open(cacheName);
+        const markerBody=JSON.stringify({caseId:DATA.caseId,version:cacheVersion,resources:cacheResources,preparedAt:new Date().toISOString()});
+        await cache.put('__deepbridge_core_ready__',new Response(markerBody,{headers:{'Content-Type':'application/json'}}));
+        try { localStorage.setItem(cacheMarker,'ready'); } catch(error) {}
+        updateCacheState('Cache locale prête','ready');
+      } catch(error) {
+        try { localStorage.setItem(cacheMarker,'ready'); } catch(storageError) {}
+        updateCacheState('Cache navigateur indisponible','first');
+      }
+    }
+
+    const webglStatus = document.getElementById('webgl-status');
+    function frenchViewerMessage(message) {
+      let text=String(message ?? '');
+      const phrases=[
+        ['Review noteHide local CT structure blocks.','Masquage des blocs de structures CT locales.'],
+        ['Review noteShow local CT structure blocks.','Affichage des blocs de structures CT locales.'],
+        ['Review notecandidate trackReview note；Review notenot confirmedmedical identity.','Ligne candidate exportée ; identité anatomique non confirmée.'],
+        ['ModelReview note,Loading optional candidate geometry…','Modèle : chargement de la géométrie candidate…'],
+        ['3D resources are not loaded.','Les ressources 3D ne sont pas chargées.'],
+        ['Refresh the page or update the graphics driver.','Actualisez la page ou mettez à jour le pilote graphique.'],
+        ['Candidate resources failed to load','Échec du chargement des ressources candidates'],
+        ['Hide CT/HU diameter candidate','Masquer le candidat CT/HU'],
+        ['Show CT/HU diameter candidate','Afficher le candidat CT/HU'],
+        ['Hide measurement markers','Masquer les repères de mesure'],
+        ['Show measurement markers','Afficher les repères de mesure'],
+        ['Hide repair','Masquer la réparation'],
+        ['Show repair','Afficher la réparation'],
+        ['Measurement markers','Repères de mesure'],
+        ['Export track selection','Exporter la sélection des lignes'],
+        ['Manual review','Révision manuelle'],
+        ['Manual naming','Nommage manuel'],
+        ['Selection record only','enregistrement de sélection uniquement'],
+        ['Six labels','Six étiquettes'],
+        ['Review status','Statut de révision'],
+        ['Reviewer ID','ID du relecteur'],
+        ['Review time','Heure de révision'],
+        ['not generated','non généré'],
+        ['none available','aucune donnée disponible'],
+        ['medical identity','identité médicale'],
+        ['candidate track','ligne candidate'],
+        ['candidate centerline','ligne centrale candidate'],
+        ['local CT structure blocks','blocs de structures CT locales'],
+        ['structure blocks','blocs de structures'],
+        ['Centerlines','Lignes centrales'],
+        ['Model','Modèle'],
+        ['Tools','Outils'],
+        ['Review','Révision'],
+        ['Side','Côté'],
+        ['Export','Exporter'],
+        ['Show all','Tout afficher'],
+        ['Hide all','Tout masquer'],
+        ['pending selection','sélection en attente'],
+        ['pending review','révision en attente'],
+        ['pending verification','vérification en attente'],
+        ['not confirmed','non confirmé'],
+        ['Review note','Note de révision'],
+        ['Image left','Côté gauche'],
+        ['Image right','Côté droit'],
+        ['Show','Afficher'],
+        ['Hide','Masquer'],
+        ['failed','échec'],
+        ['passed','réussi']
+      ];
+      for(const [source,target] of phrases) text=text.split(source).join(target);
+      return text;
+    }
+    function localizeViewerNode(node) {
+      if(node.nodeType===Node.TEXT_NODE) {
+        node.nodeValue=frenchViewerMessage(node.nodeValue);
+        return;
+      }
+      if(node.nodeType!==Node.ELEMENT_NODE) return;
+      for(const attribute of ['title','placeholder','aria-label']) {
+        if(node.hasAttribute(attribute)) node.setAttribute(attribute,frenchViewerMessage(node.getAttribute(attribute)));
+      }
+    }
+    const frenchObserver=new MutationObserver(mutations=>mutations.forEach(mutation=>{
+      if(mutation.type==='characterData') localizeViewerNode(mutation.target);
+      mutation.addedNodes.forEach(node=>{
+        localizeViewerNode(node);
+        if(node.querySelectorAll) node.querySelectorAll('*').forEach(localizeViewerNode);
+      });
+    }));
+    // Dynamic status strings are localized at write time; observing the entire DOM
+    // causes unnecessary work during the first 3D render and is intentionally disabled.
+    function setWebglStatus(message, isError=false) { webglStatus.textContent=frenchViewerMessage(message); webglStatus.classList.toggle('error',isError); }
+    let optionalLayerLoad = null;
+    function mergeOptionalLayers(optionalPayload) {
+      const byId = new Map((optionalPayload?.contextLayers || []).map(layer=>[layer.id,layer]));
+      for(const layer of DATA.contextLayers || []) {
+        const optional = byId.get(layer.id);
+        if(optional) Object.assign(layer, optional);
+      }
+    }
+    function loadOptionalLayers() {
+      if(window.__RULER_OPTIONAL_LAYER_PAYLOAD__) {
+        mergeOptionalLayers(window.__RULER_OPTIONAL_LAYER_PAYLOAD__);
+        return Promise.resolve(window.__RULER_OPTIONAL_LAYER_PAYLOAD__);
+      }
+      if(optionalLayerLoad) return optionalLayerLoad;
+      setWebglStatus('Modèle : chargement de la géométrie candidate…');
+      optionalLayerLoad = new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src='./viewer_optional_payload.js';
+        script.async=true;
+        script.onload=()=>{
+          if(!window.__RULER_OPTIONAL_LAYER_PAYLOAD__) { reject(new Error('optional payload is empty')); return; }
+          mergeOptionalLayers(window.__RULER_OPTIONAL_LAYER_PAYLOAD__);
+          resolve(window.__RULER_OPTIONAL_LAYER_PAYLOAD__);
+        };
+        script.onerror=()=>reject(new Error('viewer_optional_payload.js failed to load'));
+        document.head.appendChild(script);
+      });
+      return optionalLayerLoad;
+    }
+    if (!window.THREE || !THREE.WebGLRenderer || !THREE.TrackballControls) {
+      setWebglStatus('3D resources are not loaded.Please verify three.min.js Review note TrackballControls.js Review note HTML Review note.', true);
+      throw new Error('Local Three.js runtime is unavailable');
+    }
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050809);
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 5000);
+    const renderer = new THREE.WebGLRenderer({antialias:false, powerPreference:"low-power", precision:"mediump", failIfMajorPerformanceCaveat:false}); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1)); renderer.outputEncoding = THREE.sRGBEncoding; renderer.setClearColor(0x050809, 1);
+    viewport.appendChild(renderer.domElement); renderer.domElement.addEventListener('webglcontextlost',(event)=>{ event.preventDefault(); setWebglStatus('WebGL Review note；Refresh the page or update the graphics driver.', true); });
+    const controls = new THREE.TrackballControls(camera, renderer.domElement); controls.rotateSpeed = 2.3; controls.zoomSpeed = 1.1; controls.panSpeed = .55; controls.dynamicDampingFactor = .12;
+    const root = new THREE.Group(); scene.add(root); const evidenceObjects = new Map(); const contextObjects = new Map(); const routeObjects = new Map(); const blockObjects = new Map(); const blockState = new Map(); const blockCards = new Map(); const reviewBlockCatalog = new Map((DATA.reviewBlocks || []).map(block=>[block.id,block])); const headHuLayerObjects = new Map(); const blockHistory = []; const raycaster = new THREE.Raycaster(); const pointer = new THREE.Vector2(); const selectionBox = document.getElementById('selection-box'); let rightDragStart = null; let rightDragging = false; let historyCursor = 0; let selectedBlockId = null; let primaryContextObject = null; let repairObject = null; let repairVisible = false; let continuityRepairObject = null; let continuityRepairVisible = false; let continuityBodyObject = null; let continuityBodyVisible = false; let peelingCoreObject = null; let peelingCoreVisible = false; let mergeObject = null; let mergeVisible = false; let huCalibratedObject = null; let huCalibratedVisible = false; let measurementObject = null; let measurementVisible = true; let anatomicalSegmentLabelsObject = null; let blockBatchToken = 0;
+    scene.add(new THREE.HemisphereLight(0xb9e5ea, 0x16212b, 1.7)); const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(160,220,240); scene.add(key);
+    function evidenceObject(track) { const group=new THREE.Group(); const values=track.points || []; if(values.length<3) return group; const points=[]; for(let i=0;i<values.length;i+=3) points.push(new THREE.Vector3(values[i],values[i+1],values[i+2])); const geometry=new THREE.BufferGeometry().setFromPoints(points); if(track.renderMode==='reference_dashed') { const line=new THREE.LineDashedMaterial({color:track.color,dashSize:2.6,gapSize:1.5,transparent:true,opacity:.96}); const dashed=new THREE.Line(geometry,line); dashed.computeLineDistances(); group.add(dashed); } else { group.add(new THREE.Line(geometry,new THREE.LineBasicMaterial({color:track.color,transparent:true,opacity:1}))); } const endpoints=new THREE.BufferGeometry().setFromPoints([points[0],points[points.length-1]]); group.add(new THREE.Points(endpoints,new THREE.PointsMaterial({color:track.color,size:6.2,sizeAttenuation:true,transparent:true,opacity:1}))); return group; }
+     function frenchLabelName(label) {
+       const names={'aorta':'Aorte','brachiocephalic trunk':'Tronc brachiocéphalique','image left CCA':'CCA gauche','image right CCA':'CCA droit','image left ICA':'ICA gauche','image right ICA':'ICA droit'};
+       return names[label?.id] || names[label?.displayName] || label?.displayName || label?.id || 'Étiquette';
+     }
+     function frenchTrackLabel(track) {
+       const side=track?.side==='image_left'||track?.side==='left'?'gauche':track?.side==='image_right'||track?.side==='right'?'droite':'';
+       const segment=String(track?.segment || '').startsWith('CCA')?'CCA':String(track?.segment || '').startsWith('ICA')?'ICA':String(track?.segment || '').startsWith('ECA')?'ECA':'';
+       const role=track?.role==='reference'?'référence':track?.role?.includes('support')?'support':track?.role==='label_baseline'?'base':'candidate';
+       return ['Ligne centrale',segment,side,role].filter(Boolean).join(' ');
+     }
+      function populateLabelCatalog() { const list=document.getElementById('label-catalog'); for(const label of DATA.labelCatalog || []) { const card=document.createElement('div'); card.className='label-card'; card.dataset.labelIndex=label.index; card.title=label.id; card.innerHTML=`<span class="label-index">${label.index}</span><span class="label-name">${frenchLabelName(label)}</span>`; list.appendChild(card); } }
+     function evidenceGroupKey(track) { const id=String(track?.id || '').toLowerCase(); const side=id.startsWith('right_') || track?.side==='image_right' || track?.side==='right'?'right':'left'; const segment=id.includes('_ica_') || String(track?.segment || '').startsWith('ICA')?'ICA':'CCA'; return `${side}-${segment}`; }
+     function evidenceGroupTitle(key) { const [side,segment]=key.split('-'); return `${segment} ${side==='right'?'droite':'gauche'}`; }
+     function evidenceGroupKeyFromId(id) { const value=String(id).toLowerCase(); return `${value.startsWith('right_')?'right':'left'}-${value.includes('_ica_')?'ICA':'CCA'}`; }
+      let headHuLayerLoad = null;
+      function makeHeadHuLayerObject(layer) {
+        const geometry=new THREE.BufferGeometry();
+        geometry.setAttribute('position',new THREE.Float32BufferAttribute(layer.points || [],3));
+        const material=new THREE.PointsMaterial({color:layer.color || '#d6b6a2',size:Number(layer.pointSize ?? 2.4),sizeAttenuation:true,transparent:true,opacity:0,depthWrite:false});
+        const particles=new THREE.Points(geometry,material); particles.renderOrder=0; particles.visible=false; particles.userData.baseOpacity=Math.min(.92,Number(layer.opacity ?? .25)*1.55); root.add(particles); return particles;
+      }
+      function fitCameraToObjects(objects, verticalBias=0) {
+        const bounds=new THREE.Box3(); let hasVisibleGeometry=false;
+        for(const object of objects) { if(!object?.visible) continue; bounds.expandByObject(object); hasVisibleGeometry=true; }
+        if(!hasVisibleGeometry || bounds.isEmpty()) return;
+        const size=bounds.getSize(new THREE.Vector3()); const center=bounds.getCenter(new THREE.Vector3());
+        const aspect=Math.max(camera.aspect || 1, .1); const verticalSpan=Math.max(size.y, size.x / aspect);
+        const halfSpan=Math.max(verticalSpan, size.z) * .5; const fovRadians=THREE.MathUtils.degToRad(camera.fov);
+        const distance=Math.max(halfSpan / Math.tan(fovRadians * .5) * 2.5, 120);
+        camera.near=Math.max(.1, distance*.002); camera.far=Math.max(5000, distance + size.length()*4); camera.updateProjectionMatrix();
+        const focus=center.clone(); focus.y-=size.y*verticalBias;
+        camera.position.set(focus.x,focus.y,center.z+distance); camera.lookAt(focus); controls.target.copy(focus); controls.update(); queueRender();
+      }
+      function populateHeadHuExplorer() {
+        const slider=document.getElementById('head-hu-slider'); const value=document.getElementById('head-hu-value'); const status=document.getElementById('head-hu-status');
+        if(!slider || !value || !status) return;
+        const names=['Peau / contour externe','Tissus mous','Os','Vue complète'];
+        let initialized=false; let applyCurrentLayers=()=>{}; let lastProgress=null; let transitionFrame=null; let headHuCameraFitted=false;
+        const easeInOut=t=>t*t*(3-2*t);
+        const transitionParticles=(layers,targets)=>{
+          if(transitionFrame) cancelAnimationFrame(transitionFrame);
+          const startOpacity=new Map();
+          layers.forEach((layer,index)=>{ const particle=headHuLayerObjects.get(layer.id); if(particle){ particle.visible=true; startOpacity.set(layer.id,Number(particle.material.opacity || 0)); } else if(targets[index]>0){ const created=makeHeadHuLayerObject(layer); created.visible=true; startOpacity.set(layer.id,0); } });
+          const started=performance.now(); const duration=760;
+          const step=now=>{ const progress=Math.min(1,(now-started)/duration); const eased=easeInOut(progress); layers.forEach((layer,index)=>{ const particle=headHuLayerObjects.get(layer.id); if(!particle) return; const opacity=startOpacity.get(layer.id) ?? 0; particle.material.opacity=opacity+(targets[index]-opacity)*eased; particle.visible=particle.material.opacity>.001 || targets[index]>.001; }); queueRender(); if(progress<1) transitionFrame=requestAnimationFrame(step); else { transitionFrame=null; layers.forEach((layer,index)=>{ const particle=headHuLayerObjects.get(layer.id); if(particle){ particle.material.opacity=targets[index]; particle.visible=targets[index]>.001; } }); queueRender(); } };
+          transitionFrame=requestAnimationFrame(step);
+        };
+        const fitHeadHuLayers=()=>{
+          if(headHuCameraFitted) return;
+          const objects=Array.from(headHuLayerObjects.values());
+          if(!objects.some(object=>object?.visible)) return;
+          fitCameraToObjects(objects,.32);
+          headHuCameraFitted=true;
+        };
+        const progressTargets=(progress,layers)=>{
+          const base=layers.map(layer=>Math.min(.92,Number(layer.opacity ?? .25)*1.55));
+          const targets=[0,0,0]; const value=Math.max(0,Math.min(100,progress));
+          if(value<=33){ const t=value/33; targets[0]=base[0]*(1-t); targets[1]=base[1]*t; }
+          else if(value<=66){ const t=(value-33)/33; targets[1]=base[1]*(1-t); targets[2]=base[2]*t; }
+          else { const t=(value-66)/34; targets[0]=base[0]*t; targets[1]=base[1]*t; targets[2]=base[2]; }
+          return targets;
+        };
+        const progressDescription=(progress,layers)=>{
+          const value=Math.max(0,Math.min(100,progress));
+          if(value>=100) return {label:'Vue complète · 100 %',status:'Vue complète du CT : peau, tissus mous et os, sans découpe supérieure ni inférieure.'};
+          if(value<=33){ const t=value/33; const hu=Math.round(Number(layers[0].thresholdHu)+(Number(layers[1].thresholdHu)-Number(layers[0].thresholdHu))*t); return {label:`${Math.round(value)} % · Peau → tissus mous`,status:`Transition progressive peau → tissus mous · seuil HU interpolé ≈ ${hu} · volume CT complet.`}; }
+          if(value<=66){ const t=(value-33)/33; const hu=Math.round(Number(layers[1].thresholdHu)+(Number(layers[2].thresholdHu)-Number(layers[1].thresholdHu))*t); return {label:`${Math.round(value)} % · Tissus mous → os`,status:`Transition progressive tissus mous → os · seuil HU interpolé ≈ ${hu} · volume CT complet.`}; }
+          return {label:`${Math.round(value)} % · Os → vue complète`,status:`Transition progressive os → vue complète · volume CT complet, sans découpe supérieure ni inférieure.`};
+        };
+        const initialize=(payload)=>{
+          if(initialized) { applyCurrentLayers(); return; }
+          initialized=true;
+          const layers=payload?.layers || [];
+          if(layers.length!==3) { slider.disabled=true; value.textContent='Indisponible'; status.textContent='Aucune couche HU locale disponible pour ce cas.'; return; }
+          const ensureLayer=index=>{ const layer=layers[index]; if(!layer) return null; if(!headHuLayerObjects.has(layer.id)) headHuLayerObjects.set(layer.id,makeHeadHuLayerObject(layer)); return headHuLayerObjects.get(layer.id); };
+          const apply=()=>{
+            const progress=Math.max(0,Math.min(100,Number(slider.value))); layers.forEach((_,index)=>ensureLayer(index));
+            const targets=progressTargets(progress,layers); const description=progressDescription(progress,layers);
+            if(lastProgress!==progress || !headHuLayerObjects.size){ transitionParticles(layers,targets); lastProgress=progress; }
+           value.textContent=description.label; status.textContent=description.status;
+           setWebglStatus(`Exploration CT complète : ${description.label} · transition particulaire.`);
+          };
+          applyCurrentLayers=apply;
+          slider.disabled=false; slider.addEventListener('input',apply); apply(); requestAnimationFrame(fitHeadHuLayers);
+        };
+        const payload=window.__RULER_HEAD_HU_LAYERS__ || DATA.headHuLayers;
+        const loadLayers=()=>{
+          if(payload) { initialize(payload); return; }
+          if(headHuLayerLoad) return;
+          slider.disabled=true; status.textContent='Chargement des couches CT…';
+          headHuLayerLoad=new Promise((resolve,reject)=>{ const script=document.createElement('script'); script.src='./head_hu_layers.js'; script.onload=()=>resolve(window.__RULER_HEAD_HU_LAYERS__); script.onerror=()=>reject(new Error('head_hu_layers.js failed to load')); document.head.appendChild(script); });
+          headHuLayerLoad.then(initialize).catch(()=>{ value.textContent='Indisponible'; status.textContent='Les couches HU ne sont pas disponibles.'; });
+        };
+        window.__rulerLoadHeadHuLayers=loadLayers;
+        window.__rulerApplyHeadHuLayers=()=>applyCurrentLayers();
+        window.__rulerFitHeadHuLayers=()=>{ headHuCameraFitted=false; fitHeadHuLayers(); };
+        slider.disabled=false; status.textContent='Déplacez le curseur pour charger le volume CT complet…';
+        slider.addEventListener('pointerdown',loadLayers,{once:true});
+        slider.addEventListener('input',loadLayers,{once:true});
+      }
+      function applyProductScene(product) {
+        const ctMode=product==='ct';
+        evidenceObjects.forEach(object=>{ object.visible=!ctMode; });
+        contextObjects.forEach(object=>{ object.visible=!ctMode; });
+        routeObjects.forEach(object=>{ object.visible=!ctMode; });
+        blockObjects.forEach(object=>{ object.visible=!ctMode; });
+        if(primaryContextObject) primaryContextObject.visible=!ctMode;
+        if(repairObject) repairObject.visible=!ctMode && repairVisible;
+        if(continuityRepairObject) continuityRepairObject.visible=!ctMode && continuityRepairVisible;
+        if(continuityBodyObject) continuityBodyObject.visible=!ctMode && continuityBodyVisible;
+        if(peelingCoreObject) peelingCoreObject.visible=!ctMode && peelingCoreVisible;
+        if(mergeObject) mergeObject.visible=!ctMode && mergeVisible;
+        if(huCalibratedObject) huCalibratedObject.visible=!ctMode && huCalibratedVisible;
+        if(measurementObject) measurementObject.visible=!ctMode && measurementVisible;
+       if(typeof anatomicalSegmentLabelsObject!=='undefined' && anatomicalSegmentLabelsObject) anatomicalSegmentLabelsObject.visible=!ctMode;
+       document.getElementById('arterial-label-hud')?.classList.toggle('is-hidden',ctMode);
+        if(typeof axes!=='undefined') axes.visible=!ctMode;
+        if(!ctMode) headHuLayerObjects.forEach(object=>{ object.visible=false; });
+        if(ctMode) { window.__rulerLoadHeadHuLayers?.(); window.__rulerApplyHeadHuLayers?.(); }
+        else setView('reset');
+      }
+     function populateReviewHeader() { const target=document.getElementById('review-status'); if(!target) return; const heading=target.querySelector('h1') || document.createElement('h1'); heading.textContent='Arterial candidate'; if(!heading.parentElement) target.prepend(heading); }
+     function populateEvidence() { const list=document.getElementById('evidence-tracks'); if(!list) return; const groups=new Map(); for(const track of DATA.evidenceTracks || []) { const key=evidenceGroupKey(track); let group=groups.get(key); if(!group) { const card=document.createElement('label'); card.className='evidence-group'; card.style.setProperty('--evidence-color',track.color); card.innerHTML=`<span class="evidence-group-head"><input type="checkbox" data-evidence-group="${key}" checked><span class="evidence-group-copy"><span class="evidence-group-name">${evidenceGroupTitle(key)}</span><span class="evidence-group-meta">Lignes candidates et repères associés</span></span></span>`; list.appendChild(card); group={ids:[],input:card.querySelector('[data-evidence-group]')}; groups.set(key,group); } const object=evidenceObject(track); object.visible=track.defaultVisible!==false; root.add(object); evidenceObjects.set(track.id,object); group.ids.push(track.id); } for(const [key,group] of groups) { group.input.checked=group.ids.some(id=>evidenceObjects.get(id)?.visible); group.input.addEventListener('change',()=>group.ids.forEach(id=>{ const object=evidenceObjects.get(id); if(object) object.visible=group.input.checked; })); } }
+     function populateTrackReviewSelection() {
+       const list=document.getElementById('track-review-selection');
+       const button=document.getElementById('export-track-selection');
+       if(!list || !button) return;
+       const tracks=(DATA.evidenceTracks || []).filter(track=>track.role==='candidate' && ['CCA','ICA'].includes(track.segment));
+       const sides=[['image_left','Côté gauche'],['image_right','Côté droit']];
+       const selectors={};
+       const header=document.createElement('div');
+       header.className='track-review-row';
+       header.innerHTML='<span>Côté</span><span>CCA</span><span>ICA</span>';
+       list.appendChild(header);
+       for(const [side,label] of sides) {
+         const row=document.createElement('div');
+         row.className='track-review-row';
+         row.innerHTML=`<span>${label}</span><select data-track-choice="${side}:CCA" aria-label="${label} CCA"></select><select data-track-choice="${side}:ICA" aria-label="${label} ICA"></select>`;
+         list.appendChild(row);
+         for(const segment of ['CCA','ICA']) {
+           const select=row.querySelector(`[data-track-choice="${side}:${segment}"]`);
+           const options=tracks.filter(track=>track.side===side && track.segment===segment);
+            select.innerHTML='<option value="">sélection en attente</option>'+options.map(track=>`<option value="${track.id}">${frenchTrackLabel(track)}</option>`).join('');
+           selectors[`${side}:${segment}`]=select;
+         }
+       }
+       button.addEventListener('click',()=>{
+         const selected_tracks={image_left:{CCA:selectors['image_left:CCA'].value || 'PENDING_MANUAL_REVIEW',ICA:selectors['image_left:ICA'].value || 'PENDING_MANUAL_REVIEW'},image_right:{CCA:selectors['image_right:CCA'].value || 'PENDING_MANUAL_REVIEW',ICA:selectors['image_right:ICA'].value || 'PENDING_MANUAL_REVIEW'}};
+         const payload={schemaVersion:'html-track-selection-v1',caseId:DATA.caseId,status:'PENDING_MANUAL_REVIEW',selected_tracks,evidenceTrackIds:tracks.map(track=>track.id),note:'Review note；Review noteManual reviewReview noteReviewReview note.'};
+         const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+         const link=document.createElement('a'); link.href=URL.createObjectURL(blob); link.download=`${DATA.caseId}_selected_tracks.json`; link.click(); URL.revokeObjectURL(link.href);
+         setWebglStatus('Review notecandidate trackReview note；Review notenot confirmedmedical identity.');
+       });
+     }
+     function populateManualReviewForm() {
+       const form=document.getElementById('manual-review-form');
+       const gateList=document.getElementById('manual-review-gates');
+       const detailList=document.getElementById('manual-review-details');
+       const labelList=document.getElementById('manual-review-labels');
+       const reviewer=document.getElementById('manual-reviewer-ref');
+       const reviewedAt=document.getElementById('manual-reviewed-at');
+       const status=document.getElementById('manual-review-status');
+       const exportButton=document.getElementById('export-manual-review');
+       const state=document.getElementById('manual-review-state');
+       if(!form || !gateList || !detailList || !labelList || !reviewer || !reviewedAt || !status || !exportButton || !state) return;
+       const gateDefinitions=[
+         ['confirmed_carotid_anatomy','Review noteimageReview notecarotid arteryReview note'],
+         ['confirmed_cca_ica_labels','Review note CCA / ICA labelReview note'],
+         ['validated_lumen_boundary','Review notelumen boundary'],
+         ['validated_normal_reference_segment','Review notenormal reference segment'],
+       ];
+       for(const [key,label] of gateDefinitions) {
+         const item=document.createElement('label'); item.className='manual-review-gate';
+         item.innerHTML=`<input type="checkbox" data-review-gate="${key}"><span>${label}</span>`;
+         gateList.appendChild(item);
+       }
+       const detailDefinitions=[
+         ['cca_upstream_origin','CCA Review notecontinuity'],
+         ['cca_ica_bifurcation','CCA → ICA bifurcation'],
+         ['ica_cranial_continuity','ICA Review note'],
+         ['lumen_boundary','lumen boundary and measurement site'],
+       ];
+       const detailFields={};
+       for(const [side,sideLabel] of [['image_left','Image left'],['image_right','Image right']]) {
+         const card=document.createElement('div'); card.className='manual-review-detail-card';
+         card.innerHTML=`<strong>${sideLabel}Review note</strong>`;
+         for(const [key,label] of detailDefinitions) {
+           const row=document.createElement('label'); row.className='manual-review-detail-row';
+           row.innerHTML=`<span>${label}</span><select data-review-detail="${side}:${key}"><option value="UNABLE">unable to determine</option><option value="PASS">passed</option><option value="FAIL">failed</option></select>`;
+           card.appendChild(row);
+           detailFields[`${side}:${key}`]=row.querySelector('select');
+         }
+         detailList.appendChild(card);
+       }
+       const labelFields={};
+       const labelHeader=document.createElement('div'); labelHeader.className='manual-review-label-row';
+       labelHeader.innerHTML='<span>Side</span><span>CCA</span><span>ICA</span><span>ECA</span>'; labelList.appendChild(labelHeader);
+       for(const [side,sideLabel] of [['image_left','Image left'],['image_right','Image right']]) {
+         const row=document.createElement('div'); row.className='manual-review-label-row';
+         row.innerHTML=`<span>${sideLabel}</span><input type="text" data-review-label="${side}:CCA" value="PENDING_MANUAL_REVIEW"><input type="text" data-review-label="${side}:ICA" value="PENDING_MANUAL_REVIEW"><input type="text" data-review-label="${side}:ECA" value="PENDING_MANUAL_REVIEW">`;
+         labelList.appendChild(row);
+         for(const vessel of ['CCA','ICA','ECA']) labelFields[`${side}:${vessel}`]=row.querySelector(`[data-review-label="${side}:${vessel}"]`);
+       }
+       const source=DATA.sourceBinding || {};
+       const defaults=DATA.manualReviewDefaults || {};
+       function selectedTracks() {
+         const value={};
+         for(const side of ['image_left','image_right']) {
+           value[side]={};
+           for(const vessel of ['CCA','ICA']) value[side][vessel]=document.querySelector(`[data-track-choice="${side}:${vessel}"]`)?.value || 'PENDING_MANUAL_REVIEW';
+         }
+         return value;
+       }
+       function collectReview() {
+         const gates={};
+         for(const [key] of gateDefinitions) gates[key]=Boolean(document.querySelector(`[data-review-gate="${key}"]`)?.checked);
+         const labels={};
+         for(const [side] of [['image_left'],['image_right']]) {
+           labels[side]={};
+           for(const vessel of ['CCA','ICA','ECA']) labels[side][vessel]=labelFields[`${side}:${vessel}`]?.value.trim() || 'PENDING_MANUAL_REVIEW';
+         }
+         const review_details={};
+         for(const side of ['image_left','image_right']) {
+           review_details[side]={};
+           for(const [key] of detailDefinitions) review_details[side][key]=detailFields[`${side}:${key}`]?.value || 'UNABLE';
+         }
+         return {
+           version:'manual_anatomy_review_v1', case_id:DATA.caseId,
+           series_uid:source.seriesUid || '', review_status:status.value,
+           reviewer_ref:reviewer.value.trim(), reviewed_at:reviewedAt.value.trim() || 'PENDING_MANUAL_REVIEW', ...gates,
+           confirmed_cca_ica_eca_labels:false,
+           reviewed_sop_uids:Array.isArray(source.reviewedSopUids)?source.reviewedSopUids:[],
+           anatomy_labels:labels, selected_tracks:selectedTracks(), review_details,
+           reviewed_asset_hashes:defaults.reviewedAssetHashes || {},
+           evidence_refs:defaults.evidenceRefs || [],
+           notes:'Review note HTML Manual reviewReview note；Review note.',
+         };
+       }
+       function updateReviewState() {
+         const review=collectReview();
+         const confirmed=review.review_status==='CONFIRMED';
+         const allGates=gateDefinitions.every(([key])=>review[key]===true);
+         const allSideDetails=['image_left','image_right'].every(side=>detailDefinitions.every(([key])=>review.review_details?.[side]?.[key]==='PASS'));
+         const sourceReady=Boolean(review.series_uid && review.reviewed_sop_uids.length);
+         const timeReady=review.reviewed_at!=='PENDING_MANUAL_REVIEW';
+         exportButton.disabled=!review.reviewer_ref || !sourceReady;
+         if(!review.reviewer_ref) state.textContent='Review noteReviewReview note';
+         else if(!sourceReady) state.textContent='Review note';
+         else if(confirmed && !timeReady) state.textContent='Review notestatusReview noteReview time';
+         else if(confirmed && (!allGates || !allSideDetails)) state.textContent='Review notestatusReview note';
+         else state.textContent=review.review_status==='INCOMPLETE'?'Incomplete':review.review_status==='REJECTED'?'Review note':'pending validation';
+       }
+       form.querySelectorAll('input,select').forEach(input=>input.addEventListener('input',updateReviewState));
+       form.querySelectorAll('select').forEach(input=>input.addEventListener('change',updateReviewState));
+       exportButton.addEventListener('click',()=>{
+         const review=collectReview();
+         const blob=new Blob([JSON.stringify(review,null,2)],{type:'application/json'});
+         const link=document.createElement('a'); link.href=URL.createObjectURL(blob); link.download=`${DATA.caseId}_manual_anatomy_review.json`; link.click(); URL.revokeObjectURL(link.href);
+         setWebglStatus('Review noteExport manual review JSON；Use the project validator to review,failedReview noteformal measurement.');
+       });
+       updateReviewState();
+     }
+     function markerObject(marker) { const group=new THREE.Group(); const point=new THREE.Vector3(...marker.points); const geometry=new THREE.SphereGeometry(marker.size || 2.8,20,12); const material=new THREE.MeshStandardMaterial({color:marker.color,emissive:marker.color,emissiveIntensity:.22,transparent:true,opacity:.92}); const mesh=new THREE.Mesh(geometry,material); mesh.position.copy(point); group.add(mesh); return group; }
+    function measurementLabel(text,color) { const canvas=document.createElement('canvas'); canvas.width=1024; canvas.height=180; const ctx=canvas.getContext('2d'); ctx.clearRect(0,0,canvas.width,canvas.height); ctx.font='700 44px Arial, Noto Sans, sans-serif'; ctx.textBaseline='middle'; ctx.fillStyle='#08131a'; ctx.fillRect(10,10,canvas.width-20,canvas.height-20); ctx.strokeStyle=color; ctx.lineWidth=5; ctx.strokeRect(10,10,canvas.width-20,canvas.height-20); ctx.fillStyle='#f4fbfc'; ctx.fillText(text,34,90); const texture=new THREE.CanvasTexture(canvas); texture.needsUpdate=true; const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false})); sprite.scale.set(42,7.4,1); sprite.renderOrder=20; return sprite; }
+    function measurementAnnotationObject(annotation) { const group=new THREE.Group(); const point=new THREE.Vector3(...annotation.points); const offset=new THREE.Vector3(...annotation.labelOffset); const end=point.clone().add(offset); const marker=markerObject({points:annotation.points,color:annotation.color,size:1.8}); group.add(marker); const lineGeometry=new THREE.BufferGeometry().setFromPoints([point,end]); const line=new THREE.Line(lineGeometry,new THREE.LineBasicMaterial({color:annotation.color,transparent:true,opacity:.95,depthTest:false})); line.renderOrder=19; group.add(line); const label=measurementLabel(annotation.label,annotation.color); label.position.copy(end); group.add(label); return group; }
+    function anatomicalSegmentLabel(text,color) { const canvas=document.createElement('canvas'); canvas.width=420; canvas.height=170; const ctx=canvas.getContext('2d'); ctx.clearRect(0,0,canvas.width,canvas.height); ctx.font='700 58px Arial, "Noto Sans", sans-serif'; ctx.textBaseline='middle'; ctx.textAlign='center'; ctx.fillStyle='#08131a'; ctx.fillRect(10,10,canvas.width-20,canvas.height-20); ctx.strokeStyle=color; ctx.lineWidth=5; ctx.strokeRect(10,10,canvas.width-20,canvas.height-20); ctx.fillStyle='#f4fbfc'; ctx.fillText(text,canvas.width/2,canvas.height/2); const texture=new THREE.CanvasTexture(canvas); texture.needsUpdate=true; const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false})); sprite.scale.set(25,8.8,1); sprite.renderOrder=20; return sprite; }
+    function anatomicalSegmentLabelObject(track,segmentOverride=null,ratioOverride=null) { const rawSegment=String(track?.segment || '').toUpperCase(); const segment=segmentOverride || (rawSegment.startsWith('CCA')?'CCA':rawSegment.startsWith('ICA')?'ICA':''); const values=track?.points || []; const pointCount=Math.floor(values.length/3); if(!segment || pointCount<1) return null; const ratio=ratioOverride ?? (segment==='CCA'?.58:segment==='ICA'?.52:.88); const pointIndex=Math.min(pointCount-1,Math.max(0,Math.floor(pointCount*ratio)))*3; const point=new THREE.Vector3(values[pointIndex],values[pointIndex+1],values[pointIndex+2]); const left=track?.side==='image_left'||track?.side==='left'; const verticalOffset=segment==='ECA'?-10:segment==='ICA'?10:0; const offset=segment==='ECA'?new THREE.Vector3(left?-22:22,verticalOffset,2):new THREE.Vector3(left?-16:16,verticalOffset,2); const color=segment==='ECA'?'#f1d27a':(track?.color || '#a7dce4'); const label=anatomicalSegmentLabel(segment,color); label.position.copy(point.add(offset)); label.userData={kind:'anatomical_segment_label',segment,sourceTrackId:track?.id || null,displayOnly:segment==='ECA'}; return label; }
+    function populateAnatomicalSegmentLabels() { const group=new THREE.Group(); const seen=new Set(); const ccaTracks=[]; for(const track of DATA.evidenceTracks || []) { if(track.role!=='candidate') continue; const rawSegment=String(track.segment || '').toUpperCase(); const segment=rawSegment.startsWith('CCA')?'CCA':rawSegment.startsWith('ICA')?'ICA':''; if(!segment) continue; const side=track.side==='image_left'||track.side==='left'?'left':track.side==='image_right'||track.side==='right'?'right':''; const key=`${side}:${segment}`; if(segment==='CCA') ccaTracks.push(track); if(seen.has(key)) continue; const label=anatomicalSegmentLabelObject(track,segment); if(label) { group.add(label); seen.add(key); } } for(const track of ccaTracks) { const side=track.side==='image_left'||track.side==='left'?'left':track.side==='image_right'||track.side==='right'?'right':''; const key=`${side}:ECA`; if(seen.has(key)) continue; const label=anatomicalSegmentLabelObject(track,'ECA',.88); if(label) { group.add(label); seen.add(key); } } root.add(group); anatomicalSegmentLabelsObject=group; }
+    function populateIdentityAudit() {
+      const list=document.getElementById('evaluation-summary'); const audit=DATA.identityAudit;
+      if(!list || !audit) return;
+      const cta=audit.cta_continuity || {}; const origin=audit.origin_continuity || {};
+      const mpr=DATA.identityMprReview || {}; const sides=cta.sides || {};
+      const pre=DATA.preexpertValidation || null; const labelBaseline=pre?.label_baseline || null; const labelAnchor=pre?.label_anchor_validation || null; const guided=pre?.label_guided_candidate || null; const engineering=pre?.engineering_candidate_validation || null; const nodeEvidence=DATA.bifurcationNodeEvidence || null;
+      const originHypothesis=origin.label_chain_hypothesis || labelBaseline?.best_engineering_assignment || {};
+      const matrix=DATA.reviewMatrix || null;
+      const originAssignment=(origin.evaluated_assignments || []).find(item=>Object.entries(originHypothesis).every(([side,anatomical])=>(item.assignment || {})[side]===anatomical));
+      const originSides=originAssignment?.sides || origin.sides || {}; const coverage=origin.candidate_coverage || {};
+      const guidedGapText=(guided?.track_summaries || []).map(item=>(item.id || 'candidate') + 'Review note' + (item.missing_candidate_frames ?? '—') + 'Review note').join(' · ');
+      const sideText=Object.entries(sides).map(([side,item])=>`${side==='image_left'?'Image left':'Image right'} CTAcontinuity:${item.status || 'pending verification'}`).join(' · ');
+      const originText=Object.entries(originSides).map(([side,item])=>`${side==='image_left'?'Image left':'Image right'} origin distance:CCA ${item.cca_label_distance_mm ?? '—'} mm / Review note ${item.upstream_label_distance_mm ?? '—'} mm`).join(' · ');
+      const coverageText=Object.entries(coverage).map(([side,item])=>`${side==='image_left'?'Image left':'Image right'}coverage:${item.series_range ? item.series_range.join('–') : '—'}Review note${item.upstream_extension_required?',Review note':''}`).join(' · ');
+      const chain=origin.label_chain_hypothesis || {};
+      const chainText=Object.entries(chain).map(([side,anatomical])=>`${side==='image_left'?'Image left':'Image right'}→${anatomical}(engineering hypothesis)`).join(' · ');
+      const mprText=mpr.status ? `MPRReview note:${mpr.status}(${(mpr.nodes || []).length}Review note)` : 'MPRReview note:not generated';
+      const mprLinks=(mpr.nodes || []).map(node=>{ const side=node.side==='left'?'Image left':'Image right'; const images=node.images || {}; const anchorLabel=node.origin?.role==='candidate_lower_anchor'?'Review note':'origin'; return [ [anchorLabel,images.origin], ['bifurcation',images.bifurcation], ['Review notecoverage',images.upstream_coverage] ].filter(([,image])=>image).map(([label,image])=>`<a href="cca_ica_mpr_review_v1/${encodeURIComponent(image)}" target="_blank" rel="noopener">${side}${label} MPR</a>`).join(' · '); }).filter(Boolean).join(' · ');
+      const card=document.createElement('div'); card.className='audit-card fail';
+      card.innerHTML=`<div class="audit-head"><span>CCA / ICA Review note</span><span>${audit.status || 'NOT_EVALUABLE'}</span></div><div class="audit-grid"><span class="audit-item ${cta.status==='SUPPORTING_CTA_CONTINUITY'?'pass':'fail'}">CTAcontinuity:${cta.status || 'pending verification'}</span><span class="audit-item ${origin.status==='SUPPORTING_ORIGIN_CONTINUITY'?'pass':'fail'}">origin label relationship:${origin.status || 'pending verification'}</span><span class="audit-item fail">label mapping:${audit.status || 'pending verification'}</span></div><div class="audit-note">${sideText || 'none availableReview notecontinuityReview note'}.${originText || 'none availableorigin distanceReview note'}.${coverageText || 'none availablecandidate coverage'}.label chainengineering hypothesis:${chainText || 'Review note'}.${mprText}.Review noteengineering evidence,Review noteformal stenosis percentage.</div><div class="audit-links">${mprLinks || 'none available MPR image links'} · <a href="cca_ica_identity_validation_protocol_v1.md" target="_blank" rel="noopener">Review notevalidation protocol</a> · <a href="cca_ica_mpr_review_v1/review_manifest.json" target="_blank" rel="noopener">Review note MPR Review note</a> · <a href="cca_ica_review_matrix_v1.json" target="_blank" rel="noopener">Review notevalidation matrix</a> · <a href="cca_ica_preexpert_validation_report_v1.json" target="_blank" rel="noopener">Review note</a> · <a href="cca_ica_label_anchor_validation_v1.json" target="_blank" rel="noopener">Review notelabelReview note</a> · <a href="label_coordinate_transform_diagnostic_v1.json" target="_blank" rel="noopener">Review notecoordinatesReview note</a> · <a href="label_carotid_baseline_v2.json" target="_blank" rel="noopener">Review note CCA/ICA label baseline</a> · <a href="label_carotid_ct_evidence_v1.json" target="_blank" rel="noopener">Review note CT/HU label evidence</a> · <a href="label_guided_carotid_candidate_v2.json" target="_blank" rel="noopener">Review notelabel-guided HU candidate</a></div>`;
+      const nodeText=(nodeEvidence?.nodes || []).map(node=>`${node.side==='left'?'Image left':'Image right'}Review note ${node.parentChildEndpointDistanceMm ?? '—'} mm / CTAbifurcation:pending review`).join(' · ');
+      const matrixRows=matrix?.side_matrix || []; const matrixAssets=matrixRows.map(row=>`${row.image_side==='image_left'?'Image left':'Image right'} MPRReview note:${row.checks?.mpr_asset_audit?.status || 'Review note'}`).join(' · ');
+      card.insertAdjacentHTML('beforeend',`<div class="audit-grid"><span class="audit-item ${matrix?.status==='BLOCKED'?'fail':'pending'}">Review notevalidation matrix:${matrix?.status || 'not generated'}</span><span class="audit-item ${matrixRows.length===2 && matrixRows.every(row=>row.checks?.mpr_asset_audit?.status==='PASS')?'pass':'fail'}">review image assets:${matrixAssets || 'not generated'}</span></div><div class="audit-note">review image assetsReview note MPR assets complete；identityReview note ${matrix?.global_gates?.automatic_identity || 'NOT_CONFIRMED'},Review note MPR statusReview note ${matrix?.global_gates?.manual_mpr_review || 'PENDING'}.</div>`);
+      card.insertAdjacentHTML('beforeend',`<div class="audit-note">Review notelabel baseline:${labelBaseline?.independent_support_status || 'not generated'}；Review notelabel-guided:${guided?.status || 'not generated'}.${guidedGapText || 'none availableReview notecandidateReview note'}.node evidence:${nodeText || 'not generated'}.Review note,Review noteidentity confirmation.</div>`);
+      const engineeringSides=engineering?.sides || {};
+       const engineeringCheckNames={cca_label_track_support:'CCAlabel coverage',ica_label_track_support:'ICAlabel support',cca_endpoint_to_label:'CCAReview note',cca_label_origin_anchor:'CCAstart-point anchoring',ica_endpoint_to_label:'ICAReview note',cca_cta_hu_support:'CCA CTA/HU',ica_cta_hu_support:'ICA CTA/HU',cca_ica_candidate_join:'CCA→ICAjoin',engineering_side_mapping:'LeftRightReview note'};
+      const engineeringText=Object.entries(engineeringSides).map(([side,item])=>{ const checks=item.checks || {}; const ccaRate=checks.cca_label_track_support?.value; const failed=(item.failed_checks || []).map(key=>engineeringCheckNames[key] || key).join(',') || 'Review note'; return `${side==='image_left'?'Image left':'Image right'}:Review note ${item.hard_gate_status || 'pending verification'},label coverage ${item.label_coverage_status || 'pending verification'},passed ${item.passed_check_count ?? '—'}/${item.check_count ?? '—'} Review note,CCAcoverage ${ccaRate ?? '—'},failed ${failed}`; }).join(' · ');
+      const engineeringClass=engineering?.status==='ENGINEERING_SUPPORT'?'pass':engineering?.status==='PARTIAL_SUPPORT'?'pending':'fail';
+       card.insertAdjacentHTML('beforeend',`<div class="audit-grid"><span class="audit-item ${engineeringClass}">engineering rules:${engineering?.status || 'not generated'}</span><span class="audit-item ${engineeringClass}">Review noteresult:${engineeringText || 'none available'}</span></div><div class="audit-note">engineering rulesReview notecandidateReview notecaselabel/CTA Review note,Review note.</div>`);
+       const anchorDecision=labelAnchor?.automatic_decision || {};
+       const anchorClass=anchorDecision.status==='SUPPORTING_ONLY'?'pass':'fail';
+       card.insertAdjacentHTML('beforeend',`<div class="audit-grid"><span class="audit-item ${anchorClass}">labelReview note:${labelAnchor?.status || 'not generated'}</span><span class="audit-item fail">identityReview note:${anchorDecision.identity || 'not confirmed'}</span></div><div class="audit-note">labelReview notelabelReview notecandidateReview note；labelReview notebifurcation point,Review note CTA MPR Review.</div>`);
+       const decision=pre?.automatic_validation_decision || null;
+       const decisionClass=decision?.automatic_engineering_status==='BILATERAL_ENGINEERING_SUPPORT_WITH_GAPS'?'pending':'fail';
+       const decisionLayers=decision?.layers || {};
+       const decisionSides=Object.entries(decision?.side_decisions || {}).map(([side,item])=>`${side==='image_left'?'Image left':'Image right'}:${item.engineering_status || 'pending verification'},CCA/ICAidentity not confirmed`).join(' · ');
+       card.insertAdjacentHTML('beforeend',`<div class="audit-grid"><span class="audit-item ${decisionClass}">automatic decision:${decision?.automatic_engineering_status || 'not generated'}</span><span class="audit-item fail">identityReview note:${decision?.identity_decision || 'not generated'}</span></div><div class="audit-note">Review note:Review note ${decisionLayers.per_side_hard_gate || '—'}；start-point anchoring ${decisionLayers.candidate_anchor_alignment || '—'}；label coverage ${decisionLayers.label_coverage || '—'}；independent audit ${decisionLayers.independent_component_audit || '—'}；bifurcationReview note ${decisionLayers.bifurcation_crosscheck || '—'}.${decisionSides || 'none availableReview note'}.Review notecandidateReview notecaseReview note,Review note CCA/ICA Review notemedical confirmation.</div>`);
+       const independent=engineering?.independent_component_audit || pre?.independent_component_audit || {};
+      const independentClass=independent.status==='PASS'?'pass':independent.status==='PARTIAL_SUPPORT'?'pending':'fail';
+      const independentText=independent.score != null ? `${independent.score}/${independent.maximum ?? '—'}(Review note ${independent.threshold ?? '—'})` : 'not generated';
+      card.insertAdjacentHTML('beforeend',`<div class="audit-grid"><span class="audit-item ${independentClass}">independent component audit:${independent.status || 'not generated'}</span><span class="audit-item ${independentClass}">engineering evidenceReview note:${independentText}</span></div><div class="audit-note">independent component auditReview notecandidateReview note,Review note；Review note CTA MPR Review note/Review note.</div>`);
+      const bifurcation=pre?.bifurcation_crosscheck || null;
+      const bifurcationClass=bifurcation?.status==='SUPPORTING_ONLY'?'pending':bifurcation?.status==='PARTIAL_SUPPORT'?'pending':'fail';
+      const bifurcationText=Object.entries(bifurcation?.sides || {}).map(([side,item])=>`${side==='left'?'Image left':'Image right'}:${item.status || 'pending verification'}`).join(' · ');
+      card.insertAdjacentHTML('beforeend',`<div class="audit-grid"><span class="audit-item ${bifurcationClass}">bifurcationReview note:${bifurcation?.status || 'not generated'}</span><span class="audit-item ${bifurcationClass}">Review noteresult:${bifurcationText || 'none available'}</span></div><div class="audit-note">Review noteCenterlinesjoinReview notelabel/HU Review notecandidate；Review note,Review note ICA/ECA identity confirmation.</div>`);
+      const labelOrigin=pre?.label_origin_chain || null;
+      const labelOriginClass=labelOrigin?.candidate_anchor_alignment_passed===true?'pass':labelOrigin?.candidate_anchor_alignment_passed===false?'fail':'pending';
+      const labelOriginText=Object.entries(labelOrigin?.sides || {}).map(([side,item])=>{ const native=item.native_label_chain?.status || '—'; const anchor=item.candidate_anchor_alignment?.status || '—'; const ccaDistance=item.candidate_anchor_alignment?.candidate_to_native_cca?.distance_mm ?? '—'; return `${side==='image_left'?'Image left':'Image right'}:Review note ${native}；candidate start pointReview note ${anchor}(CCA ${ccaDistance} mm)`; }).join(' · ');
+      const labelOriginAnchorStatus=labelOrigin?.candidate_anchor_alignment_passed===true?'passed':labelOrigin?.candidate_anchor_alignment_passed===false?'failed':'pending verification';
+      const labelOriginNote=labelOrigin?.candidate_anchor_alignment_passed===true?'candidate CCA Review note CCA label；Review note/Review noteidentity.':'candidate CCA Review note CCA label,Review notecoverage.';
+      card.insertAdjacentHTML('beforeend',`<div class="audit-grid"><span class="audit-item ${labelOriginClass}">Review notelabeloriginReview note:${labelOrigin?.status || 'not generated'}</span><span class="audit-item ${labelOriginClass}">candidate start pointReview note:${labelOriginAnchorStatus}</span></div><div class="audit-note">Review noteAorta/Brachiocephalic trunk/CCA labelReview notecandidate start pointReview note；${labelOriginNote}Review noteidentity confirmation.</div><div class="audit-note">${labelOriginText || 'none availableReview notelabeloriginReview note'}</div>`);
+       card.querySelector('.audit-links').insertAdjacentHTML('beforeend',' · <a href="cca_ica_engineering_candidate_validation_v1.json" target="_blank" rel="noopener">Review noteengineering rules</a>');
+       card.querySelector('.audit-links').insertAdjacentHTML('beforeend',' · <a href="cca_ica_mpr_review_v1/identity_review.html" target="_blank" rel="noopener">Review noteManual reviewReview note</a>');
+       card.querySelector('.audit-links').insertAdjacentHTML('beforeend',' · <a href="cca_ica_automatic_validation_decision_v1.json" target="_blank" rel="noopener">Review notevalidation matrix</a>');
+       card.querySelector('.audit-links').insertAdjacentHTML('beforeend',' · <a href="label_origin_chain_evidence_v1.json" target="_blank" rel="noopener">Review notelabeloriginReview note</a>');
+      list.appendChild(card);
+    }
+    function populateMeasurements() { const annotations=DATA.measurementAnnotations || []; const group=new THREE.Group(); for(const annotation of annotations) group.add(measurementAnnotationObject(annotation)); group.visible=measurementVisible; root.add(group); measurementObject=group; const button=document.getElementById('measurement-toggle'); if(!annotations.length) { button.disabled=true; button.textContent='Review noteMeasurement markers'; return; } button.addEventListener('click',()=>{ measurementVisible=!measurementVisible; measurementObject.visible=measurementVisible; button.textContent=measurementVisible?'Hide measurement markers':'Show measurement markers'; setWebglStatus(measurementVisible?'Review noteShowminimum diameter pointReview notereference diameterReview note.':'Review noteHideReview note.'); }); }
+    function populateRoutes() { const list=document.getElementById('route-options'); const routes=DATA.routeReview || {}; for(const route of routes.options || []) { const card=document.createElement('label'); card.className='evidence-card'; card.style.setProperty('--evidence-color',route.color); const disabled=route.available===false; card.title=route.limitation || ''; card.innerHTML=`<input type="checkbox" data-route="${route.id}" ${disabled?'disabled':''} ${route.defaultVisible?'checked':''}><span class="evidence-top"><span class="evidence-name">${route.name}</span><span class="evidence-count">${route.statusText}</span></span>`; list.appendChild(card); const group=new THREE.Group(); for(const marker of route.markers || []) group.add(markerObject(marker)); for(const track of route.tracks || []) group.add(evidenceObject(track)); group.visible=Boolean(route.defaultVisible) && !disabled; root.add(group); routeObjects.set(route.id,group); } document.querySelectorAll('[data-route]').forEach(input=>input.addEventListener('change',()=>{ const group=routeObjects.get(input.dataset.route); if(group) group.visible=input.checked; })); }
+    function populateContext() { const list=document.getElementById('context-layers'); const layers=DATA.contextLayers || []; for(const [index,layer] of layers.entries()) { const visible=Boolean(layer.defaultVisible); if(list) { const card=document.createElement('label'); card.className='context-card'; card.style.setProperty('--context-color',layer.color); card.innerHTML=`<div class="context-top"><input type="checkbox" data-context="${layer.id}" ${visible?'checked':''}><span class="context-name">${layer.displayName}</span></div><div class="context-meta">${layer.roleText} · Review note</div><div class="context-meta">${layer.note}</div>`; list.appendChild(card); } const group=new THREE.Group(); const geometry=new THREE.BufferGeometry(); geometry.setAttribute('position',new THREE.Float32BufferAttribute(layer.surface.points,3)); geometry.setIndex(layer.surface.triangles); geometry.computeVertexNormals(); const object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:layer.color,transparent:true,opacity:.34,roughness:.76,metalness:.02,flatShading:false,side:THREE.DoubleSide})); object.renderOrder=1; group.add(object); group.visible=visible; root.add(group); contextObjects.set(layer.id,group); if(index===0) primaryContextObject=group; } document.querySelectorAll('[data-context]').forEach(input=>input.addEventListener('change',()=>{ const group=contextObjects.get(input.dataset.context); if(group) group.visible=input.checked; if(repairObject && group===primaryContextObject) repairObject.visible=repairVisible && input.checked; if(mergeObject && group===primaryContextObject) mergeObject.visible=mergeVisible && input.checked; })); }
+     function addAdjustedLabelOverlay() { const layer=DATA.contextLayers?.[0]; const surface=layer?.adjustedLabelSurface; if(!primaryContextObject || !surface?.points?.length) return; const geometry=new THREE.BufferGeometry(); geometry.setAttribute('position',new THREE.Float32BufferAttribute(surface.points,3)); geometry.setIndex(surface.triangles); geometry.computeVertexNormals(); const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:layer.adjustedLabelColor || '#8fdfff',transparent:true,opacity:.92,roughness:.62,metalness:.02,flatShading:false,side:THREE.DoubleSide})); mesh.renderOrder=2; primaryContextObject.add(mesh); }
+     function populateRepair() { const layer=DATA.contextLayers?.[0]; const surface=layer?.repairCandidateSurface; const button=document.getElementById('repair-toggle'); if(!button) return; if(!surface || !surface.points?.length) { button.disabled=true; button.textContent='Review note VMTK candidate'; return; } const defaultVisible=Boolean(surface.defaultVisible); const label=visible=>visible?'Hide VMTK candidate':'Show VMTK candidate'; const ensureObject=()=>{ if(repairObject) return; const geometry=new THREE.BufferGeometry(); geometry.setAttribute('position',new THREE.Float32BufferAttribute(surface.points,3)); geometry.setIndex(surface.triangles); geometry.computeVertexNormals(); const material=new THREE.MeshStandardMaterial({color:surface.color || '#8fdfff',transparent:true,opacity:.86,roughness:.66,metalness:.02,flatShading:false,side:THREE.DoubleSide}); repairObject=new THREE.Mesh(geometry,material); repairObject.renderOrder=3; root.add(repairObject); }; const applyVisibility=()=>{ if(repairVisible) ensureObject(); if(repairObject) repairObject.visible=repairVisible; button.textContent=label(repairVisible); }; button.addEventListener('click',()=>{ repairVisible=!repairVisible; applyVisibility(); setWebglStatus(repairVisible?'Review noteShowlocal VMTK/Frangi candidate；Review noteManual review.':'Review noteHidelocal VMTK/Frangi candidate.'); }); repairVisible=defaultVisible; applyVisibility(); }
+     function populateContinuityRepair() { const layer=DATA.contextLayers?.[0]; const surface=layer?.continuityCandidateSurface; const button=document.getElementById('continuity-toggle'); if(!button) return; if(!surface || !surface.points?.length) { button.disabled=true; button.textContent='Candidat de continuité indisponible'; return; } const ensureObject=()=>{ if(continuityRepairObject) return; const geometry=new THREE.BufferGeometry(); geometry.setAttribute('position',new THREE.Float32BufferAttribute(surface.points,3)); geometry.setIndex(surface.triangles); geometry.computeVertexNormals(); const material=new THREE.MeshStandardMaterial({color:surface.color || '#c7e7ee',transparent:true,opacity:.52,roughness:.68,metalness:.02,flatShading:false,side:THREE.DoubleSide}); continuityRepairObject=new THREE.Mesh(geometry,material); continuityRepairObject.renderOrder=2; root.add(continuityRepairObject); }; const applyVisibility=()=>{ if(continuityRepairVisible) ensureObject(); if(continuityRepairObject) continuityRepairObject.visible=continuityRepairVisible; if(primaryContextObject) primaryContextObject.visible=!continuityRepairVisible; button.textContent=continuityRepairVisible?'Masquer la réparation':'Afficher la réparation'; }; button.addEventListener('click',()=>{ continuityRepairVisible=!continuityRepairVisible; applyVisibility(); setWebglStatus(continuityRepairVisible?'Afficher le candidat de continuité ; vérification manuelle requise.':'Masquer le candidat de continuité et restaurer la base à six étiquettes.'); }); continuityRepairVisible=Boolean(DATA.contextLayers?.[0]?.optionalSurfaces?.continuityCandidateSurface?.defaultVisible); applyVisibility(); }
+     function populateContinuityBody() { const layer=DATA.contextLayers?.[0]; const surface=layer?.continuityCandidateSurface; const button=document.getElementById('continuity-body-toggle'); if(!button) return; if(!surface || !surface.points?.length) { button.disabled=true; button.textContent='Review notecontinuityModelcandidate'; return; } const ensureObject=()=>{ if(continuityBodyObject) return; const geometry=new THREE.BufferGeometry(); geometry.setAttribute('position',new THREE.Float32BufferAttribute(surface.points,3)); geometry.setIndex(surface.triangles); geometry.computeVertexNormals(); const material=new THREE.MeshStandardMaterial({color:surface.color || '#c7e7ee',transparent:true,opacity:.52,roughness:.68,metalness:.02,flatShading:false,side:THREE.DoubleSide}); continuityBodyObject=new THREE.Mesh(geometry,material); continuityBodyObject.renderOrder=2; root.add(continuityBodyObject); }; const applyVisibility=()=>{ if(continuityBodyVisible) ensureObject(); if(continuityBodyObject) continuityBodyObject.visible=continuityBodyVisible; if(primaryContextObject) primaryContextObject.visible=!continuityBodyVisible; button.textContent=continuityBodyVisible?'Review notelabel baseline':'Show continuity candidate body'; }; button.addEventListener('click',()=>{ continuityBodyVisible=!continuityBodyVisible; applyVisibility(); setWebglStatus(continuityBodyVisible?'Review noteShow continuity candidate body:Review noteCenterlinesReview notecandidate,Review note.':'Review notelabel baseline.'); }); applyVisibility(); }
+     function populatePeelingCore() { const layer=DATA.contextLayers?.[0]; const peeling=layer?.bilateralPeeling || {}; const surfaces=peeling.coreSurfaces || []; const button=document.getElementById('peeling-core-toggle'); if(!button) return; if(!peeling.reviewReady || surfaces.length!==2) { button.disabled=true; button.textContent='Review note'; return; } const ensureObject=()=>{ if(peelingCoreObject) return; const group=new THREE.Group(); for(const surface of surfaces) { const geometry=new THREE.BufferGeometry(); geometry.setAttribute('position',new THREE.Float32BufferAttribute(surface.points,3)); geometry.setIndex(surface.triangles); geometry.computeVertexNormals(); const material=new THREE.MeshStandardMaterial({color:surface.color || '#f6c344',emissive:surface.color || '#f6c344',emissiveIntensity:.08,transparent:true,opacity:.84,roughness:.52,metalness:.02,flatShading:false,side:THREE.DoubleSide}); const mesh=new THREE.Mesh(geometry,material); mesh.renderOrder=5; group.add(mesh); } peelingCoreObject=group; root.add(peelingCoreObject); }; const applyVisibility=()=>{ if(peelingCoreVisible) ensureObject(); if(peelingCoreObject) peelingCoreObject.visible=peelingCoreVisible; if(primaryContextObject) primaryContextObject.visible=!peelingCoreVisible; if(peelingCoreVisible && continuityBodyObject) continuityBodyObject.visible=false; button.textContent=peelingCoreVisible?'Review notelabel baseline':'ShowReview note'; }; button.addEventListener('click',()=>{ peelingCoreVisible=!peelingCoreVisible; applyVisibility(); const left=peeling.sides?.left || {}; const right=peeling.sides?.right || {}; setWebglStatus(peelingCoreVisible?`Review noteShowLeftRightReview note:LeftReview note ${left.retainedFraction ?? '—'},RightReview note ${right.retainedFraction ?? '—'}；Review note.`:'Review notelabel baseline.'); }); applyVisibility(); }
+     function populateAcceptedMerge() { const layer=DATA.contextLayers?.[0]; const surface=layer?.acceptedMergeSurface; const button=document.getElementById('merge-toggle'); if(!button) return; if(!surface || !surface.points?.length) { button.disabled=true; button.textContent='Review notepassedReview note'; return; } const defaultVisible=Boolean(surface.defaultVisible); const ensureObject=()=>{ if(mergeObject) return; const geometry=new THREE.BufferGeometry(); geometry.setAttribute('position',new THREE.Float32BufferAttribute(surface.points,3)); geometry.setIndex(surface.triangles); geometry.computeVertexNormals(); const material=new THREE.MeshStandardMaterial({color:surface.color || '#d7e5e9',transparent:true,opacity:.34,roughness:.76,metalness:.02,flatShading:false,side:THREE.DoubleSide}); mergeObject=new THREE.Mesh(geometry,material); mergeObject.renderOrder=2; root.add(mergeObject); }; const applyVisibility=()=>{ if(mergeVisible) ensureObject(); if(mergeObject) mergeObject.visible=mergeVisible; button.textContent=mergeVisible?'HidepassedReview note':'ShowpassedReview note'; }; button.addEventListener('click',()=>{ mergeVisible=!mergeVisible; applyVisibility(); setWebglStatus(mergeVisible?'Review noteShowpassedReview noteresult.':'Review noteHidepassedReview noteresult.'); }); mergeVisible=defaultVisible; applyVisibility(); }
+     function populateAudit() { const list=document.getElementById('review-audit'); if(!list) return; const audits=DATA.contextLayers?.[0]?.localVmtkCandidate?.audits || []; const names={location:'location',continuity:'continuity',morphology:'morphology',ctEvidence:'CTReview note',visual:'visual'}; for(const audit of audits) { const review=audit.multiDimensionalReview || {dimensions:{}}; const dimensions=review.dimensions || {}; const card=document.createElement('div'); const autoPassed=Boolean(review.autoGatePassed); card.className=`audit-card ${autoPassed?'pass':'fail'}`; const location=dimensions.location || {}; const continuity=dimensions.continuity || {}; const ct=dimensions.ctEvidence || {}; const items=Object.entries(names).map(([key,label])=>{ const dim=dimensions[key] || {}; const state=key==='visual'?(dim.status==='PASSED'?'pass':'pending'):(dim.passed||dim.alignmentPassed?'pass':'fail'); const text=key==='visual'?(dim.status || 'Review noteManual review'):(state==='pass'?'passed':'failed'); return `<span class="audit-item ${state}">${label}:${text}</span>`; }).join(''); card.innerHTML=`<div class="audit-head"><span>${audit.side==='left'?'Image left':'Image right'} VMTK candidate</span><span>${autoPassed?'automatic pass':'Review note'}</span></div><div class="audit-grid">${items}</div><div class="audit-note">Review note P95 ${location.pathDistanceP95Mm ?? '—'} mm · Review note P95 ${location.baselineDistanceP95Mm ?? '—'} mm · coverage ${continuity.centerlineCoverageFraction ?? '—'} · enhanced fraction ${ct.enhancedFraction ?? '—'}</div>`; list.appendChild(card); } if(!audits.length) list.innerHTML='<div class="audit-note">none availablelocal candidateReview note.</div>'; }
+     function populateEvaluationSummary() { const list=document.getElementById('evaluation-summary'); if(!list) return; const evaluation=DATA.evaluationSummary; if(!evaluation) { list.innerHTML='<div class="audit-note">Review note；Review notecandidateReview.</div>'; return; } const status=evaluation.automaticStatus || 'BLOCKED'; const score=evaluation.technicalScore ?? '—'; const gates=evaluation.gates || {}; const gateNames={coordinate:'coordinates',continuity:'candidate continuity',morphology:'morphology',ctEvidence:'CTReview note',bodyContinuity:'body continuity',viewer:'Review note'}; const gateItems=Object.entries(gateNames).map(([key,label])=>{ const gate=gates[key] || {}; const passed=Boolean(gate.passed); return `<span class="audit-item ${passed?'pass':'fail'}">${label}:${passed?'passed':'failed'}</span>`; }).join(''); const card=document.createElement('div'); card.className=`audit-card ${status==='CANDIDATE_REVIEW'?'pass':'fail'}`; card.innerHTML=`<div class="audit-head"><span>${status}</span><span>Review note ${score} / 100</span></div><div class="audit-grid">${gateItems}</div><div class="audit-note">Review note:${evaluation.manualReview?.status || 'PENDING'}.Review noteidentityReview noteformal stenosis percentage.</div>`; list.appendChild(card); for(const candidate of evaluation.candidateSummaries || []) { const candidateCard=document.createElement('div'); const eligible=Boolean(candidate.mergeAllowed); candidateCard.className=`audit-card ${eligible?'pass':'fail'}`; candidateCard.innerHTML=`<div class="audit-head"><span>${candidate.side==='left'?'Image left':'Image right'} ${candidate.selectedModel || 'candidate'}</span><span>${eligible?'Review noteReview':'Review notecandidate,Review note'}</span></div><div class="audit-note">status:${candidate.status} · visual:${candidate.visualStatus || 'PENDING'} · medical identity:not confirmed</div>`; list.appendChild(candidateCard); } }
+     function makeBlockObject(block) { const group=new THREE.Group(); group.userData.blockId=block.id; const geometry=new THREE.BufferGeometry(); geometry.setAttribute('position',new THREE.Float32BufferAttribute(block.points,3)); geometry.setIndex(block.triangles); geometry.computeVertexNormals(); const material=new THREE.MeshStandardMaterial({color:block.color || '#42d3ff',emissive:0x000000,transparent:true,opacity:.58,roughness:.7,metalness:.02,flatShading:false,side:THREE.DoubleSide}); const mesh=new THREE.Mesh(geometry,material); mesh.userData.blockId=block.id; mesh.renderOrder=4; group.add(mesh); return group; }
+     function ensureBlockObject(id) { let object=blockObjects.get(id); if(object) return object; const block=reviewBlockCatalog.get(id); if(!block) return null; object=makeBlockObject(block); root.add(object); blockObjects.set(id,object); return object; }
+     function setBlockVisible(id,visible) { const object=visible?ensureBlockObject(id):blockObjects.get(id); if(!object) return; object.visible=visible; object.traverse(child=>{ child.visible=visible; }); if(visible) { if(object.parent!==root) root.add(object); } else if(object.parent) object.parent.remove(object); }
+     function selectBlock(id) { selectedBlockId=id; blockObjects.forEach((object,blockId)=>object.traverse(child=>{ if(!child.material || !child.material.emissive) return; child.material.emissive.setHex(blockId===id?0x263f4a:0x000000); })); document.querySelectorAll('[data-block-card]').forEach(card=>card.classList.toggle('selected',card.dataset.blockCard===id)); const block=reviewBlockCatalog.get(id); if(block) setWebglStatus(`Review note ${block.displayName}；RightReview noteHide,RightReview note.`); }
+    function pointerRay(event) { const rect=renderer.domElement.getBoundingClientRect(); pointer.x=((event.clientX-rect.left)/rect.width)*2-1; pointer.y=-((event.clientY-rect.top)/rect.height)*2+1; raycaster.setFromCamera(pointer,camera); }
+     function pickBlock(event) { pointerRay(event); const visibleObjects=Array.from(blockObjects.values()).filter(object=>object.visible); const hits=raycaster.intersectObjects(visibleObjects,true); for(const hit of hits) { const id=hit.object.userData.blockId || hit.object.parent?.userData.blockId; const state=blockState.get(id); if(id && state && !state.hidden) return {id,point:hit.point.clone()}; } return null; }
+     function refreshBlockCard(block) { const card=blockCards.get(block.id); if(!card) return; const state=blockState.get(block.id); card.classList.toggle('deleted',state.hidden); card.querySelector('.block-meta').textContent=state.hidden?'Review noteHide':'Review noteShow'; card.querySelector('[data-block-toggle]').textContent=state.hidden?'Show':'Hide'; }
+    const blockStorageKey=`ruler-local-block-review-v4:${DATA.caseId}:${location.pathname}`;
+    let persistHandle=null;
+    function persistBlockReview() { if(persistHandle!==null) return; const save=()=>{ persistHandle=null; try { const hiddenIds=Array.from(blockState.entries()).filter(([,state])=>state.hidden).map(([id])=>id); localStorage.setItem(blockStorageKey,JSON.stringify({hiddenIds,history:blockHistory,historyCursor,updatedAt:new Date().toISOString()})); } catch(error) { setWebglStatus('Review note；Review note“Review noteReviewReview note”.',true); } }; if('requestIdleCallback' in window) persistHandle=window.requestIdleCallback(save,{timeout:800}); else persistHandle=window.setTimeout(save,0); }
+     function restorePersistedBlockReview() { blockBatchToken++; for(const [id,state] of blockState.entries()) { state.hidden=true; const object=blockObjects.get(id); if(object) { object.visible=false; if(object.parent) object.parent.remove(object); } const block=reviewBlockCatalog.get(id); if(block) refreshBlockCard(block); } blockHistory.length=0; historyCursor=0; updateHistoryButtons(); updateBlockVisibilityToggle(); setWebglStatus('Review noteHideReview notelocal CT structure blocks.'); }
+    function updateHistoryButtons() { document.getElementById('undo-block-action').disabled=historyCursor===0; document.getElementById('redo-block-action').disabled=historyCursor>=blockHistory.length; }
+    function updateBlockVisibilityToggle() { const button=document.getElementById('restore-blocks'); const blocks=DATA.reviewBlocks || []; if(!button) return; const allVisible=blocks.length>0 && blocks.every(block=>!blockState.get(block.id)?.hidden); button.textContent=allVisible?'Hide all':'Show all'; button.title=allVisible?'HideReview notelocal CT structure blocks':'ShowReview notelocal CT structure blocks'; }
+     function setBlockHidden(id,hidden,record=true) { const state=blockState.get(id); if(!state || state.hidden===hidden) return; blockBatchToken++; state.hidden=hidden; setBlockVisible(id,!hidden); const block=reviewBlockCatalog.get(id); if(block) refreshBlockCard(block); if(record) { blockHistory.splice(historyCursor); blockHistory.push({id,hidden}); historyCursor=blockHistory.length; } updateHistoryButtons(); updateBlockVisibilityToggle(); persistBlockReview(); setWebglStatus(`${hidden?'Review noteHide':'Review noteShow'} ${id}；Review note.`); }
+    function hideBlockByRightClick(event) { event.preventDefault(); }
+    function selectBlockByClick(event) { if(event.button!==0) return; const picked=pickBlock(event); if(picked) selectBlock(picked.id); }
+    function applyHistoryAction(action,hidden) { const ids=action.ids || [action.id]; for(const id of ids) setBlockHidden(id,hidden,false); persistBlockReview(); }
+    function undoBlockAction() { if(historyCursor===0) return; const action=blockHistory[--historyCursor]; applyHistoryAction(action,!action.hidden); updateHistoryButtons(); }
+    function redoBlockAction() { if(historyCursor>=blockHistory.length) return; const action=blockHistory[historyCursor++]; applyHistoryAction(action,action.hidden); updateHistoryButtons(); }
+    function projectedBlockRect(object) { const bounds=new THREE.Box3().setFromObject(object); const corners=[]; for(const x of [bounds.min.x,bounds.max.x]) for(const y of [bounds.min.y,bounds.max.y]) for(const z of [bounds.min.z,bounds.max.z]) corners.push(new THREE.Vector3(x,y,z)); const rect=renderer.domElement.getBoundingClientRect(); const projected=corners.map(point=>point.project(camera)); const xs=projected.map(point=>rect.left+(point.x+1)*rect.width/2); const ys=projected.map(point=>rect.top+(-point.y+1)*rect.height/2); return {left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)}; }
+    function selectionRect() { if(!rightDragStart) return null; return {left:Math.min(rightDragStart.x,rightDragStart.currentX),right:Math.max(rightDragStart.x,rightDragStart.currentX),top:Math.min(rightDragStart.y,rightDragStart.currentY),bottom:Math.max(rightDragStart.y,rightDragStart.currentY)}; }
+    function rectsOverlap(a,b) { return a.left<=b.right && a.right>=b.left && a.top<=b.bottom && a.bottom>=b.top; }
+     function hideSelectedBlocks(ids) { const visibleIds=ids.filter(id=>!blockState.get(id)?.hidden); if(!visibleIds.length) return; for(const id of visibleIds) { const state=blockState.get(id); state.hidden=true; setBlockVisible(id,false); const block=reviewBlockCatalog.get(id); if(block) refreshBlockCard(block); } blockBatchToken++; blockHistory.splice(historyCursor); blockHistory.push({ids:visibleIds,hidden:true}); historyCursor=blockHistory.length; updateHistoryButtons(); updateBlockVisibilityToggle(); persistBlockReview(); setWebglStatus(`Review noteHide ${visibleIds.length} Review notestructure blocks.`); }
+    function lockControlsForRightSelection(event) { if(event.button===2) controls.enabled=false; }
+    function startRightSelection(event) { if(event.button!==2) return; event.preventDefault(); controls.enabled=false; const rect=renderer.domElement.getBoundingClientRect(); rightDragStart={x:event.clientX,y:event.clientY,currentX:event.clientX,currentY:event.clientY}; rightDragging=false; renderer.domElement.setPointerCapture?.(event.pointerId); }
+    function moveRightSelection(event) { if(!rightDragStart) return; rightDragStart.currentX=event.clientX; rightDragStart.currentY=event.clientY; const distance=Math.hypot(event.clientX-rightDragStart.x,event.clientY-rightDragStart.y); if(distance<6) return; rightDragging=true; const rect=selectionRect(); const viewportRect=viewport.getBoundingClientRect(); selectionBox.style.display='block'; selectionBox.style.left=`${rect.left-viewportRect.left}px`; selectionBox.style.top=`${rect.top-viewportRect.top}px`; selectionBox.style.width=`${rect.right-rect.left}px`; selectionBox.style.height=`${rect.bottom-rect.top}px`; event.preventDefault(); }
+    function finishRightSelection(event) { if(!rightDragStart) return; event.preventDefault(); const start=rightDragStart; const wasDragging=rightDragging; const rect=selectionRect(); rightDragStart=null; rightDragging=false; selectionBox.style.display='none'; renderer.domElement.releasePointerCapture?.(event.pointerId); controls.enabled=true; if(wasDragging) { const ids=[]; for(const [id,object] of blockObjects.entries()) { if(!blockState.get(id)?.hidden && rectsOverlap(projectedBlockRect(object),rect)) ids.push(id); } hideSelectedBlocks(ids); } else { const picked=pickBlock({clientX:start.x,clientY:start.y}); if(picked) { selectBlock(picked.id); setBlockHidden(picked.id,true,true); } } }
+    function cancelRightSelection() { rightDragStart=null; rightDragging=false; selectionBox.style.display='none'; controls.enabled=true; }
+     function toggleAllBlocks(event) { event.preventDefault(); event.stopImmediatePropagation(); const blocks=DATA.reviewBlocks || []; const allVisible=blocks.length>0 && blocks.every(block=>!blockState.get(block.id)?.hidden); const nextVisible=!allVisible; const token=++blockBatchToken; let index=0; for(const block of blocks) { const state=blockState.get(block.id); if(!state) continue; state.hidden=!nextVisible; refreshBlockCard(block); } updateBlockVisibilityToggle(); setWebglStatus(nextVisible?'Review noteShowReview notelocal CT structure blocks...':'Review noteHideReview notelocal CT structure blocks...'); const step=()=>{ if(token!==blockBatchToken) return; const end=Math.min(index+(nextVisible?12:64),blocks.length); for(;index<end;index++) setBlockVisible(blocks[index].id,nextVisible); if(index<blocks.length) { requestAnimationFrame(step); return; } blockHistory.length=0; historyCursor=0; updateHistoryButtons(); updateBlockVisibilityToggle(); persistBlockReview(); setWebglStatus(nextVisible?'Review noteShowReview notelocal CT structure blocks.':'Review noteHideReview notelocal CT structure blocks.'); }; step(); }
+     function populateReviewBlocks() { const blocks=DATA.reviewBlocks || []; const list=document.getElementById('review-blocks'); const count=document.getElementById('block-count'); if(!list || !count || !blocks.length) return; count.textContent=`${blocks.length} Review note`; const fragment=document.createDocumentFragment(); for(const block of blocks) { const state={hidden:true}; blockState.set(block.id,state); const card=document.createElement('div'); card.className='block-card'; card.dataset.blockCard=block.id; card.innerHTML=`<div><div class="block-name">${block.displayName}</div><div class="block-meta">Review noteHide</div></div><div class="block-actions"><button data-block-toggle>Show</button></div>`; blockCards.set(block.id,card); fragment.appendChild(card); card.addEventListener('click',event=>{ if(event.target.closest('button')) return; selectBlock(block.id); }); card.querySelector('[data-block-toggle]').addEventListener('click',()=>setBlockHidden(block.id,!state.hidden,true)); } list.replaceChildren(fragment); document.getElementById('undo-block-action').addEventListener('click',undoBlockAction); document.getElementById('redo-block-action').addEventListener('click',redoBlockAction); document.getElementById('export-block-review').addEventListener('click',()=>{ const review=blocks.map(block=>{ const state=blockState.get(block.id); return {id:block.id,reviewStatus:state.hidden?'HIDDEN':'VISIBLE',material:block.material,source:block.source,sourceMethod:block.sourceMethod}; }); const blob=new Blob([JSON.stringify({caseId:DATA.caseId,scope:'centerline-bounded CT upper CCA/ICA ROI blocks',history:blockHistory.slice(0,historyCursor),review},null,2)],{type:'application/json'}); const link=document.createElement('a'); link.href=URL.createObjectURL(blob); link.download=`${DATA.caseId}_local_block_review.json`; link.click(); URL.revokeObjectURL(link.href); setWebglStatus('Review notelocal CT structure blocksReviewReview note.'); }); updateHistoryButtons(); restorePersistedBlockReview(); }
+     function populateHuCalibratedCandidate() { const layer=DATA.contextLayers?.[0]; const surface=layer?.huCalibratedCandidateSurface; const button=document.getElementById('hu-calibrated-toggle'); if(!button) return; if(!surface || !surface.points?.length) { button.disabled=true; button.textContent='Candidat CT/HU indisponible'; return; } const ensureObject=()=>{ if(huCalibratedObject) return; const geometry=new THREE.BufferGeometry(); geometry.setAttribute('position',new THREE.Float32BufferAttribute(surface.points,3)); geometry.setIndex(surface.triangles); geometry.computeVertexNormals(); const material=new THREE.MeshStandardMaterial({color:surface.color || '#7ddfff',transparent:true,opacity:.72,roughness:.62,metalness:.02,flatShading:false,side:THREE.DoubleSide}); huCalibratedObject=new THREE.Mesh(geometry,material); huCalibratedObject.renderOrder=3; root.add(huCalibratedObject); }; const applyVisibility=()=>{ if(huCalibratedVisible) ensureObject(); if(huCalibratedObject) huCalibratedObject.visible=huCalibratedVisible; button.textContent=huCalibratedVisible?'Masquer le candidat CT/HU':'Afficher le candidat CT/HU'; }; button.addEventListener('click',()=>{ huCalibratedVisible=!huCalibratedVisible; applyVisibility(); setWebglStatus(huCalibratedVisible?'Afficher le diamètre candidat CT/HU ; base étiquetée et révision manuelle.':'Masquer le diamètre candidat CT/HU.'); }); huCalibratedVisible=Boolean(surface.defaultVisible); applyVisibility(); }
+    populateReviewHeader();
+    const caseImportButton = document.getElementById('case-import-button');
+    const caseImportInput = document.getElementById('case-import-input');
+    const caseImportStatus = document.getElementById('case-import-status');
+    if (caseImportButton && caseImportInput && caseImportStatus) {
+      caseImportButton.addEventListener('click', () => caseImportInput.click());
+      caseImportInput.addEventListener('change', () => {
+        const files = Array.from(caseImportInput.files || []);
+        if (!files.length) {
+          caseImportStatus.textContent = 'No local case selected.';
+          return;
+        }
+        const dicomFiles = files.filter(file => /\.(dcm|ima)$/i.test(file.name));
+        const relativePath = files[0].webkitRelativePath || files[0].name;
+        const folderName = relativePath.split('/')[0] || 'selected folder';
+        const currentCase = DATA.caseId || 'current viewer case';
+        caseImportStatus.textContent = `Selected ${folderName} · ${dicomFiles.length} DICOM files. The current page remains bound to generated case ${currentCase}; run the Ruler pipeline to create a new model for this folder.`;
+        setWebglStatus(`Selected local CT folder: ${dicomFiles.length} DICOM files. Ruler processing is required for a new model.`);
+      });
+    }
+    populateLabelCatalog();
+       populateEvidence();
+       populateContext();
+         populateTrackReviewSelection();
+         populateManualReviewForm();
+         populateAudit();
+         populateEvaluationSummary();
+         populateIdentityAudit();
+    const optionalControls = ['continuity-toggle','repair-toggle','hu-calibrated-toggle'];
+    optionalControls.forEach(id=>{ const button=document.getElementById(id); if(button) { button.disabled=true; button.textContent='Candidat…'; } });
+    continuityRepairVisible = Boolean(DATA.contextLayers?.[0]?.optionalSurfaces?.continuityRepairSurface?.defaultVisible);
+    continuityBodyVisible = false;
+    const advancedLoadButton=document.getElementById('advanced-load-button');
+    const enableAdvancedTools=()=>{
+      addAdjustedLabelOverlay();
+      populateContinuityRepair();
+      populateContinuityBody();
+      populatePeelingCore();
+      populateRepair();
+      populateAcceptedMerge();
+      populateHuCalibratedCandidate();
+      if(advancedLoadButton) { advancedLoadButton.disabled=true; advancedLoadButton.textContent='Outils avancés chargés'; }
+    };
+    const loadAdvancedTools=()=>{
+      if(advancedLoadButton) { advancedLoadButton.disabled=true; advancedLoadButton.textContent='Chargement des outils…'; }
+      loadOptionalLayers().then(result=>{ try { if('caches' in window && location.protocol!=='file:') caches.open(cacheName).then(cache=>cache.put('__deepbridge_optional_ready__',new Response(JSON.stringify({version:cacheVersion,resource:'viewer_optional_payload.js',preparedAt:new Date().toISOString()}),{headers:{'Content-Type':'application/json'}})).catch(()=>{})); } catch(error) {} return result; }).then(enableAdvancedTools).catch(error=>{
+        if(advancedLoadButton) { advancedLoadButton.disabled=false; advancedLoadButton.textContent='Réessayer les outils avancés'; }
+        optionalControls.forEach(id=>{ const button=document.getElementById(id); if(button) { button.disabled=true; button.textContent='Ressource indisponible'; } });
+        setWebglStatus(`Échec du chargement des ressources candidates : ${error.message}`, true);
+      });
+    };
+    if(advancedLoadButton) advancedLoadButton.addEventListener('click',loadAdvancedTools);
+    populateReviewBlocks();
+    const restoreBlocksButton=document.getElementById('restore-blocks'); if(restoreBlocksButton) restoreBlocksButton.addEventListener('click',toggleAllBlocks,true);
+    updateBlockVisibilityToggle();
+    populateMeasurements();
+    populateAnatomicalSegmentLabels();
+     populateHeadHuExplorer();
+    renderer.domElement.addEventListener('click',selectBlockByClick);
+    renderer.domElement.addEventListener('pointerdown',lockControlsForRightSelection,true);
+    renderer.domElement.addEventListener('pointerdown',startRightSelection);
+    renderer.domElement.addEventListener('pointermove',moveRightSelection);
+    renderer.domElement.addEventListener('pointerup',finishRightSelection);
+    renderer.domElement.addEventListener('pointercancel',finishRightSelection);
+    renderer.domElement.addEventListener('lostpointercapture',cancelRightSelection);
+    window.addEventListener('blur',cancelRightSelection);
+    renderer.domElement.addEventListener('contextmenu',hideBlockByRightClick);
+    window.__rulerViewerApi = { setPrimarySurface(surface) { if(!primaryContextObject || !surface?.points?.length) return false; const old=primaryContextObject.children[0]; if(old) primaryContextObject.remove(old); const geometry=new THREE.BufferGeometry(); geometry.setAttribute('position',new THREE.Float32BufferAttribute(surface.points,3)); geometry.setIndex(surface.triangles); geometry.computeVertexNormals(); const material=new THREE.MeshStandardMaterial({color:DATA.contextLayers?.[0]?.color || '#d7e5e9',transparent:true,opacity:.34,roughness:.76,metalness:.02,flatShading:false,side:THREE.DoubleSide}); const mesh=new THREE.Mesh(geometry,material); mesh.renderOrder=1; primaryContextObject.add(mesh); return true; } };
+    const bounds = new THREE.Box3().setFromObject(root); const size=bounds.getSize(new THREE.Vector3()); const center=bounds.getCenter(new THREE.Vector3()); const radius=Math.max(size.x,size.y,size.z)*.62; camera.position.set(center.x,center.y+radius*.22,center.z+radius*2.25); camera.lookAt(center); controls.target.copy(center); controls.update();
+    const axes = new THREE.AxesHelper(Math.max(radius*.35,12)); axes.position.copy(center); root.add(axes);
+    function rulerCameraObjects() {
+      const objects=[]; const addMap=map=>map.forEach(object=>{ if(object?.visible) objects.push(object); });
+      addMap(contextObjects); addMap(evidenceObjects); addMap(routeObjects);
+      [repairObject,continuityRepairObject,continuityBodyObject,peelingCoreObject,mergeObject,huCalibratedObject].forEach(object=>{ if(object?.visible) objects.push(object); });
+      return objects;
+    }
+    function setView(kind) { if(kind!=='reset') return; fitCameraToObjects(rulerCameraObjects(),.24); }
+    document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.view)));
+     function setLayerMode(mode) { const showCandidates=true; const showContext=mode==='context'; evidenceObjects.forEach((group,id)=>{ group.visible=showCandidates; const input=document.querySelector('[data-evidence-group="' + evidenceGroupKeyFromId(id) + '"]'); if(input) input.checked=group.visible; }); contextObjects.forEach((group,id)=>{ group.visible=showContext && !continuityBodyVisible; const input=document.querySelector('[data-context="' + id + '"]'); if(input) input.checked=group.visible; }); if(primaryContextObject) primaryContextObject.visible=showContext && !continuityBodyVisible; if(continuityBodyObject) continuityBodyObject.visible=showContext && continuityBodyVisible; if(repairObject) repairObject.visible=showContext && repairVisible; if(continuityRepairObject) continuityRepairObject.visible=showContext && continuityRepairVisible; if(mergeObject) mergeObject.visible=showContext && mergeVisible; setWebglStatus(showContext?(continuityBodyVisible?'Review noteShowReview noteModelcandidate；Review notepending review.':'Review noteShowReview notelabel baseline,CenterlinesReview notecandidate.'):'Review noteShowReview note CCA/ICA Centerlines.'); }
+     document.querySelectorAll('[data-layer]').forEach(button=>button.addEventListener('click',()=>setLayerMode(button.dataset.layer)));
+    function resize() { const box=viewport.getBoundingClientRect(); const width=Math.max(Math.round(box.width),1); const height=Math.max(Math.round(box.height),1); renderer.setSize(width,height,false); camera.aspect=width/height; camera.updateProjectionMatrix(); controls.handleResize(); }
+    let renderQueued=false;
+    const renderFrame=()=>{ renderQueued=false; controls.update(); renderer.render(scene,camera); };
+    const queueRender=()=>{ if(renderQueued) return; renderQueued=true; requestAnimationFrame(renderFrame); };
+    controls.addEventListener('change',queueRender);
+    renderer.domElement.addEventListener('pointermove',queueRender,true);
+    window.addEventListener('resize',()=>{ resize(); queueRender(); }); if ('ResizeObserver' in window) new ResizeObserver(()=>{ resize(); queueRender(); }).observe(viewport); resize(); renderFrame();
+          setWebglStatus('3D primary model ready:Aortic archlabel surface,CCA/ICA Review noteCenterlinesReview noteShow.');
+          prepareLocalCache();
+          const initialModule=new URLSearchParams(location.search).get('module');
+          if(productDefinitions[initialModule]) activateProduct(initialModule,false); else showProductHub();
+    }
+    window.__rulerStartViewer = startViewer;
+  </script>
+  <script>
+    window.__rulerViewerTimeout = window.setTimeout(()=>{
+      if(!window.__rulerViewerStarted) {
+        const status=document.getElementById('webgl-status');
+        if(status) { status.textContent='Page initialization timed out:Please verify viewer_payload.js,three.min.js Review note TrackballControls.js Review note.'; status.classList.add('error'); }
+      }
+    }, 15000);
+  </script>
+  <script src="./viewer_payload.js" async onload="try { if(window.__rulerStartViewer && window.__RULER_VIEWER_PAYLOAD__) window.__rulerStartViewer(window.__RULER_VIEWER_PAYLOAD__); else throw new Error('viewer payload is empty'); if(window.__rulerViewerTimeout) clearTimeout(window.__rulerViewerTimeout); } catch(error) { const status=document.getElementById('webgl-status'); if(status) { status.textContent='Page initialization failed:'+error.message; status.classList.add('error'); } }" onerror="const status=document.getElementById('webgl-status'); if(status) { status.textContent='viewer_payload.js Review notefailed,Please verifyReview note.'; status.classList.add('error'); }"></script>
+</body>
+
+</html>

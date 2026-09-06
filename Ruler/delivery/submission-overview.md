@@ -11,7 +11,7 @@ The route is an engineering aid. It does not replace a radiologist or vascular
 specialist, does not confirm vessel identity automatically, and does not issue
 a clinical diagnosis.
 
-## Submission Snapshot
+## Delivery Scope
 
 The accompanying documents describe the existing rule-based artifacts. This
 documentation pass intentionally performs no CT/DICOM ingestion, no
@@ -66,7 +66,7 @@ track is CCA, ICA, or ECA. The current baseline has no stable direct ECA label.
 - A bounded conclusion that distinguishes engineering evidence from medical
   confirmation.
 
-## Current Case Status
+## Current Release State
 
 For case `0350623919`, the complete source sequence is bound and the candidate
 geometry, centerlines, measurement observations, HTML viewer, and review
@@ -78,7 +78,7 @@ candidate_status: PASS
 formal_status: NOT_EVALUABLE
 stenosis_percent: null
 external_geometry_caliber_candidate: available_candidate_only
-manual_identity_review: PENDING
+manual_identity_review: REQUIRED_FOR_FORMAL_RELEASE
 ```
 
 This status means that the engineering route produced a reproducible candidate
@@ -93,12 +93,12 @@ locations. Use the associated review evidence to inspect the source images. If
 an expert confirms the anatomy, lumen boundary, measurement location, and
 normal reference segment, export and validate the structured review record.
 
-Until those gates pass, retain `NOT_EVALUABLE` and `stenosis_percent: null`.
+The release policy retains `NOT_EVALUABLE` and `stenosis_percent: null` until
+those gates pass.
 
-## Submission Boundary
+## Release Boundary
 
-The submission demonstrates a traceable rule-based reconstruction and review
-route. It does not claim a clinical accuracy percentage, a confirmed ECA, a
-confirmed CCA/ICA identity, or an official stenosis measurement. Those claims
-require expert-labelled evidence that is not present in the current case
-package.
+The delivery demonstrates a traceable rule-based reconstruction and review
+route. Clinical accuracy, confirmed ECA, confirmed CCA/ICA identity, and an
+official stenosis measurement belong to the formal evidence gate and are not
+asserted by this engineering package.

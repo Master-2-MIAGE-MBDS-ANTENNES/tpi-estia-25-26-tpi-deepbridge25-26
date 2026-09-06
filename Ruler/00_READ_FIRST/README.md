@@ -12,10 +12,11 @@ Read the English-only delivery surface first:
 1. [`delivery/README.md`](../delivery/README.md)
 2. [`delivery/submission-overview.md`](../delivery/submission-overview.md)
 3. [`delivery/submission-conclusion.md`](../delivery/submission-conclusion.md)
-4. [`delivery/pending-work.md`](../delivery/pending-work.md)
+4. [`delivery/pending-work.md`](../delivery/pending-work.md) - validation and
+   extension scope
 
 This section states the project purpose, current result, submission claim, and
-remaining work.
+formal validation conditions.
 
 ## 02 - Method And Contract
 
@@ -50,7 +51,8 @@ Read this section only when project background or discarded approaches are
 needed. It is supporting context, not the primary submission path:
 
 1. [`delivery/history-and-limitations.md`](../delivery/history-and-limitations.md)
-2. [`delivery/pending-work.md`](../delivery/pending-work.md)
+2. [`delivery/pending-work.md`](../delivery/pending-work.md) - validation and
+   extension scope
 
 Raw learning notes and reference material under `learning/` are internal
 working material and are not part of the teacher delivery surface.
@@ -81,8 +83,8 @@ Tests and validators describe reproducibility and guard conditions. They do not
 replace expert review of vessel identity, lumen boundary, or the reference
 segment.
 
-## Current Pause Boundary
+## Current Processing Boundary
 
-The current delivery snapshot reuses existing artifacts. It does not read new
+The current delivery surface reuses existing artifacts. It does not read new
 CT/DICOM data, run TotalSegmentator, validate a case, or rerun the formal
 DataFlow-Harness route.

@@ -1,4 +1,4 @@
-# Evaluation Status
+# Evaluation And Release Status
 
 ## Evaluation Dimensions
 
@@ -20,13 +20,13 @@
 | CCA/ICA centerline candidates | Generated |
 | HTML review artifact | Existing source-bound artifact retained for review |
 | External-geometry caliber candidate | Available from existing cached profile; candidate-only |
-| Manual expert identity review | Pending |
-| Lumen boundary approval | Pending |
-| Normal reference segment approval | Pending |
-| Formal stenosis percentage | `null` / `NOT_EVALUABLE` |
+| Manual expert identity review | Required for formal release |
+| Lumen boundary approval | Required for formal release |
+| Normal reference segment approval | Required for formal release |
+| Formal stenosis percentage | Held at `null` / `NOT_EVALUABLE` by policy |
 
-The current package demonstrates a reproducible engineering route. It must not
-be described as a diagnostic result or as a validated clinical accuracy claim.
+The current package demonstrates a reproducible engineering route. Its defined
+scope is engineering review, not diagnosis or validated clinical accuracy.
 
 ## Basic Caliber-Reduction Screening
 
@@ -39,22 +39,23 @@ candidate-proxy threshold.
 
 These values are not direct smoothed-mesh plane intersections. They reuse the
 existing `reconstructed_ct_hu_threshold` profile attached to the constructed
-candidate and therefore remain engineering proxies. The formal stenosis field
-stays `null` / `NOT_EVALUABLE`.
+candidate and therefore remain engineering proxies. The release policy holds
+the formal stenosis field at `null` / `NOT_EVALUABLE`.
 
 See [External geometry caliber candidate](external-geometry-caliber-candidate.md)
 for the formula, locations, provenance, and limitations.
 
-## Current Documentation Snapshot
+## Documentation Scope
 
-This snapshot is a documentation-only consolidation of the existing rule-route
-state. No CT/DICOM read, TotalSegmentator inference, case validation, or formal
-Harness rerun was performed while preparing these documents. Reusing existing
-artifacts does not create new medical evidence and does not change the formal
-status of the case.
+This is a documentation-only consolidation of the existing rule-route state.
+No CT/DICOM read, TotalSegmentator inference, case validation, or formal
+Harness rerun was performed while preparing these documents. Existing artifacts
+are reused as engineering evidence and do not create new medical evidence or
+change the formal case status.
 
 ## Delivery Gate
 
-The source delivery documents are ready in English. The existing case-level
-HTML and machine-readable artifacts remain bounded engineering evidence. They
-must not be presented as a new computation or as a formal clinical release.
+The source delivery documents are finalized in English for engineering review.
+The existing case-level HTML and machine-readable artifacts retain their
+bounded engineering meaning. The formal clinical gate is controlled by the
+evidence conditions above.

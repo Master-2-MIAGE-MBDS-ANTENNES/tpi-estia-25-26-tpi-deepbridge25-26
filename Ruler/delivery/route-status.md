@@ -16,13 +16,13 @@ The baseline route can show the main arterial geometry, the CCA/ICA candidate
 tracks, and the review locations in one source-bound coordinate system. It is
 usable as an engineering review artifact.
 
-The current result is not a completed clinical conclusion. The main unresolved
-items are expert confirmation of vessel identity, lumen-boundary confirmation,
-normal-reference selection, and validation of the measurement position.
+The engineering result is separate from the clinical conclusion. Formal release
+uses expert confirmation of vessel identity, lumen boundary, normal reference,
+and measurement position as its evidence conditions.
 
 ## Acceptance Boundary
 
 The route is accepted for engineering review when the HTML and JSON outputs are
 source-bound, coordinate checks pass, the geometry and centerlines are visible,
-and the review state is explicit. It is not accepted for a formal stenosis
-percentage until all medical review gates pass.
+and the review state is explicit. Formal stenosis release is enabled only after
+all medical evidence gates pass.

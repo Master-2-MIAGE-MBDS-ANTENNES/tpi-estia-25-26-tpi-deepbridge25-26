@@ -1,0 +1,29 @@
+{
+  "schema_version": "ruler_demo_case_v1",
+  "case_id": "0350623919",
+  "source_series": {
+    "folder": "input/SF103E8_10.241.3.232_20210118173900817_CT",
+    "series_description": "TSA",
+    "dicom_file_count": 1267
+  },
+  "viewer": {
+    "entry": "viewer/candidate_3d_viewer_v3.html",
+    "payload": "viewer/viewer_payload.js",
+    "optional_payload": "viewer/viewer_optional_payload.js",
+    "head_hu_layers": "viewer/head_hu_layers.js",
+    "runtime": [
+      "viewer/three.min.js",
+      "viewer/TrackballControls.js"
+    ],
+    "display_layers": [
+      "TotalSegmentator label geometry",
+      "CCA/ICA candidate tracks",
+      "continuity and breakpoint-repair candidate",
+      "complete CT HU observation layers: skin, soft tissue, bone"
+    ]
+  },
+  "reexecution": {
+    "script": "carotid-stenosis/measurement/run_target_mvp_v4.py",
+    "output_pattern": "artifacts/target-mvp-v4/0350623919"
+  }
+}

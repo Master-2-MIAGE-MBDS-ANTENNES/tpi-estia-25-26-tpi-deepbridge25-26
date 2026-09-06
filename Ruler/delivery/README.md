@@ -11,13 +11,13 @@ The package supports structured review. It does not replace medical expertise,
 does not confirm vessel identity automatically, and does not issue a clinical
 diagnosis.
 
-## Documentation Freeze
+## Documentation Scope
 
 This delivery pass consolidates existing rule-route documents and previously
-generated artifacts. It does not read CT/DICOM data, run TotalSegmentator,
-run case validation, or rerun the DataFlow-Harness route. Existing artifacts
-remain the evidence boundary for this snapshot; no new computational result is
-implied.
+generated artifacts. It is a documentation-only release pass: no CT/DICOM
+read, TotalSegmentator execution, case validation, or DataFlow-Harness rerun is
+performed. Existing artifacts define the evidence boundary for this release
+surface; no new computational result is implied.
 
 ## Main Outputs
 
@@ -32,8 +32,8 @@ implied.
 
 1. [Submission overview](submission-overview.md) explains the rule-based method,
    data boundary, outputs, and review order.
-2. [Submission conclusion](submission-conclusion.md) states what is achieved,
-   what remains unproven, and the correct submission claim.
+2. [Submission conclusion](submission-conclusion.md) states the delivered
+   scope, validation boundary, and correct submission claim.
 3. [Route status](route-status.md) gives the compact processing route.
 4. [MVP contract](mvp-contract.md) defines the required input, output, and
    formal measurement gates.
@@ -41,8 +41,8 @@ implied.
    evidence and gate state.
 6. [External geometry caliber candidate](external-geometry-caliber-candidate.md)
    gives the basic screening values derived from existing cached evidence.
-7. [Pending work](pending-work.md) lists the remaining medical, geometry, DAG,
-   and multi-case tasks.
+7. [Validation and extension scope](pending-work.md) defines the medical,
+   geometry, DAG, and multi-case release conditions.
 8. [History and limitations](history-and-limitations.md) records the bounded
    history of discarded approaches and the limits of the current claim.
 
@@ -77,9 +77,9 @@ baseline and must not be claimed as automatically identified.
 ## Current Case Boundary
 
 For case `0350623919`, the primary candidate geometry and review artifacts are
-available for engineering inspection. Manual identity review remains required;
-the formal stenosis result must stay `null` or `NOT_EVALUABLE` until the review
-gates pass.
+available for engineering inspection. The release policy holds the formal
+stenosis result at `null` / `NOT_EVALUABLE` until the required identity,
+measurement, lumen, and reference-segment evidence is recorded.
 
 ## Language Boundary
 

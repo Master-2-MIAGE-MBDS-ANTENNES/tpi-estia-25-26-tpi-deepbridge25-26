@@ -1,6 +1,6 @@
 # History and Limitations
 
-## Main Approaches Tested
+## Historical Approaches
 
 The project first tested a label-driven reconstruction route using model label
 attributes. It produced a usable arterial body, but missing or inconsistent
@@ -18,13 +18,13 @@ but surrounding bone and other structures made reliable automatic isolation
 difficult. Manual block removal was not sufficiently stable for the formal
 route.
 
-## Current Choice
+## Baseline Selection
 
 The current MVP keeps the source-bound six-label primary body and independent
 centerline evidence. This is the most reproducible baseline available without
 expert-labeled training data.
 
-## Known Limitations
+## Scope Limits
 
 - The six-label baseline does not provide a stable direct ECA label.
 - A label surface is not the same as a lumen-wall segmentation.
